@@ -388,6 +388,61 @@
   height: 100%;
 }
 
+.ect-party-tab.lit,
+.ect-party-controlled .ect-party-tab {
+  color: var(--ect-live);
+}
+
+.ect-party-travel,
+.ect-party-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.45rem 0.5rem 0.15rem;
+}
+
+.ect-party-actions button,
+.ect-party-travel button {
+  padding: 0.15rem 0.4rem;
+  color: var(--ect-ink);
+  background: var(--ect-well);
+  border: 1px solid var(--ect-edge);
+  cursor: pointer;
+}
+
+.ect-party-member {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.3rem 0.5rem;
+}
+
+.ect-party-member.pinned {
+  background: var(--ect-lift);
+}
+
+.ect-mini-bar {
+  position: relative;
+  min-width: 3.4rem;
+  padding: 0 0.25rem;
+  overflow: hidden;
+  font-size: 0.625rem;
+  line-height: 1.1rem;
+  background: var(--ect-well);
+}
+
+.ect-mini-bar::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--fill, 0%);
+  content: "";
+  opacity: 0.45;
+}
+
+.ect-mini-bar.health::before { background: #d72828; }
+.ect-mini-bar.morale::before { background: #7550ff; }
+
 .ect-panels button[aria-expanded="true"] {
   color: #fff;
   background: color-mix(in srgb, var(--ect-well) 55%, #000);

@@ -94,4 +94,8 @@ Hooks.on("updateCombat", () => {
   if (isHudEnabled()) getDock()?.render();
 });
 
+Hooks.on("canvasReady", () => {
+  if (isHudEnabled()) getDock()?.render();
+});
+
 Hooks.on("ectOpenImporter", () => openImporter());
