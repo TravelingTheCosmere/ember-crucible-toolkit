@@ -1,0 +1,53 @@
+.ect-skill-icon {
+  display: inline-flex;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-inline-end: 0.35rem;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.35);
+  vertical-align: -0.2em;
+}
+
+.ect-skill-icon > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: none;
+}
+
+.ect-slot[data-ect-slot] > .ect-badge {
+  z-index: 1;
+}
+
+.ect-result-band {
+  display: inline-flex;
+  align-items: center;
+  margin: 6px 0 0;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.ect-result-band.hit,
+.ect-result-band.success,
+.ect-result-band.criticalSuccess {
+  background: #1f5a31;
+}
+
+.ect-result-band.miss,
+.ect-result-band.failure,
+.ect-result-band.criticalFailure {
+  background: #8e2f2b;
+}
+
+.ect-result-band.glance {
+  background: #8a5a12;
+}
+
+.crucible.dice-roll .ect-result-band,
+.action-target-section .ect-result-band {
+  margin-top: 8px;
+}
