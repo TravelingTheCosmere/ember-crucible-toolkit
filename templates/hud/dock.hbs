@@ -52,10 +52,21 @@
 
 <div class="ect-details ect-plate">
   {{#if snapshot}}
-  <span class="ect-stat" title="{{localize 'ECT.Dock.Level'}}"><i class="fa-solid fa-angles-up"></i><b>{{snapshot.level}}</b></span>
-  <span class="ect-stat" title="{{localize 'ECT.Dock.Stride'}}"><i class="fa-solid fa-shoe-prints"></i><b>{{snapshot.stride}}</b></span>
-  <span class="ect-stat" title="{{localize 'ECT.Dock.Engagement'}}"><i class="fa-solid fa-handshake"></i><b>{{snapshot.engagement}}</b></span>
-  <span class="ect-stat" title="{{localize 'ECT.Dock.Physical'}}"><i class="fa-solid fa-shield-halved"></i><b>{{snapshot.defenses.physical}}</b></span>
+  <span class="ect-stat" title="{{localize 'ECT.Dock.Physical'}}">
+    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+    <span class="ect-stat-key">{{localize "ECT.Dock.DefenseShort"}}</span>
+    <b>{{snapshot.defenses.physical}}</b>
+  </span>
+  <span class="ect-stat" title="{{localize 'ECT.Dock.Stride'}}">
+    <i class="fa-solid fa-shoe-prints" aria-hidden="true"></i>
+    <span class="ect-stat-key">{{localize "ECT.Dock.StrideShort"}}</span>
+    <b>{{snapshot.stride}}</b>
+  </span>
+  <span class="ect-stat" title="{{localize 'ECT.Dock.WoundThreshold'}}">
+    <i class="fa-solid fa-heart-pulse" aria-hidden="true"></i>
+    <span class="ect-stat-key">{{localize "ECT.Dock.WoundShort"}}</span>
+    <b>{{snapshot.woundThreshold}}</b>
+  </span>
   {{else}}
   <select data-action="pickActor">
     <option value="">{{localize "ECT.Dock.PickActor"}}</option>

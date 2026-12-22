@@ -45,7 +45,7 @@
   bottom: 8px;
   z-index: 70;
   display: grid;
-  grid-template-columns: 1.75rem 9rem 11rem 4.25rem minmax(19.125rem, auto);
+  grid-template-columns: 1.75rem 9rem 16.75rem 4.25rem minmax(19.125rem, auto);
   grid-template-rows: 1.75rem 5.75rem var(--ect-macro);
   column-gap: var(--ect-unit);
   row-gap: var(--ect-unit);
@@ -227,7 +227,7 @@
   grid-column: 3;
   grid-row: 1;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   align-items: center;
   margin-left: 0.5rem;
   font-size: 0.75rem;
@@ -238,11 +238,19 @@
   gap: 0.2rem;
   align-items: center;
   justify-content: center;
+  min-width: 0;
+  padding: 0 0.15rem;
 }
 
 .ect-stat + .ect-stat { box-shadow: -1px 0 0 var(--ect-edge); }
-.ect-stat i { font-size: 0.8125rem; color: var(--ect-ink-dim); }
-.ect-stat b { font-weight: 600; }
+.ect-stat i { font-size: 0.7rem; color: var(--ect-ink-dim); }
+.ect-stat-key {
+  font-size: 0.5625rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ect-ink-dim);
+}
+.ect-stat b { font-size: 0.75rem; font-weight: 700; color: var(--ect-ink); }
 
 .ect-details select {
   width: 100%;
@@ -255,8 +263,8 @@
   grid-column: 3;
   grid-row: 2;
   margin-left: 0.5rem;
-  padding: 0.15rem 0.2rem;
-  overflow: hidden;
+  padding: 0.15rem 0.35rem;
+  overflow: visible;
 }
 
 .ect-crest-row {
@@ -274,7 +282,7 @@
 }
 
 .ect-hex-col.offset { margin-bottom: 1.15rem; }
-.ect-hex-col + .ect-hex-col { margin-left: 0.35rem; }
+.ect-hex-col + .ect-hex-col { margin-left: 0.4rem; }
 
 .ect-hex-pair {
   display: flex;
@@ -325,10 +333,8 @@
 .ect-hex.mini b { font-size: 0.8rem; color: #fff; }
 
 .ect-hex-label {
-  max-width: 4.6rem;
-  overflow: hidden;
-  font-size: 0.45rem;
-  letter-spacing: 0.02em;
+  font-size: 0.5rem;
+  letter-spacing: 0.03em;
   color: var(--ect-ink-dim);
   text-align: center;
   text-transform: uppercase;
@@ -497,7 +503,7 @@
 }
 
 .ect-panel[data-panel="skills"] {
-  width: min(52rem, calc(100vw - 1rem));
+  width: min(58rem, calc(100vw - 1rem));
 }
 
 .ect-panel[data-panel="actions"] {
@@ -583,8 +589,8 @@
 
 .skills-cols {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0 0.5rem;
+  grid-template-columns: repeat(4, minmax(13.25rem, 1fr));
+  gap: 0 0.65rem;
 }
 
 .attacks-cols,
@@ -679,6 +685,11 @@
   overflow: hidden;
   font-size: 0.8125rem;
   line-height: 1.2;
+}
+
+.skill-row .skill-name {
+  overflow: visible;
+  white-space: nowrap;
 }
 
 .skills-end {

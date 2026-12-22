@@ -194,12 +194,19 @@ export function adaptActor(actor) {
   const intel = abilities.intellect.value;
   const wis = abilities.wisdom.value;
   const pre = abilities.presence.value;
+  const physicalParts = ["armor", "dodge", "parry", "block"]
+    .map((key) => system.defenses?.[key]?.total)
+    .filter((value) => value != null);
   const defenses = {
     fortitude: num(system.defenses?.fortitude?.total, 8 + Math.max(str, wis)),
     reflex: num(system.defenses?.reflex?.total, 8 + Math.max(dex, intel)),
     willpower: num(system.defenses?.willpower?.total, 8 + Math.max(tou, pre)),
-    physical: num(system.defenses?.dodge?.total, 8 + dex)
+    physical: num(
+      system.defenses?.physical?.total,
+      physicalParts.length ? physicalParts.reduce((sum, value) => sum + num(value), 0) : num(system.defenses?.dodge?.total, 8 + dex)
+    )
   };
+  const woundThreshold = num(system.defenses?.wounds?.total, 12);
   const stride = num(system.movement?.stride ?? system.details?.ancestry?.movement?.stride, 30);
   const engagement = num(system.movement?.engagement ?? system.details?.engagement, 1);
 
@@ -227,6 +234,7 @@ export function adaptActor(actor) {
       heroism
     },
     defenses,
+    woundThreshold,
     stride,
     engagement,
     conditions: conditionsOf(actor),
