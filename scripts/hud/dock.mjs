@@ -3,7 +3,8 @@ import { adaptActor } from "../crucible/adapter.mjs";
 import { DEFENSE_HEX, TAB_ICONS } from "../extras/icon-data.mjs";
 import { iconUrl, skillIcon } from "../extras/icons.mjs";
 import { isImporterEnabled } from "../settings.mjs";
-import { ownedHeroes, resolveDockActor } from "./actor.mjs";
+import { ownedHeroes, partyTokenControlled, pinDockActor, pinnedDockActorId, resolveDockActor, resolvePartyActor } from "./actor.mjs";
+import { nextTravelPace, partyMemberRows, partyTravel } from "./model.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -74,7 +75,13 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       openSheet: EmberDock.#onOpenSheet,
       pickActor: EmberDock.#onPickActor,
       adjustQty: EmberDock.#onAdjustQty,
-      useMacro: EmberDock.#onUseMacro
+      useMacro: EmberDock.#onUseMacro,
+      cyclePace: EmberDock.#onCyclePace,
+      openPartySheet: EmberDock.#onOpenPartySheet,
+      partyRecover: EmberDock.#onPartyRecover,
+      partyRest: EmberDock.#onPartyRest,
+      openMemberSheet: EmberDock.#onOpenMemberSheet,
+      pinMember: EmberDock.#onPinMember
     }
   };
 
@@ -91,7 +98,9 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _prepareContext() {
     const actor = resolveDockActor();
-    const snapshot = actor ? adaptActor(actor) : null;
+    const snapshot = actor && actor.type !== "group" ? adaptActor(actor) : null;
+    const party = resolvePartyActor();
+    const partyControlled = partyTokenControlled();
     const abilities = snapshot
       ? Object.values(snapshot.abilities).map((ability) => ({ ...ability, icon: route(ability.icon) }))
       : [];
@@ -118,18 +127,47 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
         pool.pips = pips(pool);
       }
     }
-    const layout = PANEL_LAYOUT[this.openPanel];
+    const panels = PANELS.map((panel) => ({ ...panel, img: route(panel.img), active: panel.key === this.openPanel }));
+    if (party) {
+      panels.push({
+        key: "party",
+        icon: "fa-people-group",
+        img: "",
+        label: "ECT.Dock.Panels.Party",
+        hint: "ECT.Dock.Panels.PartyHint",
+        cols: 2,
+        colw: "22rem",
+        active: this.openPanel === "party",
+        partyLit: partyControlled
+      });
+    }
+    const layout = panels.find((panel) => panel.key === this.openPanel) ?? PANEL_LAYOUT[this.openPanel];
+    const travel = party ? partyTravel(party) : null;
     return {
       actor,
       snapshot,
       abilities,
-      panels: PANELS.map((panel) => ({ ...panel, img: route(panel.img), active: panel.key === this.openPanel })),
+      party: party
+        ? {
+            id: party.id,
+            name: party.name,
+            travel,
+            members: partyMemberRows(party, { pinnedId: pinnedDockActorId() }).map((member) => ({
+              ...member,
+              img: route(member.img) || member.img
+            }))
+          }
+        : null,
+      partyMode: Boolean(party && !snapshot),
+      partyControlled,
+      panels,
       openPanel: this.openPanel,
       panelSkills: this.openPanel === "skills",
       panelAttacks: this.openPanel === "attacks",
       panelActions: this.openPanel === "actions",
       panelGear: this.openPanel === "gear",
       panelExtras: this.openPanel === "extras",
+      panelParty: this.openPanel === "party",
       openPanelLabel: layout?.label ?? "",
       panelCols: layout?.cols ?? 2,
       panelColW: layout?.colw ?? "21rem",
@@ -146,6 +184,8 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onRender(context, options);
     this.element.dataset.actorId = context.actor?.id ?? "";
     this.element.classList.toggle("ect-left", game.settings.get(MODULE_ID, "dockPlacement") === "left");
+    this.element.classList.toggle("ect-party-controlled", Boolean(context.partyControlled));
+    this.element.classList.toggle("ect-party-mode", Boolean(context.partyMode));
     this.#placePanel();
     this.#bindSearch();
   }
@@ -304,6 +344,52 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onUseMacro(_event, target) {
     const macro = game.macros.get(target.dataset.macro);
     if (macro) await macro.execute();
+  }
+
+  static async #onCyclePace() {
+    const party = resolvePartyActor();
+    if (!party || !(party.isOwner || game.user.isGM)) return;
+    const pace = nextTravelPace(party.system?.movement?.pace ?? "normal");
+    await party.update({ "system.movement.pace": pace });
+  }
+
+  static #onOpenPartySheet() {
+    resolvePartyActor()?.sheet?.render(true);
+  }
+
+  static async #onPartyRecover() {
+    const party = resolvePartyActor();
+    if (!party) return;
+    const recover = party.system?.recover ?? party.recover;
+    if (typeof recover === "function") {
+      await recover.call(party.system?.recover ? party.system : party);
+      return;
+    }
+    party.sheet?.render(true);
+    ui.notifications?.info(game.i18n.localize("ECT.Party.RecoverOnSheet"));
+  }
+
+  static async #onPartyRest() {
+    const party = resolvePartyActor();
+    if (!party) return;
+    const rest = party.system?.rest ?? party.rest;
+    if (typeof rest === "function") {
+      await rest.call(party.system?.rest ? party.system : party);
+      return;
+    }
+    party.sheet?.render(true);
+    ui.notifications?.info(game.i18n.localize("ECT.Party.RestOnSheet"));
+  }
+
+  static #onOpenMemberSheet(_event, target) {
+    game.actors.get(target.dataset.actorId)?.sheet?.render(true);
+  }
+
+  static #onPinMember(_event, target) {
+    const actor = game.actors.get(target.dataset.actorId);
+    if (!actor || !(game.user.isGM || actor.isOwner)) return;
+    pinDockActor(actor.id);
+    this.render();
   }
 }
 

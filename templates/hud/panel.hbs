@@ -12,7 +12,42 @@
     </button>
   </header>
   <div class="ect-panel-body">
-    {{#if snapshot}}
+    {{#if panelParty}}
+    {{#if party}}
+    <div class="ect-party-drawer">
+      <div class="ect-party-travel">
+        <button type="button" class="sb-chip" data-action="cyclePace" {{#unless party.travel.canCycle}}disabled{{/unless}}>
+          {{localize "ECT.Party.Pace"}} {{party.travel.pace}}
+        </button>
+        <span>{{localize "ECT.Party.Land"}} {{party.travel.land}}</span>
+        <span>{{localize "ECT.Party.Water"}} {{party.travel.water}}</span>
+        <span>{{localize "ECT.Party.Air"}} {{party.travel.air}}</span>
+      </div>
+      <div class="ect-party-actions">
+        <button type="button" data-action="openPartySheet">{{localize "ECT.Party.OpenSheet"}}</button>
+        <button type="button" data-action="partyRecover">{{localize "ECT.Party.Recover"}}</button>
+        <button type="button" data-action="partyRest">{{localize "ECT.Party.Rest"}}</button>
+      </div>
+      <div class="sb-group"><span>{{localize "ECT.Party.Members"}}</span></div>
+      {{#each party.members}}
+      <div class="ect-party-member{{#if this.pinned}} pinned{{/if}}" data-search="{{this.name}}">
+        <span class="sb-art"><img src="{{this.img}}" alt=""></span>
+        <span class="sb-name">{{this.name}}</span>
+        <span class="ect-mini-bar health" style="--fill: {{this.health.pct}}%" title="{{localize 'ECT.Resource.Health'}}">{{this.health.value}}/{{this.health.max}}</span>
+        <span class="ect-mini-bar morale" style="--fill: {{this.morale.pct}}%" title="{{localize 'ECT.Resource.Morale'}}">{{this.morale.value}}/{{this.morale.max}}</span>
+        <button type="button" class="sb-ctl" data-action="openMemberSheet" data-actor-id="{{this.id}}" title="{{localize 'ECT.Party.OpenMember'}}">↗</button>
+        {{#if this.canPin}}
+        <button type="button" class="sb-ctl" data-action="pinMember" data-actor-id="{{this.id}}" title="{{localize 'ECT.Party.PinMember'}}">◎</button>
+        {{/if}}
+      </div>
+      {{else}}
+      <p class="ect-empty">{{localize "ECT.Party.NoMembers"}}</p>
+      {{/each}}
+    </div>
+    {{else}}
+    <p class="ect-empty">{{localize "ECT.Party.Missing"}}</p>
+    {{/if}}
+    {{else if snapshot}}
     {{#if panelSkills}}
     <div class="skills-cols">
       {{#each snapshot.skillGroups}}
