@@ -42,8 +42,8 @@
       "Physical": "Physical Defense",
       "DefenseShort": "DEF",
       "StrideShort": "STRIDE",
-      "WoundThreshold": "Wound Threshold",
-      "WoundShort": "WOUND",
+      "HealingThreshold": "Healing Threshold",
+      "HealShort": "HEAL",
       "Search": "Search",
       "Macros": "Macro bar",
       "DefaultActions": "Default Actions",
@@ -94,7 +94,10 @@
     "Defense": {
       "Fortitude": "Fortitude",
       "Reflex": "Reflex",
-      "Willpower": "Willpower"
+      "Willpower": "Willpower",
+      "FortitudeShort": "FORT",
+      "ReflexShort": "REF",
+      "WillpowerShort": "WILL"
     },
     "Dice": {
       "Label": "Dice",

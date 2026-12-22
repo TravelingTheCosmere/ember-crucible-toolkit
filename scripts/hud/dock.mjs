@@ -17,6 +17,29 @@ const PANELS = [
 
 const PANEL_LAYOUT = Object.fromEntries(PANELS.map((panel) => [panel.key, panel]));
 
+async function rollStandardCheck(actor, type, bonus, flavor) {
+  const Check = globalThis.crucible?.api?.dice?.StandardCheck;
+  if (!Check) {
+    actor.sheet?.render(true);
+    return;
+  }
+  let check = new Check({
+    actorId: actor.id,
+    ability: Number(bonus) || 0,
+    skill: 0,
+    type,
+    dc: game.user?.isGM ? 15 : null
+  });
+  if (typeof check.dialog === "function") {
+    const chosen = await check.dialog({ flavor, configurable: true });
+    if (!chosen) return;
+    check = chosen;
+  } else {
+    await check.evaluate();
+  }
+  await check.toMessage({ flavor });
+}
+
 function route(path) {
   return path ? iconUrl(path) : "";
 }
@@ -42,6 +65,8 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: {
       togglePanel: EmberDock.#onTogglePanel,
       rollSkill: EmberDock.#onRollSkill,
+      rollAbility: EmberDock.#onRollAbility,
+      rollSave: EmberDock.#onRollSave,
       useItem: EmberDock.#onUseItem,
       adjustResource: EmberDock.#onAdjustResource,
       rollDie: EmberDock.#onRollDie,
@@ -197,6 +222,30 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     const key = target.dataset.panel;
     this.openPanel = this.openPanel === key ? null : key;
     this.render();
+  }
+
+  static async #onRollAbility(_event, target) {
+    const actor = resolveDockActor();
+    const ability = target.dataset.ability;
+    if (!actor || !ability) return;
+    if (typeof actor.rollAbility === "function") {
+      await actor.rollAbility(ability, { dialog: true, chatMessage: true });
+      return;
+    }
+    const bonus = actor.system?.abilities?.[ability]?.value ?? 0;
+    await rollStandardCheck(actor, ability, bonus, ability);
+  }
+
+  static async #onRollSave(_event, target) {
+    const actor = resolveDockActor();
+    const defense = target.dataset.defense;
+    if (!actor || !defense) return;
+    if (typeof actor.rollDefense === "function") {
+      await actor.rollDefense(defense, { dialog: true, chatMessage: true });
+      return;
+    }
+    const bonus = actor.system?.defenses?.[defense]?.total ?? 0;
+    await rollStandardCheck(actor, defense, bonus, defense);
   }
 
   static async #onRollSkill(_event, target) {

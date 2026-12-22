@@ -62,9 +62,9 @@
     <span class="ect-stat-key">{{localize "ECT.Dock.StrideShort"}}</span>
     <b>{{snapshot.stride}}</b>
   </span>
-  <span class="ect-stat" title="{{localize 'ECT.Dock.WoundThreshold'}}">
+  <span class="ect-stat" title="{{localize 'ECT.Dock.HealingThreshold'}}">
     <i class="fa-solid fa-heart-pulse" aria-hidden="true"></i>
-    <span class="ect-stat-key">{{localize "ECT.Dock.WoundShort"}}</span>
+    <span class="ect-stat-key">{{localize "ECT.Dock.HealShort"}}</span>
     <b>{{snapshot.woundThreshold}}</b>
   </span>
   {{else}}
@@ -79,31 +79,54 @@
 
 <div class="ect-crest ect-plate">
   {{#if snapshot}}
-  <div class="ect-crest-row">
-    <div class="ect-hex-col">
-      <div class="ect-hex-pair">
-        <span class="ect-hex mini"><img src="{{snapshot.abilities.strength.icon}}" alt=""><b>{{snapshot.abilities.strength.value}}</b></span>
-        <span class="ect-hex defense"><img src="{{defenseHex.fortitude}}" alt=""><b>{{snapshot.defenses.fortitude}}</b></span>
-        <span class="ect-hex mini"><img src="{{snapshot.abilities.wisdom.icon}}" alt=""><b>{{snapshot.abilities.wisdom.value}}</b></span>
-      </div>
-      <span class="ect-hex-label">{{localize "ECT.Defense.Fortitude"}}</span>
-    </div>
-    <div class="ect-hex-col offset">
-      <div class="ect-hex-pair">
-        <span class="ect-hex mini"><img src="{{snapshot.abilities.dexterity.icon}}" alt=""><b>{{snapshot.abilities.dexterity.value}}</b></span>
-        <span class="ect-hex defense"><img src="{{defenseHex.reflex}}" alt=""><b>{{snapshot.defenses.reflex}}</b></span>
-        <span class="ect-hex mini"><img src="{{snapshot.abilities.intellect.icon}}" alt=""><b>{{snapshot.abilities.intellect.value}}</b></span>
-      </div>
-      <span class="ect-hex-label">{{localize "ECT.Defense.Reflex"}}</span>
-    </div>
-    <div class="ect-hex-col">
-      <div class="ect-hex-pair">
-        <span class="ect-hex mini"><img src="{{snapshot.abilities.toughness.icon}}" alt=""><b>{{snapshot.abilities.toughness.value}}</b></span>
-        <span class="ect-hex defense"><img src="{{defenseHex.willpower}}" alt=""><b>{{snapshot.defenses.willpower}}</b></span>
-        <span class="ect-hex mini"><img src="{{snapshot.abilities.presence.icon}}" alt=""><b>{{snapshot.abilities.presence.value}}</b></span>
-      </div>
-      <span class="ect-hex-label">{{localize "ECT.Defense.Willpower"}}</span>
-    </div>
+  <div class="ect-ability-grid">
+    <button type="button" class="ect-ability" data-action="rollAbility" data-ability="strength" style="--accent: #da1206" title="{{snapshot.abilities.strength.label}}">
+      <img src="{{snapshot.abilities.strength.icon}}" alt="">
+      <span>STR</span>
+      <b>{{snapshot.abilities.strength.value}}</b>
+    </button>
+    <button type="button" class="ect-ability" data-action="rollAbility" data-ability="toughness" style="--accent: #f4b71e" title="{{snapshot.abilities.toughness.label}}">
+      <img src="{{snapshot.abilities.toughness.icon}}" alt="">
+      <span>TOU</span>
+      <b>{{snapshot.abilities.toughness.value}}</b>
+    </button>
+    <button type="button" class="ect-ability" data-action="rollAbility" data-ability="dexterity" style="--accent: #56eb09" title="{{snapshot.abilities.dexterity.label}}">
+      <img src="{{snapshot.abilities.dexterity.icon}}" alt="">
+      <span>DEX</span>
+      <b>{{snapshot.abilities.dexterity.value}}</b>
+    </button>
+    <button type="button" class="ect-ability" data-action="rollAbility" data-ability="wisdom" style="--accent: #e420fb" title="{{snapshot.abilities.wisdom.label}}">
+      <img src="{{snapshot.abilities.wisdom.icon}}" alt="">
+      <span>WIS</span>
+      <b>{{snapshot.abilities.wisdom.value}}</b>
+    </button>
+    <button type="button" class="ect-ability" data-action="rollAbility" data-ability="presence" style="--accent: #5977fd" title="{{snapshot.abilities.presence.label}}">
+      <img src="{{snapshot.abilities.presence.icon}}" alt="">
+      <span>PRE</span>
+      <b>{{snapshot.abilities.presence.value}}</b>
+    </button>
+    <button type="button" class="ect-ability" data-action="rollAbility" data-ability="intellect" style="--accent: #0aedec" title="{{snapshot.abilities.intellect.label}}">
+      <img src="{{snapshot.abilities.intellect.icon}}" alt="">
+      <span>INT</span>
+      <b>{{snapshot.abilities.intellect.value}}</b>
+    </button>
+  </div>
+  <div class="ect-save-row">
+    <button type="button" class="ect-save" data-action="rollSave" data-defense="fortitude" title="{{localize 'ECT.Defense.Fortitude'}}">
+      <img src="{{defenseHex.fortitude}}" alt="">
+      <span>{{localize "ECT.Defense.FortitudeShort"}}</span>
+      <b>{{snapshot.defenses.fortitude}}</b>
+    </button>
+    <button type="button" class="ect-save" data-action="rollSave" data-defense="reflex" title="{{localize 'ECT.Defense.Reflex'}}">
+      <img src="{{defenseHex.reflex}}" alt="">
+      <span>{{localize "ECT.Defense.ReflexShort"}}</span>
+      <b>{{snapshot.defenses.reflex}}</b>
+    </button>
+    <button type="button" class="ect-save" data-action="rollSave" data-defense="willpower" title="{{localize 'ECT.Defense.Willpower'}}">
+      <img src="{{defenseHex.willpower}}" alt="">
+      <span>{{localize "ECT.Defense.WillpowerShort"}}</span>
+      <b>{{snapshot.defenses.willpower}}</b>
+    </button>
   </div>
   {{/if}}
 </div>
