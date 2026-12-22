@@ -6,6 +6,11 @@
     <button type="button" data-action="togglePanel" data-panel="extras" title="{{localize 'ECT.Dock.Panels.Extras'}}">
       <img src="{{tabIcons.effects}}" alt="">
     </button>
+    {{#if party}}
+    <button type="button" class="ect-party-tab{{#if partyControlled}} lit{{/if}}" data-action="togglePanel" data-panel="party" title="{{localize 'ECT.Dock.Panels.PartyHint'}}">
+      <i class="fa-solid fa-people-group"></i>
+    </button>
+    {{/if}}
   </div>
   <div class="ect-rail-group">
     {{#if importerEnabled}}
@@ -18,6 +23,9 @@
   {{#if snapshot}}
   <img src="{{snapshot.img}}" alt="">
   <div class="ect-portrait-name">{{snapshot.name}}</div>
+  {{else if partyMode}}
+  <div class="ect-portrait-name">{{party.name}}</div>
+  <i class="fa-solid fa-people-group"></i>
   <div class="ect-portrait-overlay">
     <div class="ect-vitals">
       <button type="button" class="ect-vital health" data-action="adjustResource" data-resource="health" style="--fill: {{snapshot.resources.health.pct}}%">

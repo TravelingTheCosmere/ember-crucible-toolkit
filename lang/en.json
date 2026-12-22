@@ -75,12 +75,31 @@
         "GearHint": "Weapons, armor, and carried equipment.",
         "Extras": "Extras",
         "ExtrasHint": "Attributes, conditions, and import tools.",
+        "Party": "Party",
+        "PartyHint": "Travel pace, recover, rest, and party members.",
         "skills": "Skills",
         "attacks": "Attacks",
         "actions": "Actions",
         "gear": "Gear",
-        "extras": "Extras"
+        "extras": "Extras",
+        "party": "Party"
       }
+    },
+    "Party": {
+      "Pace": "Pace",
+      "Land": "Land",
+      "Water": "Water",
+      "Air": "Air",
+      "OpenSheet": "Open Party Sheet",
+      "Recover": "Recover",
+      "Rest": "Rest",
+      "Members": "Members",
+      "OpenMember": "Open member sheet",
+      "PinMember": "Show this hero on the HUD",
+      "NoMembers": "This party has no members.",
+      "Missing": "No party actor is available.",
+      "RecoverOnSheet": "Recover is available on the Party sheet.",
+      "RestOnSheet": "Rest is available on the Party sheet."
     },
     "Resource": {
       "Health": "Health",
