@@ -1,53 +1,107 @@
 .ect-skill-icon {
-  display: inline-flex;
-  width: 1.15rem;
-  height: 1.15rem;
-  margin-inline-end: 0.35rem;
+  position: relative;
+  display: block;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
   overflow: hidden;
+  background-color: var(--ect-well, rgba(0, 0, 0, 0.35));
   border-radius: 2px;
-  background: rgba(0, 0, 0, 0.35);
-  vertical-align: -0.2em;
 }
 
 .ect-skill-icon > img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   border: none;
 }
 
-.ect-slot[data-ect-slot] > .ect-badge {
-  z-index: 1;
+.ect-slot[data-ect-slot] > .ect-word {
+  display: none;
 }
 
 .ect-result-band {
   display: inline-flex;
   align-items: center;
-  margin: 6px 0 0;
-  padding: 2px 8px;
-  border-radius: 3px;
-  font-size: 12px;
-  font-weight: 700;
+  gap: 0.3rem;
+  height: 16px;
+  margin: 0.35rem 0 0;
+  padding: 0 0.4rem;
+  font-family: var(--font-sans, "Signika", sans-serif);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
   color: #fff;
+  border-radius: 2px;
 }
 
 .ect-result-band.hit,
 .ect-result-band.success,
 .ect-result-band.criticalSuccess {
-  background: #1f5a31;
+  background-color: #1f5a31;
+  box-shadow: inset 5px 0 0 #1f5a31;
 }
 
 .ect-result-band.miss,
 .ect-result-band.failure,
 .ect-result-band.criticalFailure {
-  background: #8e2f2b;
+  background-color: #8e2f2b;
+  box-shadow: inset 5px 0 0 #8e2f2b;
 }
 
 .ect-result-band.glance {
-  background: #8a5a12;
+  background-color: #8a5a12;
+  box-shadow: inset 3px 0 0 #f4b22c;
 }
+
+.ect-mark {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 18%);
+}
+
+.ect-mark.hit::before,
+.ect-mark.success::before,
+.ect-mark.criticalSuccess::before {
+  width: 0.35rem;
+  height: 0.18rem;
+  content: "";
+  border-bottom: 2px solid #fff;
+  border-left: 2px solid #fff;
+  transform: rotate(-45deg) translate(0, -1px);
+}
+
+.ect-mark.miss::before,
+.ect-mark.miss::after,
+.ect-mark.failure::before,
+.ect-mark.failure::after,
+.ect-mark.criticalFailure::before,
+.ect-mark.criticalFailure::after {
+  position: absolute;
+  width: 2px;
+  height: 0.4rem;
+  content: "";
+  background: #fff;
+}
+
+.ect-mark.miss::before,
+.ect-mark.failure::before,
+.ect-mark.criticalFailure::before { transform: rotate(45deg); }
+
+.ect-mark.miss::after,
+.ect-mark.failure::after,
+.ect-mark.criticalFailure::after { transform: rotate(-45deg); }
 
 .crucible.dice-roll .ect-result-band,
 .action-target-section .ect-result-band {
-  margin-top: 8px;
+  margin-top: 0.45rem;
 }

@@ -1,19 +1,26 @@
 const I = (path) => `icons/${path}.webp`;
+const S = (id) => `systems/crucible/icons/skills/${id}.jpg`;
+
+export const CORE_SKILL_IDS = [
+  "athletics", "awareness", "stealth", "wilderness",
+  "arcana", "medicine", "science", "society",
+  "deception", "diplomacy", "intimidation", "performance"
+];
 
 export const SKILL_ICONS = {
-  athletics: I("skills/movement/figure-running-gray"),
-  awareness: I("creatures/eyes/human-single-blue"),
-  stealth: I("magic/perception/shadow-stealth-eyes-purple"),
-  wilderness: I("environment/wilderness/camp-improvised"),
-  arcana: I("magic/symbols/runes-star-pentagon-blue"),
-  medicine: I("tools/laboratory/bowl-herbs-green"),
-  science: I("tools/laboratory/vials-blue-pink"),
-  society: I("skills/trades/academics-study-reading-book"),
-  deception: I("magic/control/mouth-smile-deception-purple"),
-  diplomacy: I("skills/social/diplomacy-unity-alliance"),
-  intimidation: I("skills/social/intimidation-impressing"),
-  performance: I("tools/instruments/flute-simple-wood"),
-  alchemy: I("consumables/potions/potion-bottle-corked-blue"),
+  athletics: S("athletics"),
+  awareness: S("awareness"),
+  stealth: S("stealth"),
+  wilderness: S("wilderness"),
+  arcana: S("arcana"),
+  medicine: S("medicine"),
+  science: S("science"),
+  society: S("society"),
+  deception: S("deception"),
+  diplomacy: S("diplomacy"),
+  intimidation: S("intimidation"),
+  performance: S("performance"),
+  alchemy: I("consumables/potions/flask-corked-blue-glow"),
   cooking: I("tools/cooking/pot-camping-iron-black"),
   enchanting: I("magic/symbols/runes-triangle-blue"),
   fletching: I("weapons/ammunition/arrows-fletching"),
@@ -25,23 +32,39 @@ export const SKILL_ICONS = {
   heavy: I("skills/melee/weapons-crossed-poleaxes-white"),
   light: I("weapons/swords/sword-simple-white"),
   mechanical: I("weapons/crossbows/crossbow-white"),
-  natural: I("skills/melee/unarmed-punch-fist"),
+  natural: "systems/crucible/icons/proficiencies/natural-weapon.webp",
   projectile: I("weapons/bows/shortbow-white"),
   shield: I("equipment/shield/buckler-wooden-boss-lightning"),
   unarmed: I("skills/melee/unarmed-punch-fist-white"),
-  armor: I("equipment/chest/breastplate-cuirass-steel-grey"),
+  armor: "systems/crucible/icons/proficiencies/armor.webp",
   physical: I("magic/movement/pinwheel-turning-blue"),
   elemental: I("magic/symbols/elements-air-earth-fire-water"),
   spiritual: I("magic/light/projectile-halo-teal")
 };
 
 export const ATTRIBUTE_ICONS = {
-  strength: I("weapons/hammers/shorthammer-simple-stone-brown"),
-  dexterity: I("skills/movement/feet-winged-boots-brown"),
-  toughness: I("magic/control/buff-strength-muscle-damage"),
-  intellect: I("skills/trades/academics-book-study-purple"),
-  wisdom: I("magic/holy/meditation-chi-focus-blue"),
-  presence: I("magic/control/control-influence-crown-gold")
+  strength: "systems/crucible/ui/abilities/strength.webp",
+  dexterity: "systems/crucible/ui/abilities/dexterity.webp",
+  toughness: "systems/crucible/ui/abilities/toughness.webp",
+  intellect: "systems/crucible/ui/abilities/intellect.webp",
+  wisdom: "systems/crucible/ui/abilities/wisdom.webp",
+  presence: "systems/crucible/ui/abilities/presence.webp"
+};
+
+export const DEFENSE_HEX = {
+  fortitude: "systems/crucible/ui/elements/hex-fortitude.webp",
+  reflex: "systems/crucible/ui/elements/hex-reflex.webp",
+  willpower: "systems/crucible/ui/elements/hex-willpower.webp"
+};
+
+export const TAB_ICONS = {
+  attributes: "systems/crucible/ui/tabs/attributes.webp",
+  actions: "systems/crucible/ui/tabs/actions.webp",
+  inventory: "systems/crucible/ui/tabs/inventory.webp",
+  talents: "systems/crucible/ui/tabs/talents.webp",
+  skills: "systems/crucible/ui/tabs/skills.webp",
+  spells: "systems/crucible/ui/tabs/spells.webp",
+  effects: "systems/crucible/ui/tabs/effects.webp"
 };
 
 export const UNKNOWN_SKILL_ICON = I("skills/trades/academics-merchant-scribe");

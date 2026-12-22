@@ -2,7 +2,7 @@ import { MODULE_ID } from "../const.mjs";
 import { isExtrasIconsEnabled, isExtrasPlaceholdersEnabled } from "../settings.mjs";
 import { iconUrl, isGenericImage, itemIcon, skillIcon } from "./icons.mjs";
 
-const SKILL_ROWS = ".skill[data-skill], [data-skill].skill, .ect-skill-row[data-skill]";
+const SKILL_ROWS = ".skill[data-skill], [data-skill].skill, .skill-row[data-skill], .ect-skill-row[data-skill]";
 const ITEM_ROWS = ".ect-item-row[data-item-id], .line-item[data-item-id], .item[data-item-id]";
 const SLOT_ROWS = ".ect-slot[data-slot]";
 const MARK = "ectIcon";
