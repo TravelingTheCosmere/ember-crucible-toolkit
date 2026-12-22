@@ -1,12 +1,53 @@
+/* Ember dock: Cosmere Layout Interface Toolkit geometry and polish,
+   themed with Crucible / Ember plate, ink, and accent colors. */
+
+.ect-dock,
+.ect-panel,
+.ect-importer {
+  --ect-unit: 3px;
+  --ect-plate: #2a211c;
+  --ect-plate-image: linear-gradient(180deg, rgb(255 255 255 / 4%), rgb(0 0 0 / 18%));
+  --ect-edge: #3f3128;
+  --ect-ink: #eee8df;
+  --ect-ink-dim: #b6967c;
+  --ect-well: #0b0909;
+  --ect-lift: rgb(255 255 255 / 8%);
+  --ect-live: #cf9356;
+  --ect-ember: #f36739;
+  --ect-crimson: #851414;
+  --ect-health: #a33b2b;
+  --ect-focus: #6b4a8a;
+  --ect-radius: 4px;
+  --ect-tile: 2.5rem;
+  --ect-macro: 3.3125rem;
+  box-sizing: border-box;
+  font-family: var(--font-sans, "Signika", sans-serif);
+  font-size: 0.8125rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ect-ink);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 80%);
+}
+
+.ect-dock *,
+.ect-panel *,
+.ect-importer * {
+  box-sizing: border-box;
+}
+
 .ect-dock {
   position: fixed;
   left: 50%;
   bottom: 12px;
-  transform: translateX(-50%);
   z-index: 70;
-  width: min(1180px, calc(100vw - 360px));
-  color: #f4e6d4;
-  font-family: var(--font-primary, sans-serif);
+  display: grid;
+  grid-template-columns: 1.75rem 9rem 12.5rem 4.5rem minmax(20.5rem, auto);
+  grid-template-rows: 1.75rem 5.75rem var(--ect-macro);
+  column-gap: var(--ect-unit);
+  row-gap: var(--ect-unit);
+  align-items: stretch;
+  width: min-content;
+  height: calc(1.75rem + 5.75rem + var(--ect-macro) + 6px);
+  transform: translateX(-50%);
   pointer-events: none;
 }
 
@@ -14,235 +55,714 @@
   left: 12px;
   bottom: 80px;
   transform: none;
-  width: 280px;
+  grid-template-columns: 15.5rem;
+  grid-template-rows: 13rem 1.75rem 5.75rem 1.75rem auto auto auto;
+  width: 15.5rem;
 }
 
-.ect-dock-inner,
-.ect-panel,
-.ect-importer .window-content {
+.ect-dock > * {
+  min-width: 0;
+  min-height: 0;
   pointer-events: auto;
 }
 
-.ect-dock-inner {
-  display: grid;
-  grid-template-columns: minmax(220px, 280px) 1fr auto;
-  gap: 8px;
-  padding: 8px;
-  background: linear-gradient(180deg, #2a140c 0%, #140a07 100%);
-  border: 1px solid #8a4b22;
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+.ect-plate {
+  background-color: var(--ect-plate);
+  background-image: var(--ect-plate-image);
+  border: 1px solid var(--ect-edge);
+  border-radius: var(--ect-radius);
+  box-shadow: 0 0.5rem 1.5rem -0.375rem #000000b3;
 }
 
-.ect-rail,
-.ect-panels,
-.ect-shortcuts,
-.ect-dice,
-.ect-tracker {
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(196, 122, 58, 0.35);
-  border-radius: 6px;
-  padding: 6px;
+.ect-rail {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--ect-unit);
+}
+
+.ect-rail-group {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+  padding: 0.25rem 0;
+  background-color: var(--ect-plate);
+  background-image: var(--ect-plate-image);
+  border: 1px solid var(--ect-edge);
+  border-radius: var(--ect-radius);
+}
+
+.ect-rail button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 1.625rem;
+  padding: 0;
+  font-size: 0.75rem;
+  color: var(--ect-ink-dim);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+
+.ect-rail button:hover,
+.ect-rail button:focus-visible {
+  color: var(--ect-ink);
+  background-color: var(--ect-lift);
 }
 
 .ect-portrait {
-  width: 48px;
-  height: 48px;
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  width: 9rem;
+  height: calc(1.75rem + 5.75rem + var(--ect-macro) + 6px);
+  max-height: calc(1.75rem + 5.75rem + var(--ect-macro) + 6px);
   padding: 0;
   overflow: hidden;
-  border-radius: 4px;
+  cursor: pointer;
 }
 
-.ect-portrait img,
-.ect-item-row img,
-.ect-slot img,
-.ect-tracker img {
+.ect-portrait img {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+.ect-portrait-name {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  align-items: center;
+  height: 2rem;
+  padding: 0 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background-color: #000000d1;
+  border-top: 1px solid var(--ect-edge);
+}
+
+.ect-details {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-left: 0.5rem;
+  padding: 0 0.5rem;
+}
+
 .ect-identity {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin: 6px 0;
+  min-width: 0;
+}
+
+.ect-identity strong {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ect-identity span {
+  overflow: hidden;
+  font-size: 0.6875rem;
+  color: var(--ect-ink-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ect-crest {
+  grid-column: 3 / 5;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.2rem 0.45rem;
+  align-content: center;
+  margin-left: 0.5rem;
+  overflow: hidden;
+}
+
+.ect-meter {
+  display: grid;
+  grid-template-columns: 3.1rem minmax(1.5rem, 1fr) auto;
+  gap: 0.25rem;
+  align-items: center;
+  min-width: 0;
+  min-height: 1.15rem;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.ect-meter-label {
+  overflow: hidden;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ect-ink-dim);
+  white-space: nowrap;
+}
+
+.ect-meter-track {
+  height: 0.45rem;
+  overflow: hidden;
+  background: var(--ect-well);
+  border: 1px solid var(--ect-edge);
+  border-radius: 2px;
+}
+
+.ect-meter-fill {
+  display: block;
+  height: 100%;
+  background: var(--ect-live);
+  transition: width 0.16s ease;
+}
+
+.ect-meter[data-resource="health"] .ect-meter-fill { background: var(--ect-health); }
+.ect-meter[data-resource="wounds"] .ect-meter-fill { background: var(--ect-crimson); }
+.ect-meter[data-resource="focus"] .ect-meter-fill { background: var(--ect-focus); }
+.ect-meter[data-resource="action"] .ect-meter-fill { background: var(--ect-ember); }
+
+.ect-meter-value {
+  min-width: 2.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: right;
 }
 
 .ect-resources {
+  grid-column: 4;
+  grid-row: 1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
+  align-content: center;
+  gap: 0.15rem;
+  padding: 0.2rem 0.3rem;
 }
 
-.ect-resources button,
-.ect-panels button,
-.ect-dice button,
-.ect-slot,
-.ect-item-row,
-.ect-skill-row {
-  background: #3a1c10;
-  color: inherit;
-  border: 1px solid #7a4320;
-  border-radius: 4px;
+.ect-pip {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ect-ink-dim);
+  text-align: center;
 }
 
 .ect-panels {
+  grid-column: 5;
+  grid-row: 1;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-content: start;
+  align-items: stretch;
+  gap: 0.125rem;
+  margin-left: 0.5rem;
+  padding: 0 var(--ect-unit);
 }
 
 .ect-panels button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.875rem;
+  height: 100%;
+  padding: 0;
+  font-size: 0.8125rem;
+  color: var(--ect-ink-dim);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.ect-panels button:hover,
+.ect-panels button:focus-visible {
+  color: #fff;
+}
+
+.ect-panels button[aria-expanded="true"] {
+  color: #fff;
+  background-color: color-mix(in srgb, var(--ect-well) 55%, #000);
+  box-shadow: inset 0 2px 6px #000000d9, inset 0 0 0 1px #ffffff0a;
+}
+
+.ect-panels button[aria-expanded="true"]::after {
+  position: absolute;
+  top: calc(100% + 0.3125rem);
+  left: 50%;
+  content: "";
+  border: 0.3125rem solid transparent;
+  border-top-color: var(--ect-edge);
+  translate: -50% 0;
 }
 
 .ect-shortcuts {
+  grid-column: 5;
+  grid-row: 2;
   display: grid;
-  grid-template-columns: repeat(4, 36px);
-  gap: 4px;
+  grid-template-columns: repeat(8, var(--ect-tile));
+  grid-auto-rows: var(--ect-tile);
+  align-content: center;
+  justify-content: center;
+  gap: 2px;
+  margin-left: 0.5rem;
+  padding: 0.25rem;
 }
 
 .ect-slot {
   position: relative;
-  width: 36px;
-  height: 36px;
+  display: block;
+  width: var(--ect-tile);
+  height: var(--ect-tile);
   padding: 0;
+  overflow: hidden;
+  background-color: var(--ect-well);
+  border: 1px solid var(--ect-edge);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: filter 0.12s ease, box-shadow 0.12s ease;
+}
+
+.ect-slot:hover,
+.ect-slot:focus-visible {
+  filter: brightness(1.12);
+  box-shadow: inset 0 0 0 1px var(--ect-live);
+}
+
+.ect-slot.empty,
+.ect-slot:not(:has(img)):not([data-skill]) {
+  background-image: repeating-linear-gradient(135deg, transparent 0 4px, var(--ect-lift) 4px 5px);
+}
+
+.ect-slot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ect-slot .ect-word {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ect-ink-dim);
 }
 
 .ect-badge {
   position: absolute;
-  right: 1px;
-  bottom: 1px;
-  font-size: 9px;
-  background: rgba(0, 0, 0, 0.7);
-  padding: 0 2px;
+  right: 0;
+  bottom: 0;
+  padding: 0 0.1875rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ect-ink);
+  background-color: #000000b8;
+  border-top-left-radius: 3px;
 }
 
 .ect-dice {
+  grid-column: 3 / 6;
+  grid-row: 3;
   display: flex;
-  gap: 4px;
+  gap: var(--ect-unit);
   align-items: center;
+  margin-left: 0.5rem;
+}
+
+.ect-dice button {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--ect-ink);
+  background-color: var(--ect-plate);
+  border: 1px solid var(--ect-edge);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease, transform 0.12s ease;
+}
+
+.ect-dice button:hover,
+.ect-dice button:focus-visible {
+  color: #1c1a1a;
+  background-color: var(--ect-live);
+  transform: translateY(-1px);
+}
+
+.ect-tracker {
+  grid-column: 1 / 3;
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: var(--ect-macro);
+  max-height: var(--ect-macro);
+  padding: 0.2rem 0.35rem;
+  overflow: hidden;
+}
+
+.ect-tracker header {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ect-tracker header span {
+  margin-left: auto;
+  color: var(--ect-ink-dim);
+}
+
+.ect-tracker button {
+  width: 1.1rem;
+  height: 1.1rem;
+  padding: 0;
+  color: var(--ect-ink-dim);
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
 
 .ect-tracker ol {
-  list-style: none;
-  margin: 4px 0 0;
+  display: flex;
+  gap: 0.35rem;
+  margin: 0.15rem 0 0;
   padding: 0;
-  max-height: 88px;
   overflow: auto;
+  list-style: none;
 }
 
 .ect-tracker li {
   display: flex;
+  gap: 0.25rem;
   align-items: center;
-  gap: 6px;
+  min-width: 0;
+  font-size: 0.6875rem;
+}
+
+.ect-tracker li[data-active="true"] {
+  color: var(--ect-live);
 }
 
 .ect-tracker img {
-  width: 18px;
-  height: 18px;
+  width: 1rem;
+  height: 1rem;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.ect-conditions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ect-conditions li {
+  padding: 0 0.35rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--ect-well);
+  border: 1px solid var(--ect-edge);
+  border-radius: 999px;
 }
 
 .ect-panel {
   position: fixed;
   left: 50%;
-  bottom: 168px;
-  transform: translateX(-50%);
-  width: min(720px, calc(100vw - 360px));
-  max-height: 46vh;
-  overflow: auto;
+  bottom: 13.4rem;
   z-index: 71;
-  padding: 10px;
-  background: #1a0d09;
-  border: 1px solid #8a4b22;
-  border-radius: 8px;
-  color: #f4e6d4;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(31rem, calc(100vw - 2rem));
+  max-height: min(32rem, 52vh);
+  overflow: hidden;
+  transform: translateX(-50%);
+  animation: ect-panel-in 0.14s ease-out;
 }
 
 .ect-panel header,
-.ect-tracker header {
+.ect-panel .sb-head {
   display: flex;
+  gap: 0.5rem;
   align-items: center;
-  gap: 8px;
+  padding: 0.4rem 0.55rem;
+  background-color: #00000073;
+  border-bottom: 1px solid var(--ect-edge);
+}
+
+.ect-panel h2 {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ect-panel header button {
+  margin-left: auto;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ect-ink-dim);
+  background: var(--ect-well);
+  border: 1px solid var(--ect-edge);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.ect-panel-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.ect-skills,
+.ect-list {
+  padding: 0.2rem 0 0.4rem;
+}
+
+.ect-skills h3,
+.ect-list h3,
+.sb-group {
+  display: flex;
+  gap: 0.4rem;
+  align-items: baseline;
+  margin: 0;
+  padding: 0.3rem 0.55rem 0.15rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ect-ink-dim);
 }
 
 .ect-skill-row,
 .ect-item-row,
 .ect-attr-row {
   display: flex;
+  gap: 0.4rem;
   align-items: center;
-  gap: 8px;
   width: 100%;
-  margin: 2px 0;
-  padding: 4px 6px;
+  min-height: 2.15rem;
+  margin: 0;
+  padding: 0.3rem 0.55rem;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
 }
 
-.ect-item-row img {
-  width: 28px;
-  height: 28px;
+.ect-skill-row:hover,
+.ect-item-row:hover,
+.ect-attr-row:hover {
+  background-color: var(--ect-lift);
 }
 
 .ect-mod,
+.ect-qty,
+.ect-rank,
+.ect-attr-row strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.ect-mod {
+  flex: none;
+  width: 1.75rem;
+  text-align: right;
+}
+
+.ect-skill-name,
+.ect-item-row span:not(.ect-qty) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ect-rank,
 .ect-qty {
-  margin-left: auto;
-  font-weight: 700;
+  min-width: 1.25rem;
+  color: var(--ect-ink-dim);
+  text-align: right;
 }
 
-.ect-conditions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  list-style: none;
-  margin: 6px 0 0;
-  padding: 0;
-}
-
-.ect-conditions li {
-  font-size: 11px;
-  padding: 1px 6px;
-  border-radius: 8px;
-  background: #5a2414;
+.ect-item-row img,
+.sb-art img {
+  width: 1.75rem;
+  height: 1.75rem;
+  object-fit: cover;
+  background: var(--ect-well);
+  border-radius: 2px;
 }
 
 .ect-empty,
 .ect-error {
-  margin: 6px 0;
+  margin: 0.6rem;
+  font-size: 0.75rem;
+  color: var(--ect-ink-dim);
+}
+
+.ect-importer .window-content,
+.ect-importer-body {
+  color: var(--ect-ink);
+  background: var(--ect-plate-2, #1c1a1a);
 }
 
 .ect-importer-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0.55rem;
+  padding: 0.2rem;
+  font-family: var(--font-sans, "Signika", sans-serif);
+  font-size: 0.8125rem;
+}
+
+.ect-importer-body p {
+  margin: 0;
+  color: var(--ect-ink-dim);
+}
+
+.ect-importer-body label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ect-ink-dim);
 }
 
 .ect-importer textarea {
   width: 100%;
-  min-height: 180px;
+  min-height: 10rem;
+  padding: 0.45rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--ect-ink);
+  background: var(--ect-well);
+  border: 1px solid var(--ect-edge);
+  border-radius: 2px;
 }
 
 .ect-importer-actions {
   display: flex;
-  gap: 6px;
   flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.ect-importer-actions button {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ect-ink);
+  background: var(--ect-plate);
+  border: 1px solid var(--ect-edge);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.ect-importer-actions button:hover {
+  color: #1c1a1a;
+  background: var(--ect-live);
 }
 
 .ect-preview {
   display: grid;
-  grid-template-columns: 120px 1fr;
-  gap: 4px 8px;
+  grid-template-columns: 7rem 1fr;
+  gap: 0.2rem 0.5rem;
+  margin: 0;
+  padding: 0.45rem;
+  background: var(--ect-well);
+  border: 1px solid var(--ect-edge);
+  border-radius: 2px;
+}
+
+.ect-preview dt {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ect-ink-dim);
+}
+
+.ect-preview dd {
+  margin: 0;
 }
 
 .ect-summary {
+  margin: 0;
+  padding: 0.45rem;
+  font-size: 0.75rem;
   white-space: pre-wrap;
-  background: rgba(0, 0, 0, 0.25);
-  padding: 8px;
+  background: var(--ect-well);
+  border: 1px solid var(--ect-edge);
+  border-radius: 2px;
 }
 
 .ect-import-btn {
   margin-left: 6px;
+}
+
+.ect-dock :focus-visible,
+.ect-panel :focus-visible,
+.ect-importer :focus-visible {
+  outline: 2px solid var(--ect-live);
+  outline-offset: 1px;
+}
+
+@keyframes ect-panel-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(6px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ect-panel { animation: none; }
+  .ect-meter-fill,
+  .ect-slot,
+  .ect-dice button,
+  .ect-skill-row,
+  .ect-item-row {
+    transition: none;
+  }
 }

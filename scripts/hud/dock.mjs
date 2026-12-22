@@ -53,6 +53,12 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     const abilities = snapshot
       ? Object.values(snapshot.abilities)
       : [];
+    if (snapshot) {
+      for (const key of ["health", "wounds", "focus", "action"]) {
+        const pool = snapshot.resources[key];
+        pool.pct = pool.max ? Math.max(0, Math.min(100, Math.round((pool.value / pool.max) * 100))) : 0;
+      }
+    }
     return {
       actor,
       snapshot,

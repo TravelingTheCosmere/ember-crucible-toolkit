@@ -37,6 +37,7 @@
     },
     "Dock": {
       "Level": "Level",
+      "OpenSheet": "Open actor sheet",
       "NoActor": "Select a token or assign a character to use the dock.",
       "PickActor": "Choose a hero",
       "Close": "Close",

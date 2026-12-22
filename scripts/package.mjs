@@ -60,4 +60,5 @@ if (packed.status !== 0) {
   process.exit(packed.status ?? 1);
 }
 
+cpSync(join(root, "module.json"), join(dist, "module.json"));
 console.log(`packed ${zipPath}`);

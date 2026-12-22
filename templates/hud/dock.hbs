@@ -1,97 +1,120 @@
-<div class="ect-dock-inner">
-  <div class="ect-rail">
-    <button type="button" class="ect-portrait" data-action="openSheet">
-      {{#if snapshot}}
-      <img src="{{snapshot.img}}" alt="">
-      {{else}}
-      <i class="fa-solid fa-user"></i>
-      {{/if}}
-    </button>
-    {{#if snapshot}}
-    <div class="ect-identity">
-      <strong>{{snapshot.name}}</strong>
-      <span>{{snapshot.ancestry}} · {{localize "ECT.Dock.Level"}} {{snapshot.level}}</span>
-    </div>
-    <div class="ect-resources">
-      <button type="button" data-action="adjustResource" data-resource="health">
-        {{localize "ECT.Resource.Health"}} {{snapshot.resources.health.value}}/{{snapshot.resources.health.max}}
-      </button>
-      <button type="button" data-action="adjustResource" data-resource="wounds">
-        {{localize "ECT.Resource.Wounds"}} {{snapshot.resources.wounds.value}}/{{snapshot.resources.wounds.max}}
-      </button>
-      <button type="button" data-action="adjustResource" data-resource="focus">
-        {{localize "ECT.Resource.Focus"}} {{snapshot.resources.focus.value}}/{{snapshot.resources.focus.max}}
-      </button>
-      <button type="button" data-action="adjustResource" data-resource="action">
-        {{localize "ECT.Resource.Action"}} {{snapshot.resources.action.value}}/{{snapshot.resources.action.max}}
-      </button>
-    </div>
-    {{#if snapshot.conditions.length}}
-    <ul class="ect-conditions">
-      {{#each snapshot.conditions}}
-      <li>{{this.name}}</li>
-      {{/each}}
-    </ul>
-    {{/if}}
-    {{else}}
-    <p class="ect-empty">{{localize "ECT.Dock.NoActor"}}</p>
-    <select data-action="pickActor">
-      <option value="">{{localize "ECT.Dock.PickActor"}}</option>
-      {{#each heroes}}
-      <option value="{{this.id}}">{{this.name}}</option>
-      {{/each}}
-    </select>
-    {{/if}}
-  </div>
-
-  <nav class="ect-panels" aria-label="{{localize 'ECT.Dock.Panels.Label'}}">
-    {{#each panels}}
-    <button type="button" data-action="togglePanel" data-panel="{{this.key}}" title="{{localize this.hint}}">
-      <i class="fa-solid {{this.icon}}"></i>
-      <span>{{localize this.label}}</span>
-    </button>
-    {{/each}}
+<div class="ect-rail">
+  <div class="ect-rail-group">
+    <button type="button" data-action="openSheet" title="{{localize 'ECT.Dock.OpenSheet'}}"><i class="fa-solid fa-scroll"></i></button>
     {{#if importerEnabled}}
-    <button type="button" data-action="openImporter" title="{{localize 'ECT.Importer.Title'}}">
-      <i class="fa-solid fa-file-import"></i>
-      <span>{{localize "ECT.Importer.Button"}}</span>
-    </button>
+    <button type="button" data-action="openImporter" title="{{localize 'ECT.Importer.Title'}}"><i class="fa-solid fa-file-import"></i></button>
     {{/if}}
-  </nav>
+  </div>
+</div>
 
-  <div class="ect-shortcuts" aria-label="{{localize 'ECT.Dock.Shortcuts'}}">
-    {{#each shortcuts}}
-    <button type="button" class="ect-slot" data-slot="{{this.index}}"
-            {{#if this.skill}}data-skill="{{this.skill}}" data-action="rollSkill"{{/if}}
-            {{#if this.id}}data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-action="useItem"{{/if}}>
-      {{#if this.img}}<img src="{{this.img}}" alt="">{{/if}}
-      {{#unless this.empty}}<span class="ect-badge">{{this.name}}</span>{{/unless}}
-    </button>
+<button type="button" class="ect-portrait ect-plate" data-action="openSheet">
+  {{#if snapshot}}
+  <img src="{{snapshot.img}}" alt="">
+  <span class="ect-portrait-name">{{snapshot.name}}</span>
+  {{else}}
+  <i class="fa-solid fa-user"></i>
+  {{/if}}
+</button>
+
+<div class="ect-details ect-plate">
+  {{#if snapshot}}
+  <div class="ect-identity">
+    <strong>{{snapshot.name}}</strong>
+    <span>{{snapshot.ancestry}} · {{localize "ECT.Dock.Level"}} {{snapshot.level}}</span>
+  </div>
+  {{else}}
+  <select data-action="pickActor">
+    <option value="">{{localize "ECT.Dock.PickActor"}}</option>
+    {{#each heroes}}
+    <option value="{{this.id}}">{{this.name}}</option>
     {{/each}}
-  </div>
-
-  <div class="ect-dice" aria-label="{{localize 'ECT.Dice.Label'}}">
-    {{#each dice}}
-    <button type="button" data-action="rollDie" data-formula="{{this}}">{{this}}</button>
-    {{/each}}
-  </div>
-
-  {{#if combat}}
-  <div class="ect-tracker">
-    <header>
-      <strong>{{localize "ECT.Tracker.Title"}}</strong>
-      <span>{{localize "ECT.Tracker.Round"}} {{combat.round}}</span>
-      <button type="button" data-action="trackerControl" data-control="previous">‹</button>
-      <button type="button" data-action="trackerControl" data-control="next">›</button>
-    </header>
-    <ol>
-      {{#each combat.combatants}}
-      <li>
-        <img src="{{this.img}}" alt="">
-        <span>{{this.name}}</span>
-      </li>
-      {{/each}}
-    </ol>
-  </div>
+  </select>
   {{/if}}
 </div>
+
+<div class="ect-crest">
+  {{#if snapshot}}
+  <button type="button" class="ect-meter" data-action="adjustResource" data-resource="health">
+    <span class="ect-meter-label">{{localize "ECT.Resource.Health"}}</span>
+    <span class="ect-meter-track"><span class="ect-meter-fill" style="width: {{snapshot.resources.health.pct}}%"></span></span>
+    <span class="ect-meter-value">{{snapshot.resources.health.value}}/{{snapshot.resources.health.max}}</span>
+  </button>
+  <button type="button" class="ect-meter" data-action="adjustResource" data-resource="wounds">
+    <span class="ect-meter-label">{{localize "ECT.Resource.Wounds"}}</span>
+    <span class="ect-meter-track"><span class="ect-meter-fill" style="width: {{snapshot.resources.wounds.pct}}%"></span></span>
+    <span class="ect-meter-value">{{snapshot.resources.wounds.value}}/{{snapshot.resources.wounds.max}}</span>
+  </button>
+  <button type="button" class="ect-meter" data-action="adjustResource" data-resource="focus">
+    <span class="ect-meter-label">{{localize "ECT.Resource.Focus"}}</span>
+    <span class="ect-meter-track"><span class="ect-meter-fill" style="width: {{snapshot.resources.focus.pct}}%"></span></span>
+    <span class="ect-meter-value">{{snapshot.resources.focus.value}}/{{snapshot.resources.focus.max}}</span>
+  </button>
+  <button type="button" class="ect-meter" data-action="adjustResource" data-resource="action">
+    <span class="ect-meter-label">{{localize "ECT.Resource.Action"}}</span>
+    <span class="ect-meter-track"><span class="ect-meter-fill" style="width: {{snapshot.resources.action.pct}}%"></span></span>
+    <span class="ect-meter-value">{{snapshot.resources.action.value}}/{{snapshot.resources.action.max}}</span>
+  </button>
+  {{/if}}
+</div>
+
+<div class="ect-resources ect-plate">
+  {{#if snapshot}}
+  <span class="ect-pip">{{localize "ECT.Resource.Health"}}</span>
+  <span class="ect-pip">{{snapshot.resources.health.value}}</span>
+  {{#if snapshot.conditions.length}}
+  <ul class="ect-conditions">
+    {{#each snapshot.conditions}}
+    <li>{{this.name}}</li>
+    {{/each}}
+  </ul>
+  {{/if}}
+  {{/if}}
+</div>
+
+<nav class="ect-panels ect-plate" aria-label="{{localize 'ECT.Dock.Panels.Label'}}">
+  {{#each panels}}
+  <button type="button" data-action="togglePanel" data-panel="{{this.key}}"
+          aria-expanded="{{#if this.active}}true{{else}}false{{/if}}"
+          aria-label="{{localize this.label}}"
+          title="{{localize this.hint}}">
+    <i class="fa-solid {{this.icon}}"></i>
+  </button>
+  {{/each}}
+</nav>
+
+<div class="ect-shortcuts ect-plate" aria-label="{{localize 'ECT.Dock.Shortcuts'}}">
+  {{#each shortcuts}}
+  <button type="button" class="ect-slot{{#if this.empty}} empty{{/if}}" data-slot="{{this.index}}"
+          {{#if this.skill}}data-skill="{{this.skill}}" data-action="rollSkill"{{/if}}
+          {{#if this.id}}data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-action="useItem"{{/if}}>
+    {{#if this.img}}<img src="{{this.img}}" alt="">{{/if}}
+    {{#unless this.img}}{{#unless this.empty}}<span class="ect-word">{{this.name}}</span>{{/unless}}{{/unless}}
+    {{#if this.score}}<span class="ect-badge">{{this.score}}</span>{{/if}}
+  </button>
+  {{/each}}
+</div>
+
+<div class="ect-dice" aria-label="{{localize 'ECT.Dice.Label'}}">
+  {{#each dice}}
+  <button type="button" data-action="rollDie" data-formula="{{this}}">{{this}}</button>
+  {{/each}}
+</div>
+
+{{#if combat}}
+<div class="ect-tracker ect-plate">
+  <header>
+    <strong>{{localize "ECT.Tracker.Title"}}</strong>
+    <span>{{localize "ECT.Tracker.Round"}} {{combat.round}}</span>
+    <button type="button" data-action="trackerControl" data-control="previous">‹</button>
+    <button type="button" data-action="trackerControl" data-control="next">›</button>
+  </header>
+  <ol>
+    {{#each combat.combatants}}
+    <li data-active="{{this.active}}">
+      <img src="{{this.img}}" alt="">
+      <span>{{this.name}}</span>
+    </li>
+    {{/each}}
+  </ol>
+</div>
+{{/if}}
