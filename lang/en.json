@@ -37,6 +37,15 @@
     },
     "Dock": {
       "Level": "Level",
+      "Stride": "Stride",
+      "Engagement": "Engagement",
+      "Physical": "Physical Defense",
+      "Search": "Search",
+      "Macros": "Macro bar",
+      "DefaultActions": "Default Actions",
+      "Strike": "Strike",
+      "Damage": "Damage",
+      "Equipped": "Equipped",
       "OpenSheet": "Open actor sheet",
       "NoActor": "Select a token or assign a character to use the dock.",
       "PickActor": "Choose a hero",
@@ -73,7 +82,15 @@
       "Health": "Health",
       "Wounds": "Wounds",
       "Focus": "Focus",
-      "Action": "AP"
+      "Action": "AP",
+      "Morale": "Morale",
+      "Madness": "Madness",
+      "Heroism": "Heroism"
+    },
+    "Defense": {
+      "Fortitude": "Fortitude",
+      "Reflex": "Reflex",
+      "Willpower": "Willpower"
     },
     "Dice": {
       "Label": "Dice",

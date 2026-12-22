@@ -1,17 +1,34 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../const.mjs";
 import { adaptActor } from "../crucible/adapter.mjs";
+import { DEFENSE_HEX, TAB_ICONS } from "../extras/icon-data.mjs";
+import { iconUrl, skillIcon } from "../extras/icons.mjs";
 import { isImporterEnabled } from "../settings.mjs";
 import { ownedHeroes, resolveDockActor } from "./actor.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 const PANELS = [
-  { key: "skills", icon: "fa-book", label: "ECT.Dock.Panels.Skills", hint: "ECT.Dock.Panels.SkillsHint" },
-  { key: "attacks", icon: "fa-khanda", label: "ECT.Dock.Panels.Attacks", hint: "ECT.Dock.Panels.AttacksHint" },
-  { key: "actions", icon: "fa-bolt", label: "ECT.Dock.Panels.Actions", hint: "ECT.Dock.Panels.ActionsHint" },
-  { key: "gear", icon: "fa-suitcase", label: "ECT.Dock.Panels.Gear", hint: "ECT.Dock.Panels.GearHint" },
-  { key: "extras", icon: "fa-ellipsis", label: "ECT.Dock.Panels.Extras", hint: "ECT.Dock.Panels.ExtrasHint" }
+  { key: "attacks", icon: "fa-khanda", img: TAB_ICONS.inventory, label: "ECT.Dock.Panels.Attacks", hint: "ECT.Dock.Panels.AttacksHint", cols: 2, colw: "21rem" },
+  { key: "actions", icon: "fa-burst", img: TAB_ICONS.actions, label: "ECT.Dock.Panels.Actions", hint: "ECT.Dock.Panels.ActionsHint", cols: 2, colw: "19rem" },
+  { key: "skills", icon: "fa-list-check", img: TAB_ICONS.skills, label: "ECT.Dock.Panels.Skills", hint: "ECT.Dock.Panels.SkillsHint", cols: 3, colw: "13rem" },
+  { key: "gear", icon: "fa-suitcase", img: TAB_ICONS.inventory, label: "ECT.Dock.Panels.Gear", hint: "ECT.Dock.Panels.GearHint", cols: 2, colw: "22rem" },
+  { key: "extras", icon: "fa-ellipsis", img: TAB_ICONS.effects, label: "ECT.Dock.Panels.Extras", hint: "ECT.Dock.Panels.ExtrasHint", cols: 2, colw: "24rem" }
 ];
+
+const PANEL_LAYOUT = Object.fromEntries(PANELS.map((panel) => [panel.key, panel]));
+
+function route(path) {
+  return path ? iconUrl(path) : "";
+}
+
+function pips(pool) {
+  const max = Math.max(1, Math.min(8, pool.max || 0));
+  return Array.from({ length: max }, (_, index) => index < pool.value);
+}
+
+function pct(pool) {
+  return pool.max ? Math.max(0, Math.min(100, Math.round((pool.value / pool.max) * 100))) : 0;
+}
 
 export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -31,7 +48,8 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       openImporter: EmberDock.#onOpenImporter,
       openSheet: EmberDock.#onOpenSheet,
       pickActor: EmberDock.#onPickActor,
-      trackerControl: EmberDock.#onTrackerControl
+      adjustQty: EmberDock.#onAdjustQty,
+      useMacro: EmberDock.#onUseMacro
     }
   };
 
@@ -49,45 +67,53 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
   async _prepareContext() {
     const actor = resolveDockActor();
     const snapshot = actor ? adaptActor(actor) : null;
-    const combat = game.combat;
     const abilities = snapshot
-      ? Object.values(snapshot.abilities)
+      ? Object.values(snapshot.abilities).map((ability) => ({ ...ability, icon: route(ability.icon) }))
       : [];
     if (snapshot) {
-      for (const key of ["health", "wounds", "focus", "action"]) {
+      snapshot.img = route(snapshot.img) || snapshot.img;
+      for (const ability of Object.values(snapshot.abilities)) ability.icon = route(ability.icon);
+      for (const skill of snapshot.skills) skill.icon = route(skillIcon(skill.id));
+      for (const group of snapshot.skillGroups) {
+        group.skillPanel = ["exp", "kno", "soc", "trade"].includes(group.id);
+        group.rows = group.rows.map((row) => ({ ...row, icon: route(skillIcon(row.id)) }));
+      }
+      for (const item of snapshot.items) item.img = route(item.img) || item.img;
+      for (const list of [snapshot.attacks, snapshot.talents, snapshot.spells, snapshot.gear, snapshot.actions, snapshot.reactions]) {
+        for (const row of list) row.img = route(row.img) || row.img;
+      }
+      for (const condition of snapshot.conditions) {
+        const status = CONFIG.statusEffects?.find?.((entry) => entry.id === condition.id);
+        condition.img = route(status?.img || condition.img);
+        if (status?.name) condition.name = game.i18n.localize(status.name);
+      }
+      for (const key of ["health", "wounds", "morale", "madness", "focus", "action", "heroism"]) {
         const pool = snapshot.resources[key];
-        pool.pct = pool.max ? Math.max(0, Math.min(100, Math.round((pool.value / pool.max) * 100))) : 0;
+        pool.pct = pct(pool);
+        pool.pips = pips(pool);
       }
     }
+    const layout = PANEL_LAYOUT[this.openPanel];
     return {
       actor,
       snapshot,
       abilities,
-      panels: PANELS.map((panel) => ({ ...panel, active: panel.key === this.openPanel })),
+      panels: PANELS.map((panel) => ({ ...panel, img: route(panel.img), active: panel.key === this.openPanel })),
       openPanel: this.openPanel,
       panelSkills: this.openPanel === "skills",
       panelAttacks: this.openPanel === "attacks",
       panelActions: this.openPanel === "actions",
       panelGear: this.openPanel === "gear",
       panelExtras: this.openPanel === "extras",
-      openPanelLabel: PANELS.find((panel) => panel.key === this.openPanel)?.label ?? "",
+      openPanelLabel: layout?.label ?? "",
+      panelCols: layout?.cols ?? 2,
+      panelColW: layout?.colw ?? "21rem",
+      tabIcons: Object.fromEntries(Object.entries(TAB_ICONS).map(([key, path]) => [key, route(path)])),
+      defenseHex: Object.fromEntries(Object.entries(DEFENSE_HEX).map(([key, path]) => [key, route(path)])),
       importerEnabled: isImporterEnabled(),
       heroes: ownedHeroes().map((hero) => ({ id: hero.id, name: hero.name, selected: hero.id === actor?.id })),
       shortcuts: this.#shortcuts(actor, snapshot),
-      combat: combat
-        ? {
-            round: combat.round,
-            started: combat.started,
-            combatants: combat.turns.map((entry) => ({
-              id: entry.id,
-              name: entry.name,
-              img: entry.img,
-              active: entry.id === combat.current?.combatantId,
-              defeated: entry.isDefeated
-            }))
-          }
-        : null,
-      dice: ["1d4", "1d6", "1d8", "1d10", "1d12", "1d20"]
+      macros: this.#macros()
     };
   }
 
@@ -95,17 +121,52 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onRender(context, options);
     this.element.dataset.actorId = context.actor?.id ?? "";
     this.element.classList.toggle("ect-left", game.settings.get(MODULE_ID, "dockPlacement") === "left");
+    this.#placePanel();
+    this.#bindSearch();
+  }
+
+  #placePanel() {
+    const panel = this.element.querySelector(".ect-panel");
+    if (!panel || !this.openPanel) return;
+    const tab = this.element.querySelector(`.ect-panels [data-panel="${this.openPanel}"]`);
+    if (!tab) return;
+    const dockBox = this.element.getBoundingClientRect();
+    const tabBox = tab.getBoundingClientRect();
+    const width = panel.offsetWidth;
+    const center = tabBox.left + tabBox.width / 2;
+    const left = Math.max(8, Math.min(window.innerWidth - width - 8, center - width / 2));
+    panel.style.left = `${left}px`;
+    panel.style.bottom = `${window.innerHeight - dockBox.top + 8}px`;
+    panel.style.setProperty("--tail", `${center - left}px`);
+  }
+
+  #bindSearch() {
+    const input = this.element.querySelector(".ect-panel-search");
+    if (!input) return;
+    input.addEventListener("input", () => {
+      const query = input.value.trim().toLowerCase();
+      for (const row of this.element.querySelectorAll("[data-search]")) {
+        row.hidden = Boolean(query) && !row.dataset.search.toLowerCase().includes(query);
+      }
+    });
   }
 
   #shortcuts(actor, snapshot) {
-    if (!actor || !snapshot) return Array.from({ length: 8 }, (_, index) => ({ index, empty: true }));
+    if (!actor || !snapshot) return Array.from({ length: 14 }, (_, index) => ({ index, empty: true }));
     const stored = actor.getFlag(MODULE_ID, `shortcuts.${game.user.id}`) ?? [];
-    return Array.from({ length: 8 }, (_, index) => {
+    return Array.from({ length: 14 }, (_, index) => {
       const ref = stored[index];
       if (!ref) return { index, empty: true };
       if (ref.kind === "skill") {
         const skill = snapshot.skills.find((row) => row.id === ref.skill);
-        return { index, kind: "skill", skill: ref.skill, name: skill?.label ?? ref.skill, score: skill?.score ?? 0 };
+        return {
+          index,
+          kind: "skill",
+          skill: ref.skill,
+          name: skill?.label ?? ref.skill,
+          score: skill?.score ?? 0,
+          img: route(skillIcon(ref.skill))
+        };
       }
       const item = snapshot.items.find((row) => row.id === ref.id);
       return {
@@ -114,7 +175,20 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
         id: ref.id,
         uuid: item?.uuid ?? "",
         name: item?.name ?? "Missing",
-        img: item?.img ?? "icons/svg/item-bag.svg"
+        img: route(item?.img) || route("icons/svg/item-bag.svg")
+      };
+    });
+  }
+
+  #macros() {
+    const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+    return keys.map((key, index) => {
+      const macro = game.user?.getHotbarMacros?.()?.[index]?.macro;
+      return {
+        key,
+        id: macro?.id ?? "",
+        name: macro?.name ?? "",
+        img: macro?.img ? route(macro.img) : ""
       };
     });
   }
@@ -170,11 +244,17 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onTrackerControl(_event, target) {
-    if (!game.user.isGM || !game.combat) return;
-    const action = target.dataset.control;
-    if (action === "next") await game.combat.nextTurn();
-    if (action === "previous") await game.combat.previousTurn();
+  static async #onAdjustQty(_event, target) {
+    const actor = resolveDockActor();
+    const item = actor?.items.get(target.dataset.itemId);
+    if (!actor?.isOwner || !item) return;
+    const next = Math.max(0, (item.system.quantity ?? 1) + Number(target.dataset.by || 0));
+    await item.update({ "system.quantity": next });
+  }
+
+  static async #onUseMacro(_event, target) {
+    const macro = game.macros.get(target.dataset.macro);
+    if (macro) await macro.execute();
   }
 }
 
@@ -187,11 +267,13 @@ export function getDock() {
 export async function renderDock() {
   if (!dock) dock = new EmberDock();
   await dock.render({ force: true });
+  document.getElementById("hotbar")?.classList.add("ect-hotbar-hidden");
   return dock;
 }
 
 export async function closeDock() {
   if (!dock) return;
   await dock.close();
+  document.getElementById("hotbar")?.classList.remove("ect-hotbar-hidden");
   dock = null;
 }

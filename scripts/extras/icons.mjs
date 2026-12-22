@@ -8,7 +8,17 @@ export function iconUrl(path) {
   return path;
 }
 
+function liveProficiencyIcon(skillId) {
+  const config = globalThis.CONFIG?.crucible?.skills?.[skillId]
+    ?? globalThis.CONFIG?.CRUCIBLE?.skills?.[skillId]
+    ?? globalThis.crucible?.api?.CONST?.PROFICIENCIES?.[skillId]
+    ?? globalThis.crucible?.api?.CONST?.SKILLS?.[skillId];
+  return config?.icon ?? null;
+}
+
 export function skillIcon(skillId) {
+  const live = liveProficiencyIcon(skillId);
+  if (live) return live;
   const own = SKILL_ICONS[skillId];
   if (own) return own;
   const attribute = PROFICIENCIES[skillId]?.abilities?.[0];

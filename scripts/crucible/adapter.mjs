@@ -67,6 +67,18 @@ function itemActions(item) {
   return [];
 }
 
+function costLabel(action) {
+  const cost = action?.cost ?? action?.tags?.activation ?? {};
+  const parts = [];
+  const ap = num(cost.action ?? cost.ap ?? action?.tags?.activation?.ap);
+  const fp = num(cost.focus ?? cost.fp ?? action?.tags?.activation?.fp);
+  if (ap) parts.push(`${ap}A`);
+  if (fp) parts.push(fp === 1 ? "Focus" : `${fp}F`);
+  if (num(cost.heroism)) parts.push("Heroism");
+  if (isReaction(action)) parts.push("R");
+  return parts.join(" ");
+}
+
 function isReaction(action) {
   const tags = action?.tags ?? action?.tag ?? [];
   const list = Array.isArray(tags) ? tags : [tags];
@@ -89,9 +101,11 @@ function summarizeItem(item) {
     actions: itemActions(item).map((action) => ({
       id: action.id ?? action._id ?? "",
       name: action.name ?? item.name,
+      img: action.img ?? item.img ?? "",
       tags: action.tags ?? [],
       cost: action.cost ?? {},
-      reaction: isReaction(action)
+      reaction: isReaction(action),
+      costLabel: costLabel(action)
     }))
   };
 }
@@ -137,7 +151,8 @@ export function adaptActor(actor) {
   for (const spec of ABILITIES) {
     abilities[spec.id] = {
       ...spec,
-      value: abilityTotal(system.abilities?.[spec.id])
+      value: abilityTotal(system.abilities?.[spec.id]),
+      icon: `systems/crucible/ui/abilities/${spec.id}.webp`
     };
   }
 
@@ -149,7 +164,8 @@ export function adaptActor(actor) {
       points,
       rank: num(entry.rank, rankFromPoints(points)),
       score: skillScore(actor, spec.id, entry),
-      trained: points > 0 || num(entry.rank) > 0
+      trained: points > 0 || num(entry.rank) > 0,
+      attrShort: (spec.abilities ?? []).map((id) => id.slice(0, 3).toUpperCase()).join("/")
     };
   });
 
@@ -159,16 +175,33 @@ export function adaptActor(actor) {
   const spells = items.filter((item) => item.type === "spell");
   const gear = items.filter((item) => GEAR_TYPES.includes(item.type));
   const reactions = items.flatMap((item) =>
-    item.actions.filter((action) => action.reaction).map((action) => ({ ...action, itemId: item.id, itemName: item.name }))
+    item.actions.filter((action) => action.reaction).map((action) => ({ ...action, itemId: item.id, itemName: item.name, img: item.img }))
   );
   const actions = items.flatMap((item) =>
-    item.actions.filter((action) => !action.reaction).map((action) => ({ ...action, itemId: item.id, itemName: item.name, img: item.img }))
+    item.actions.filter((action) => !action.reaction).map((action) => ({ ...action, itemId: item.id, itemName: item.name, img: action.img || item.img }))
   );
 
   const health = resourcePool(resources.health);
   const wounds = resourcePool(resources.wounds, Math.ceil(1.5 * (health.max || health.value)));
+  const morale = resourcePool(resources.morale);
+  const madness = resourcePool(resources.madness, Math.ceil(1.5 * (morale.max || morale.value)));
   const focus = resourcePool(resources.focus);
   const action = resourcePool(resources.action, DEFAULT_ACTION_MAX);
+  const heroism = resourcePool(resources.heroism, 3);
+  const str = abilities.strength.value;
+  const tou = abilities.toughness.value;
+  const dex = abilities.dexterity.value;
+  const intel = abilities.intellect.value;
+  const wis = abilities.wisdom.value;
+  const pre = abilities.presence.value;
+  const defenses = {
+    fortitude: num(system.defenses?.fortitude?.total, 8 + Math.max(str, wis)),
+    reflex: num(system.defenses?.reflex?.total, 8 + Math.max(dex, intel)),
+    willpower: num(system.defenses?.willpower?.total, 8 + Math.max(tou, pre)),
+    physical: num(system.defenses?.dodge?.total, 8 + dex)
+  };
+  const stride = num(system.movement?.stride ?? system.details?.ancestry?.movement?.stride, 30);
+  const engagement = num(system.movement?.engagement ?? system.details?.engagement, 1);
 
   return {
     id: actor.id ?? actor._id ?? "",
@@ -187,12 +220,15 @@ export function adaptActor(actor) {
     resources: {
       health,
       wounds,
-      morale: resourcePool(resources.morale),
-      madness: resourcePool(resources.madness),
+      morale,
+      madness,
       action,
       focus,
-      heroism: resourcePool(resources.heroism)
+      heroism
     },
+    defenses,
+    stride,
+    engagement,
     conditions: conditionsOf(actor),
     attacks,
     talents,

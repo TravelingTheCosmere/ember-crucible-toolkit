@@ -1,73 +1,115 @@
 {{#if openPanel}}
-<section class="ect-panel ect-plate" data-panel="{{openPanel}}">
+<section class="ect-panel ect-plate" data-panel="{{openPanel}}" data-side="top" style="--cols: {{panelCols}}; --colw: {{panelColW}};">
+  <span class="sb-tail"></span>
   <header class="sb-head">
-    <h2>{{localize openPanelLabel}}</h2>
-    <button type="button" data-action="togglePanel" data-panel="{{openPanel}}">{{localize "ECT.Dock.Close"}}</button>
+    <h2 class="sb-title">{{localize openPanelLabel}}</h2>
+    <label class="sb-find">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="search" class="ect-panel-search" placeholder="{{localize 'ECT.Dock.Search'}}" aria-label="{{localize 'ECT.Dock.Search'}}">
+    </label>
+    <button type="button" class="sb-close" data-action="togglePanel" data-panel="{{openPanel}}" aria-label="{{localize 'ECT.Dock.Close'}}">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
   </header>
   <div class="ect-panel-body">
     {{#if snapshot}}
     {{#if panelSkills}}
-    <div class="ect-skills skills-cols">
+    <div class="skills-cols">
       {{#each snapshot.skillGroups}}
+      {{#if this.skillPanel}}
       {{#if this.rows.length}}
       <section class="sb-sect">
         <div class="sb-group"><span>{{this.label}}</span><span class="g-tag">{{this.rows.length}}</span></div>
         {{#each this.rows}}
-        <button type="button" class="ect-skill-row skill sb-row" data-skill="{{this.id}}" data-action="rollSkill">
-          <span class="ect-mod skill-mod">{{this.score}}</span>
-          <span class="ect-skill-name skill-name">{{this.label}}</span>
-          <span class="ect-rank">{{this.rank}}</span>
+        <button type="button" class="skill-row sb-row" data-skill="{{this.id}}" data-action="rollSkill" data-search="{{this.label}}">
+          <span class="ect-skill-icon"><img src="{{this.icon}}" alt=""></span>
+          <span class="skill-mod">{{this.score}}</span>
+          <span class="skill-name">{{this.label}}</span>
+          <span class="skills-end">
+            <span class="sb-tag rank">{{this.rank}}</span>
+            <span class="skill-attr">{{this.attrShort}}</span>
+          </span>
         </button>
         {{/each}}
       </section>
+      {{/if}}
       {{/if}}
       {{/each}}
     </div>
     {{/if}}
 
+    {{#if panelActions}}
+    <div class="actions-layout">
+      <div class="sb-pin">
+        <div class="sb-group"><span>{{localize "ECT.Dock.DefaultActions"}}</span></div>
+        {{#each snapshot.actions}}
+        <button type="button" class="sb-row" data-item-id="{{this.itemId}}" data-action="useItem" data-search="{{this.name}}">
+          <span class="sb-art"><img src="{{this.img}}" alt=""></span>
+          <span class="sb-name">{{this.name}}</span>
+          {{#if this.costLabel}}<span class="sb-chip">{{this.costLabel}}</span>{{/if}}
+        </button>
+        {{/each}}
+      </div>
+      <div class="actions-cols">
+        <section class="sb-sect">
+          <div class="sb-group"><span>{{localize "ECT.Dock.Talents"}}</span></div>
+          {{#each snapshot.talents}}
+          <button type="button" class="sb-row" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-action="useItem" data-search="{{this.name}}">
+            <span class="sb-art"><img src="{{this.img}}" alt=""></span>
+            <span class="sb-name">{{this.name}}</span>
+          </button>
+          {{/each}}
+        </section>
+        <section class="sb-sect">
+          <div class="sb-group"><span>{{localize "ECT.Dock.Reactions"}}</span></div>
+          {{#each snapshot.reactions}}
+          <div class="sb-row"><span class="sb-name">{{this.name}}</span><span class="sb-chip">R</span></div>
+          {{/each}}
+        </section>
+        <section class="sb-sect">
+          <div class="sb-group"><span>{{localize "ECT.Dock.Spells"}}</span></div>
+          {{#each snapshot.spells}}
+          <button type="button" class="sb-row" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-action="useItem" data-search="{{this.name}}">
+            <span class="sb-art"><img src="{{this.img}}" alt=""></span>
+            <span class="sb-name">{{this.name}}</span>
+          </button>
+          {{/each}}
+        </section>
+      </div>
+    </div>
+    {{/if}}
+
     {{#if panelAttacks}}
-    <div class="ect-list">
+    <div class="attacks-cols">
       {{#each snapshot.attacks}}
-      <button type="button" class="ect-item-row sb-row" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-action="useItem">
-        <img src="{{this.img}}" alt="">
-        <span>{{this.name}}</span>
-      </button>
+      <div class="sb-item">
+        <button type="button" class="sb-row" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-action="useItem" data-search="{{this.name}}">
+          <span class="sb-art"><img src="{{this.img}}" alt=""></span>
+          <span class="sb-name">{{this.name}}</span>
+        </button>
+        <div class="sb-chips">
+          <span class="sb-chip strike">{{localize "ECT.Dock.Strike"}}</span>
+          <span class="sb-chip">{{localize "ECT.Dock.Damage"}}</span>
+        </div>
+      </div>
       {{else}}
       <p class="ect-empty">{{localize "ECT.Dock.EmptyAttacks"}}</p>
       {{/each}}
     </div>
     {{/if}}
 
-    {{#if panelActions}}
-    <div class="ect-list">
-      <h3>{{localize "ECT.Dock.Talents"}}</h3>
-      {{#each snapshot.talents}}
-      <button type="button" class="ect-item-row sb-row" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-action="useItem">
-        <img src="{{this.img}}" alt="">
-        <span>{{this.name}}</span>
-      </button>
-      {{/each}}
-      <h3>{{localize "ECT.Dock.Reactions"}}</h3>
-      {{#each snapshot.reactions}}
-      <div class="ect-item-row"><span>{{this.name}}</span></div>
-      {{/each}}
-      <h3>{{localize "ECT.Dock.Spells"}}</h3>
-      {{#each snapshot.spells}}
-      <button type="button" class="ect-item-row sb-row" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-action="useItem">
-        <img src="{{this.img}}" alt="">
-        <span>{{this.name}}</span>
-      </button>
-      {{/each}}
-    </div>
-    {{/if}}
-
     {{#if panelGear}}
-    <div class="ect-list">
+    <div class="gear-cols">
       {{#each snapshot.gear}}
-      <div class="ect-item-row sb-row" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}">
-        <img src="{{this.img}}" alt="">
-        <span>{{this.name}}</span>
-        <span class="ect-qty">{{this.quantity}}</span>
+      <div class="sb-row gear-row" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-search="{{this.name}}">
+        <span class="sb-art"><img src="{{this.img}}" alt=""></span>
+        <span class="sb-name">{{this.name}}</span>
+        <span class="gear-step">
+          <button type="button" class="sb-ctl" data-action="adjustQty" data-item-id="{{this.id}}" data-by="-1">−</button>
+          <span class="ect-qty">{{this.quantity}}</span>
+          <button type="button" class="sb-ctl" data-action="adjustQty" data-item-id="{{this.id}}" data-by="1">+</button>
+        </span>
+        {{#if this.equipped}}<span class="sb-chip">{{localize "ECT.Dock.Equipped"}}</span>{{/if}}
       </div>
       {{else}}
       <p class="ect-empty">{{localize "ECT.Dock.EmptyGear"}}</p>
@@ -76,20 +118,28 @@
     {{/if}}
 
     {{#if panelExtras}}
-    <div class="ect-list">
-      <h3>{{localize "ECT.Dock.Attributes"}}</h3>
-      {{#each abilities}}
-      <div class="ect-attr-row">
-        <span>{{this.label}}</span>
-        <strong>{{this.value}}</strong>
-      </div>
-      {{/each}}
-      <h3>{{localize "ECT.Dock.Conditions"}}</h3>
-      {{#each snapshot.conditions}}
-      <div class="ect-item-row"><span>{{this.name}}</span></div>
-      {{else}}
-      <p class="ect-empty">{{localize "ECT.Dock.NoConditions"}}</p>
-      {{/each}}
+    <div class="extras-cols">
+      <section class="sb-sect">
+        <div class="sb-group"><span>{{localize "ECT.Dock.Attributes"}}</span></div>
+        {{#each abilities}}
+        <div class="sb-row">
+          <span class="sb-art"><img src="{{this.icon}}" alt=""></span>
+          <span class="sb-name">{{this.label}}</span>
+          <span class="sb-right">{{this.value}}</span>
+        </div>
+        {{/each}}
+      </section>
+      <section class="sb-sect">
+        <div class="sb-group"><span>{{localize "ECT.Dock.Conditions"}}</span></div>
+        {{#each snapshot.conditions}}
+        <div class="sb-row">
+          {{#if this.img}}<span class="sb-art"><img src="{{this.img}}" alt=""></span>{{/if}}
+          <span class="sb-name">{{this.name}}</span>
+        </div>
+        {{else}}
+        <p class="ect-empty">{{localize "ECT.Dock.NoConditions"}}</p>
+        {{/each}}
+      </section>
     </div>
     {{/if}}
     {{else}}
