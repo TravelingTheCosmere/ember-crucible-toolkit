@@ -1,0 +1,104 @@
+{
+  "ECT": {
+    "Setting": {
+      "Hud": {
+        "Name": "Persistent Dock HUD",
+        "Hint": "Show the Crucible dock, panels, combat tracker, and dice bar."
+      },
+      "Icons": {
+        "Name": "Skill and Attribute Icons",
+        "Hint": "Show skill and attribute icons on the HUD and Crucible actor sheets. Reload to apply."
+      },
+      "Placeholders": {
+        "Name": "Placeholder Item Icons",
+        "Hint": "Replace blank item pictures with Foundry library stand-ins. Display only; documents are never changed. Reload to apply."
+      },
+      "HitMiss": {
+        "Name": "Hit, Miss, and Degree Bands",
+        "Hint": "Add Hit/Miss and degree-of-success bands to Crucible chat cards."
+      },
+      "Importer": {
+        "Name": "Ember Builder Importer",
+        "Hint": "Allow importing Ember Character Builder JSON into Crucible hero actors."
+      },
+      "Follow": {
+        "Name": "Dock Follows",
+        "Hint": "Which actor the dock shows.",
+        "Select": "The token you control",
+        "Combat": "The current combatant",
+        "Character": "Your assigned character"
+      },
+      "Placement": {
+        "Name": "Dock Placement",
+        "Hint": "Where the dock sits on screen.",
+        "Bottom": "Bottom",
+        "Left": "Left edge"
+      }
+    },
+    "Dock": {
+      "Level": "Level",
+      "NoActor": "Select a token or assign a character to use the dock.",
+      "PickActor": "Choose a hero",
+      "Close": "Close",
+      "Shortcuts": "Shortcut slots",
+      "Talents": "Talents",
+      "Reactions": "Reactions",
+      "Spells": "Spells",
+      "Attributes": "Attributes",
+      "Conditions": "Conditions",
+      "EmptyAttacks": "This hero has no weapons ready.",
+      "EmptyGear": "This hero is carrying nothing.",
+      "NoConditions": "No active conditions.",
+      "Panels": {
+        "Label": "Panels",
+        "Skills": "Skills",
+        "SkillsHint": "Skills and training, ready to roll.",
+        "Attacks": "Attacks",
+        "AttacksHint": "Weapons and attack actions.",
+        "Actions": "Actions",
+        "ActionsHint": "Talents, reactions, and spells.",
+        "Gear": "Gear",
+        "GearHint": "Weapons, armor, and carried equipment.",
+        "Extras": "Extras",
+        "ExtrasHint": "Attributes, conditions, and import tools.",
+        "skills": "Skills",
+        "attacks": "Attacks",
+        "actions": "Actions",
+        "gear": "Gear",
+        "extras": "Extras"
+      }
+    },
+    "Resource": {
+      "Health": "Health",
+      "Wounds": "Wounds",
+      "Focus": "Focus",
+      "Action": "AP"
+    },
+    "Dice": {
+      "Label": "Dice",
+      "Roll": "Quick roll"
+    },
+    "Tracker": {
+      "Title": "Combat",
+      "Round": "Round"
+    },
+    "Importer": {
+      "Title": "Ember Builder Importer",
+      "Button": "Import",
+      "Intro": "Paste or upload a hero JSON export from the Ember Character Builder, or a Crucible hero actor export.",
+      "Paste": "JSON",
+      "Placeholder": "Paste hero JSON here",
+      "Upload": "Upload JSON file",
+      "Preview": "Preview",
+      "Create": "Create new hero",
+      "Update": "Update",
+      "Name": "Name",
+      "Ancestry": "Ancestry",
+      "Background": "Background",
+      "Talents": "Talents",
+      "Equipment": "Equipment",
+      "Runes": "Runes",
+      "Disabled": "The Ember Builder Importer is turned off in module settings."
+    }
+  }
+}

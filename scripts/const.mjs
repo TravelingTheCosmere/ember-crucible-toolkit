@@ -1,0 +1,21 @@
+export const MODULE_ID = "ember-crucible-toolkit";
+export const SYSTEM_ID = "crucible";
+export const TEMPLATE_ROOT = `modules/${MODULE_ID}/templates`;
+
+export const SETTINGS = {
+  hudEnabled: "hudEnabled",
+  extrasIcons: "extrasIcons",
+  extrasPlaceholders: "extrasPlaceholders",
+  extrasHitMiss: "extrasHitMiss",
+  importerEnabled: "importerEnabled",
+  dockFollow: "dockFollow",
+  dockPlacement: "dockPlacement"
+};
+
+export const FEATURES = {
+  hud: "hud",
+  extras: "extras",
+  importer: "importer",
+  spellcraft: "spellcraft",
+  party: "party"
+};

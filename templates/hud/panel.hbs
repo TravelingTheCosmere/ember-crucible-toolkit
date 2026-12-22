@@ -1,0 +1,99 @@
+{{#if openPanel}}
+<section class="ect-panel" data-panel="{{openPanel}}">
+  <header>
+    <h2>{{localize openPanelLabel}}</h2>
+    <button type="button" data-action="togglePanel" data-panel="{{openPanel}}">{{localize "ECT.Dock.Close"}}</button>
+  </header>
+
+  {{#if snapshot}}
+  {{#if panelSkills}}
+  <div class="ect-skills">
+    {{#each snapshot.skillGroups}}
+    {{#if this.rows.length}}
+    <section>
+      <h3>{{this.label}}</h3>
+      {{#each this.rows}}
+      <button type="button" class="ect-skill-row skill" data-skill="{{this.id}}" data-action="rollSkill">
+        <span class="ect-skill-name">{{this.label}}</span>
+        <span class="ect-mod">{{this.score}}</span>
+        <span class="ect-rank">{{this.rank}}</span>
+      </button>
+      {{/each}}
+    </section>
+    {{/if}}
+    {{/each}}
+  </div>
+  {{/if}}
+
+  {{#if panelAttacks}}
+  <div class="ect-list">
+    {{#each snapshot.attacks}}
+    <button type="button" class="ect-item-row" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-action="useItem">
+      <img src="{{this.img}}" alt="">
+      <span>{{this.name}}</span>
+    </button>
+    {{else}}
+    <p class="ect-empty">{{localize "ECT.Dock.EmptyAttacks"}}</p>
+    {{/each}}
+  </div>
+  {{/if}}
+
+  {{#if panelActions}}
+  <div class="ect-list">
+    <h3>{{localize "ECT.Dock.Talents"}}</h3>
+    {{#each snapshot.talents}}
+    <button type="button" class="ect-item-row" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-action="useItem">
+      <img src="{{this.img}}" alt="">
+      <span>{{this.name}}</span>
+    </button>
+    {{/each}}
+    <h3>{{localize "ECT.Dock.Reactions"}}</h3>
+    {{#each snapshot.reactions}}
+    <div class="ect-item-row"><span>{{this.name}}</span></div>
+    {{/each}}
+    <h3>{{localize "ECT.Dock.Spells"}}</h3>
+    {{#each snapshot.spells}}
+    <button type="button" class="ect-item-row" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-action="useItem">
+      <img src="{{this.img}}" alt="">
+      <span>{{this.name}}</span>
+    </button>
+    {{/each}}
+  </div>
+  {{/if}}
+
+  {{#if panelGear}}
+  <div class="ect-list">
+    {{#each snapshot.gear}}
+    <div class="ect-item-row" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}">
+      <img src="{{this.img}}" alt="">
+      <span>{{this.name}}</span>
+      <span class="ect-qty">{{this.quantity}}</span>
+    </div>
+    {{else}}
+    <p class="ect-empty">{{localize "ECT.Dock.EmptyGear"}}</p>
+    {{/each}}
+  </div>
+  {{/if}}
+
+  {{#if panelExtras}}
+  <div class="ect-list">
+    <h3>{{localize "ECT.Dock.Attributes"}}</h3>
+    {{#each abilities}}
+    <div class="ect-attr-row">
+      <span>{{this.label}}</span>
+      <strong>{{this.value}}</strong>
+    </div>
+    {{/each}}
+    <h3>{{localize "ECT.Dock.Conditions"}}</h3>
+    {{#each snapshot.conditions}}
+    <div class="ect-item-row"><span>{{this.name}}</span></div>
+    {{else}}
+    <p class="ect-empty">{{localize "ECT.Dock.NoConditions"}}</p>
+    {{/each}}
+  </div>
+  {{/if}}
+  {{else}}
+  <p class="ect-empty">{{localize "ECT.Dock.NoActor"}}</p>
+  {{/if}}
+</section>
+{{/if}}

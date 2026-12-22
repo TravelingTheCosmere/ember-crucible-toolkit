@@ -1,0 +1,30 @@
+<div class="ect-importer-body">
+  <p>{{localize "ECT.Importer.Intro"}}</p>
+  <label>
+    {{localize "ECT.Importer.Paste"}}
+    <textarea name="json" rows="12" placeholder="{{localize 'ECT.Importer.Placeholder'}}"></textarea>
+  </label>
+  <label>
+    {{localize "ECT.Importer.Upload"}}
+    <input type="file" accept="application/json,.json">
+  </label>
+  <div class="ect-importer-actions">
+    <button type="button" data-action="parse">{{localize "ECT.Importer.Preview"}}</button>
+    <button type="button" data-action="importNew">{{localize "ECT.Importer.Create"}}</button>
+    {{#if canUpdate}}
+    <button type="button" data-action="importSelected">{{localize "ECT.Importer.Update"}} {{selectedName}}</button>
+    {{/if}}
+  </div>
+  {{#if error}}<p class="ect-error">{{error}}</p>{{/if}}
+  {{#if preview}}
+  <dl class="ect-preview">
+    <dt>{{localize "ECT.Importer.Name"}}</dt><dd>{{preview.name}}</dd>
+    <dt>{{localize "ECT.Importer.Ancestry"}}</dt><dd>{{preview.ancestry}}</dd>
+    <dt>{{localize "ECT.Importer.Background"}}</dt><dd>{{preview.background}}</dd>
+    <dt>{{localize "ECT.Importer.Talents"}}</dt><dd>{{preview.talents}}</dd>
+    <dt>{{localize "ECT.Importer.Equipment"}}</dt><dd>{{preview.equipment}}</dd>
+    <dt>{{localize "ECT.Importer.Runes"}}</dt><dd>{{preview.runes}}</dd>
+  </dl>
+  {{/if}}
+  {{#if summary}}<pre class="ect-summary">{{summary}}</pre>{{/if}}
+</div>
