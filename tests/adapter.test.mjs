@@ -57,4 +57,22 @@ test("adapter prefers prepared ability and resource maxima when present", () => 
   assert.equal(snapshot.attacks[0].name, "Shortbow");
   assert.equal(snapshot.reactions[0].name, "Quick Draw");
   assert.equal(snapshot.conditions[0].id, "guarded");
+  assert.equal(snapshot.woundThreshold, 12);
+  assert.equal(snapshot.defenses.physical, 8);
+});
+
+test("adapter reads Crucible physical defense and wound threshold totals", () => {
+  const snapshot = adaptActor({
+    name: "Test Hero",
+    type: "hero",
+    system: {
+      defenses: {
+        physical: { total: 16 },
+        wounds: { total: 14 }
+      }
+    },
+    items: []
+  });
+  assert.equal(snapshot.defenses.physical, 16);
+  assert.equal(snapshot.woundThreshold, 14);
 });

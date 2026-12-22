@@ -8,7 +8,7 @@ import { SKILLS } from "../scripts/crucible/catalog.mjs";
 test("every Crucible skill has a stand-in icon path", () => {
   for (const id of Object.keys(SKILLS)) {
     assert.equal(typeof SKILL_ICONS[id], "string");
-    assert.match(skillIcon(id), /^icons\/.+\.webp$/);
+    assert.match(skillIcon(id), /^(icons\/.+\.webp|systems\/crucible\/icons\/(skills|proficiencies)\/.+\.(jpg|webp))$/);
   }
 });
 

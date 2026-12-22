@@ -7,9 +7,14 @@ function bandClass(result) {
 }
 
 function renderBand(result) {
+  const kind = bandClass(result);
   const band = document.createElement("div");
-  band.className = `ect-result-band ${bandClass(result)}`;
-  band.textContent = result.label;
+  band.className = `ect-result-band ${kind}`;
+  const mark = document.createElement("span");
+  mark.className = `ect-mark ${kind}`;
+  const label = document.createElement("span");
+  label.textContent = result.label;
+  band.append(mark, label);
   return band;
 }
 
