@@ -80,6 +80,7 @@ export function buildTrayModel({
       rows.push(row);
     }
     for (const combatant of combatantsOf(combat)) {
+      if (!isGM && combatant.hidden) continue;
       const actor = actorFromCombatant(combatant);
       const row = rowFor(actor, { source: "combat", isGM });
       if (!row || seen.has(row.id)) continue;

@@ -1187,3 +1187,8 @@ body.ect-hud-active.ect-place-left #players {
   .skill-row .rank,
   .skill-row .skill-attr { transition: none; }
 }
+
+.ect-unaffordable { opacity: 0.45; }
+.ect-dice { position: relative; display: flex; gap: 0.25rem; padding: 0.25rem; }
+.ect-duration { margin-left: 0.2rem; font-size: 0.65rem; }
+.ect-pip-row { border: 0; background: transparent; color: inherit; cursor: pointer; }
