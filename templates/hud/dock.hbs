@@ -11,7 +11,7 @@
     {{/each}}
   </select>
   {{#if canLock}}
-  <button type="button" class="ect-lock{{#if actorLocked}} locked{{/if}}" data-action="toggleLock" aria-pressed="{{#if actorLocked}}true{{else}}false{{/if}}" title="{{localize 'ECT.Dock.LockActor'}}">
+  <button type="button" class="ect-lock{{#if actorLocked}} locked{{/if}}" data-action="toggleLock" aria-pressed="{{#if actorLocked}}true{{else}}false{{/if}}" title="{{localize 'ECT.Dock.LockActor'}}" data-tooltip="{{localize 'ECT.Dock.LockActor'}}">
     <i class="fa-solid {{#if actorLocked}}fa-lock{{else}}fa-lock-open{{/if}}"></i>
   </button>
   {{/if}}
@@ -41,7 +41,7 @@
 
 <div class="ect-portrait ect-plate">
   {{#if snapshot}}
-  <img src="{{snapshot.img}}" alt="">
+  <img src="{{snapshot.img}}" alt="" data-fallback="{{snapshot.imgFallback}}" onerror="this.onerror=null;this.src=this.dataset.fallback;">
   <div class="ect-portrait-name">{{snapshot.name}}</div>
   <div class="ect-portrait-overlay">
     <div class="ect-vitals">

@@ -22,6 +22,7 @@ import {
   resolvePartyActor,
   setDockLocked
 } from "./actor.mjs";
+import { DEFAULT_ACTOR_IMG, actorImageSources, clampFlyout, safePool } from "./layout.mjs";
 import { nextTravelPace, partyMemberRows, partyTravel } from "./model.mjs";
 
 function pickerHeroes() {
@@ -77,10 +78,6 @@ function route(path) {
 function pips(pool) {
   const max = Math.max(1, Math.min(8, pool.max || 0));
   return Array.from({ length: max }, (_, index) => index < pool.value);
-}
-
-function pct(pool) {
-  return pool.max ? Math.max(0, Math.min(100, Math.round((pool.value / pool.max) * 100))) : 0;
 }
 
 export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -139,7 +136,8 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       ? Object.values(snapshot.abilities).map((ability) => ({ ...ability, icon: route(ability.icon) }))
       : [];
     if (snapshot) {
-      snapshot.img = route(snapshot.img) || snapshot.img;
+      snapshot.img = route(actorImageSources({ img: snapshot.img || actor.img, prototypeToken: actor.prototypeToken })[0]);
+      snapshot.imgFallback = DEFAULT_ACTOR_IMG;
       for (const ability of Object.values(snapshot.abilities)) ability.icon = route(ability.icon);
       for (const skill of snapshot.skills) skill.icon = route(skillIcon(skill.id));
       for (const group of snapshot.skillGroups) {
@@ -159,9 +157,8 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
         if (status?.name) condition.name = game.i18n.localize(status.name);
       }
       for (const key of ["health", "wounds", "morale", "madness", "focus", "action", "heroism"]) {
-        const pool = snapshot.resources[key];
-        pool.pct = pct(pool);
-        pool.pips = pips(pool);
+        const safe = safePool(snapshot.resources[key]);
+        snapshot.resources[key] = { ...snapshot.resources[key], ...safe, pips: pips(safe) };
       }
     }
     const panels = PANELS.map((panel) => ({ ...panel, img: route(panel.img), active: panel.key === this.openPanel }));
@@ -212,7 +209,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       panelColW: layout?.colw ?? "21rem",
       tabIcons: Object.fromEntries(Object.entries(TAB_ICONS).map(([key, path]) => [key, route(path)])),
       defenseHex: Object.fromEntries(Object.entries(DEFENSE_HEX).map(([key, path]) => [key, route(path)])),
-      importerEnabled: isImporterEnabled(),
+      importerEnabled: isImporterEnabled() && Boolean(game.user?.isGM),
       heroes: pickerHeroes().map((hero) => ({ id: hero.id, name: hero.name, selected: hero.id === actor?.id })),
       pickerGroups: pickerActorGroups().map((group) => ({
         label: group.label,
@@ -256,7 +253,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   #mountInUiBottom() {
-    const host = document.getElementById("ui-bottom");
+    const host = document.getElementById("interface") ?? document.body;
     if (host && this.element.parentElement !== host) host.append(this.element);
     this.#syncUiBottomVisibility();
   }
@@ -293,21 +290,37 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     const tabBox = tab.getBoundingClientRect();
     const width = panel.offsetWidth;
     panel.style.position = "absolute";
+    const height = panel.offsetHeight || 240;
     if (dockPlacement() === "leftEdge") {
-      const top = (tabBox.top - dockBox.top) / scale;
-      panel.style.left = `${this.element.offsetWidth + 8}px`;
-      panel.style.top = `${Math.max(0, top)}px`;
+      const clamped = clampFlyout({
+        left: dockBox.right + 8,
+        top: tabBox.top,
+        width: width * scale,
+        height: height * scale,
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight
+      });
+      panel.style.position = "fixed";
+      panel.style.left = `${clamped.left}px`;
+      panel.style.top = `${clamped.top}px`;
       panel.style.bottom = "auto";
-      panel.style.setProperty("--tail", `${tabBox.height / scale / 2}px`);
+      panel.style.setProperty("--tail", `${tabBox.height / 2}px`);
       return;
     }
-    const center = (tabBox.left + tabBox.width / 2 - dockBox.left) / scale;
-    const maxLeft = Math.max(0, (window.innerWidth - dockBox.left) / scale - width - 8);
-    const left = Math.max(8 - dockBox.left / scale, Math.min(maxLeft, center - width / 2));
-    panel.style.left = `${left}px`;
+    const center = tabBox.left + tabBox.width / 2;
+    const clamped = clampFlyout({
+      left: center - (width * scale) / 2,
+      top: dockBox.top - height * scale - 8,
+      width: width * scale,
+      height: height * scale,
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight
+    });
+    panel.style.position = "fixed";
+    panel.style.left = `${(clamped.left - dockBox.left) / scale}px`;
     panel.style.top = "auto";
     panel.style.bottom = "calc(100% + 8px)";
-    panel.style.setProperty("--tail", `${center - left}px`);
+    panel.style.setProperty("--tail", `${(center - clamped.left) / scale}px`);
   }
 
   #bindSearch() {
