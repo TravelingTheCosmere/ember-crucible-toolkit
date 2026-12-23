@@ -74,24 +74,33 @@ body.ect-hud-active.ect-place-left #players {
   z-index: 70;
   display: grid;
   grid-template-columns: 1.75rem 9rem 16.75rem 5.125rem minmax(19.125rem, auto);
-  grid-template-rows: 2.1rem 5.75rem var(--ect-macro);
+  grid-template-rows: 1.5rem 2.5rem 5.75rem var(--ect-macro);
   column-gap: var(--ect-unit);
   row-gap: var(--ect-unit);
   align-items: stretch;
   width: min-content;
-  height: calc(2.1rem + 5.75rem + var(--ect-macro) + 0.5rem);
+  height: calc(1.5rem + 2.5rem + 5.75rem + var(--ect-macro) + 0.75rem);
   pointer-events: none;
   overflow: visible;
-  zoom: var(--ect-scale, 1);
+  transform: scale(var(--ect-dock-scale, var(--ect-scale, 1)));
+  transform-origin: bottom left;
+}
+
+.ect-dock.ect-bottom-center {
+  transform-origin: bottom center;
 }
 
 .ect-hero-picker {
-  position: absolute;
-  top: -1.4rem;
-  left: 2.25rem;
+  grid-column: 2 / span 4;
+  grid-row: 1;
+  position: relative;
+  top: auto;
+  left: auto;
   display: flex;
   gap: 0.25rem;
   align-items: center;
+  min-height: 1.5rem;
+  padding: 0 0.25rem;
   pointer-events: auto;
 }
 
@@ -143,14 +152,39 @@ body.ect-hud-active.ect-place-left #players {
   object-fit: cover;
 }
 
-.ect-dock.ect-left {
-  left: 8px;
-  bottom: 8px;
-  grid-template-columns: 15.5rem;
-  grid-template-rows: auto;
-  width: 15.5rem;
+.ect-dock.ect-left,
+.ect-dock[data-placement="leftEdge"] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  left: 10px;
+  top: 56px;
+  bottom: auto;
+  width: 268px;
   height: auto;
-  max-height: calc(100vh - 16px);
+  max-height: calc(100vh - 96px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  transform-origin: top left;
+}
+
+.ect-dock[data-placement="leftEdge"] > *:not(.ect-panel),
+.ect-dock.ect-left > *:not(.ect-panel) {
+  flex-shrink: 0;
+  width: 100%;
+  margin-left: 0;
+}
+
+.ect-dock[data-placement="leftEdge"] .ect-portrait,
+.ect-dock.ect-left .ect-portrait {
+  height: 9rem;
+}
+
+.ect-dock[data-placement="leftEdge"] .ect-panel,
+.ect-dock.ect-left .ect-panel {
+  left: calc(100% + 10px);
+  top: 0;
+  bottom: auto;
 }
 
 .ect-dock.ect-left .ect-rail,
@@ -209,7 +243,7 @@ body.ect-hud-active.ect-place-left #players {
 
 .ect-rail {
   grid-column: 1;
-  grid-row: 1 / span 3;
+  grid-row: 1 / span 4;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -254,18 +288,19 @@ body.ect-hud-active.ect-place-left #players {
 
 .ect-panels img,
 .ect-panels i {
-  width: 1.2rem;
-  height: 1.2rem;
-  font-size: 1.2rem;
-  line-height: 1.2rem;
+  width: 1.55rem;
+  height: 1.55rem;
+  font-size: 1.55rem;
+  line-height: 1.55rem;
   object-fit: contain;
-  opacity: 0.9;
+  opacity: 1;
+  filter: brightness(1.35) contrast(1.15);
 }
 
 .ect-portrait {
   position: relative;
   grid-column: 2;
-  grid-row: 1 / span 3;
+  grid-row: 2 / span 3;
   overflow: hidden;
 }
 
@@ -364,7 +399,7 @@ body.ect-hud-active.ect-place-left #players {
 
 .ect-details {
   grid-column: 3;
-  grid-row: 1;
+  grid-row: 2;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   align-items: center;
@@ -400,7 +435,7 @@ body.ect-hud-active.ect-place-left #players {
 
 .ect-crest {
   grid-column: 3;
-  grid-row: 2;
+  grid-row: 3;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -471,7 +506,7 @@ body.ect-hud-active.ect-place-left #players {
 
 .ect-resources {
   grid-column: 4;
-  grid-row: 1 / span 2;
+  grid-row: 2 / span 2;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -513,11 +548,11 @@ body.ect-hud-active.ect-place-left #players {
 
 .ect-panels {
   grid-column: 5;
-  grid-row: 1;
+  grid-row: 2;
   display: flex;
   gap: 0.125rem;
   align-items: stretch;
-  height: 2.1rem;
+  height: 2.5rem;
   margin-left: 0.5rem;
   padding: 0 var(--ect-unit);
 }
@@ -526,7 +561,7 @@ body.ect-hud-active.ect-place-left #players {
   position: relative;
   display: grid;
   place-items: center;
-  width: 2.1rem;
+  width: 2.5rem;
   height: 100%;
   border: 1px solid transparent;
 }
@@ -546,6 +581,7 @@ body.ect-hud-active.ect-place-left #players {
 .ect-panels button:focus-visible i,
 .ect-panels button[aria-expanded="true"] i {
   opacity: 1;
+  filter: brightness(1.5) contrast(1.15);
 }
 
 .ect-party-tab.lit,
@@ -621,7 +657,7 @@ body.ect-hud-active.ect-place-left #players {
 
 .ect-shortcuts {
   grid-column: 5;
-  grid-row: 2;
+  grid-row: 3;
   display: grid;
   grid-template-columns: repeat(7, var(--ect-tile));
   grid-template-rows: repeat(2, var(--ect-tile));
@@ -662,7 +698,7 @@ body.ect-hud-active.ect-place-left #players {
 
 .ect-macros {
   grid-column: 3 / span 3;
-  grid-row: 3;
+  grid-row: 4;
   display: grid;
   grid-template-columns: repeat(10, 1fr);
   gap: 2px;
@@ -678,6 +714,8 @@ body.ect-hud-active.ect-place-left #players {
   height: 100%;
   min-height: var(--ect-macro);
   overflow: hidden;
+  font-size: 0;
+  color: transparent;
   background: var(--ect-well);
   border: 1px solid var(--ect-edge);
   border-radius: 3px;

@@ -79,11 +79,15 @@
 </div>
 
 {{#if showHeroPicker}}
-<label class="ect-hero-picker">
+<div class="ect-hero-picker ect-plate">
   <select data-hero-picker aria-label="{{localize 'ECT.Dock.PickActor'}}">
     <option value="">{{localize "ECT.Dock.PickActor"}}</option>
-    {{#each heroes}}
-    <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+    {{#each pickerGroups}}
+    <optgroup label="{{localize this.label}}">
+      {{#each this.actors}}
+      <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+      {{/each}}
+    </optgroup>
     {{/each}}
   </select>
   {{#if canLock}}
@@ -91,7 +95,7 @@
     <i class="fa-solid {{#if actorLocked}}fa-lock{{else}}fa-lock-open{{/if}}"></i>
   </button>
   {{/if}}
-</label>
+</div>
 {{/if}}
 
 {{#if ownedStrip.length}}
@@ -181,7 +185,8 @@
   <button type="button" data-action="togglePanel" data-panel="{{this.key}}"
           aria-expanded="{{#if this.active}}true{{else}}false{{/if}}"
           aria-label="{{localize this.label}}"
-          title="{{localize this.hint}}">
+          title="{{localize this.hint}}"
+          data-tooltip="{{localize this.label}}">
     {{#if this.img}}<img src="{{this.img}}" alt="">{{else}}<i class="fa-solid {{this.icon}}"></i>{{/if}}
   </button>
   {{/each}}
@@ -204,7 +209,7 @@
 
 <div class="ect-macros" aria-label="{{localize 'ECT.Dock.Macros'}}">
   {{#each macros}}
-  <button type="button" class="ect-macro{{#unless this.id}} empty{{/unless}}" data-action="useMacro" data-slot="{{this.slot}}" data-key="{{this.key}}" data-macro="{{this.id}}"{{#if this.id}} draggable="true"{{/if}}{{#if this.name}} data-tooltip="{{this.name}}" title="{{this.name}}"{{/if}}>
+  <button type="button" class="ect-macro{{#unless this.id}} empty{{/unless}}" data-action="useMacro" data-slot="{{this.slot}}" data-macro="{{this.id}}"{{#if this.id}} draggable="true"{{/if}}{{#if this.name}} data-tooltip="{{this.name}}" title="{{this.name}}"{{/if}}>
     {{#if this.img}}<img src="{{this.img}}" alt="">{{/if}}
     <span class="ect-macro-key" aria-hidden="true">{{this.key}}</span>
   </button>

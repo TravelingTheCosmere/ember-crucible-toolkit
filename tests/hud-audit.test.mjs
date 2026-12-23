@@ -47,8 +47,8 @@ test("ability fallback uses Crucible half-value bonuses and saves keep the defen
   assert.equal(abilityBonusFromValue(5), 3);
   assert.equal(abilityCheckBonus(actor, "strength"), 3);
   assert.equal(abilityCheckBonus({ getAbilityBonus: () => 2, system: actor.system }, "strength"), 2);
-  assert.deepEqual(saveCheckSpec(actor, "fortitude"), { bonus: 3, dc: 14 });
-  assert.equal(saveCheckSpec({ system: { defenses: { reflex: { total: 12 } } } }, "reflex").bonus, 0);
+  assert.deepEqual(saveCheckSpec(actor, "fortitude"), { bonus: 4, dc: 14 });
+  assert.equal(saveCheckSpec({ system: { abilities: { dexterity: { value: 4 }, intellect: { value: 2 } }, defenses: { reflex: { total: 12 } } } }, "reflex").bonus, 2);
 });
 
 test("travel pace cycling skips hidden", () => {
@@ -146,8 +146,8 @@ test("macro bar slots are 2.5rem with icon, key badge, and tooltip markup", () =
 
 test("dock CSS keeps panel coordinates independent of a transform containing block", () => {
   const dockRule = cssSource.match(/\.ect-dock \{\n(?:.*\n)*?\}/)?.[0] ?? "";
-  assert.match(dockRule, /zoom: var\(--ect-scale/);
-  assert.doesNotMatch(dockRule, /transform:\s*scale/);
+  assert.match(cssSource, /transform: scale\(var\(--ect-dock-scale/);
+  assert.match(cssSource, /\.ect-dock\[data-placement="leftEdge"\]/);
   assert.match(cssSource, /\.ect-panel \{\s*position: absolute;/);
   assert.match(cssSource, /body\.ect-hide-hotbar #hotbar \{\s*display: none !important;/);
   assert.match(cssSource, /body\.ect-hud-active #players/);

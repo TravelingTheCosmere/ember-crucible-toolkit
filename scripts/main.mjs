@@ -69,19 +69,26 @@ Hooks.once("init", () => {
     `${TEMPLATE_ROOT}/importer/dialog.hbs`
   ]);
 
-  game.modules.get(MODULE_ID).api = {
+  registerApi();
+});
+
+function registerApi() {
+  const module = game.modules.get(MODULE_ID);
+  if (!module) return;
+  module.api = {
     openImporter,
     renderDock,
     registerFeature,
     executeHudDrop
   };
-});
+}
 
 Hooks.once("ready", async () => {
   if (game.system.id !== "crucible") {
     console.warn(`${MODULE_ID} | Requires the Crucible system.`);
     return;
   }
+  registerApi();
   restoreDockPin();
   await syncHud();
   decorateOpenSheets();

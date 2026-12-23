@@ -1,4 +1,4 @@
-import { abilityBonusFromValue, resolveLiveActionId } from "../crucible/adapter.mjs";
+import { abilityBonusFromValue, abilityTotal, resolveLiveActionId } from "../crucible/adapter.mjs";
 
 function warn(message) {
   globalThis.ui?.notifications?.warn?.(message);
@@ -17,10 +17,30 @@ export function abilityCheckBonus(actor, abilityId) {
   return abilityBonusFromValue(value);
 }
 
+const SAVE_ABILITIES = {
+  fortitude: ["strength", "wisdom"],
+  reflex: ["dexterity", "intellect"],
+  willpower: ["toughness", "presence"]
+};
+
+export function saveCheckBonus(actor, defense) {
+  const abilities = globalThis.CONFIG?.CRUCIBLE?.DEFENSES?.[defense]?.abilities ?? SAVE_ABILITIES[defense] ?? [];
+  if (typeof actor?.getAbilityBonus === "function" && abilities.length) {
+    try {
+      return Number(actor.getAbilityBonus(abilities)) || 0;
+    } catch {
+      // Fall through to the local half-value average.
+    }
+  }
+  if (!abilities.length) return 0;
+  const total = abilities.reduce((sum, id) => sum + abilityTotal(actor?.system?.abilities?.[id]), 0);
+  return Math.round(total / (abilities.length * 2));
+}
+
 export function saveCheckSpec(actor, defense) {
   const entry = actor?.system?.defenses?.[defense] ?? {};
   const dc = Number(entry.total);
-  const bonus = typeof entry.bonus === "number" ? entry.bonus : 0;
+  const bonus = saveCheckBonus(actor, defense) + (typeof entry.bonus === "number" ? entry.bonus : 0);
   return {
     bonus,
     dc: Number.isFinite(dc) ? dc : null
