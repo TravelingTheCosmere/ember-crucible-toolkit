@@ -1,0 +1,14 @@
+/* Plain Crucible theme. Layout stays in Command Dock. */
+body.cd-theme-neutral .ect-dock,
+body.cd-theme-neutral .ect-panel,
+body.cd-theme-neutral .ect-importer {
+  --ect-plate: #1c1d22;
+  --ect-plate-2: #262830;
+  --ect-edge: #7d8694;
+  --ect-ink: #f4f6f8;
+  --ect-ink-dim: #b0b7c3;
+  --ect-well: #14151a;
+  --ect-lift: rgb(255 255 255 / 8%);
+  --ect-live: #9bb7d4;
+  --ect-ember: #c45c5c;
+}

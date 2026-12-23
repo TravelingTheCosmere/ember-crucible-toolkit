@@ -86,14 +86,20 @@ export function partyTokenControlled() {
   return Boolean(controlledGroupActor());
 }
 
+let partyResolver = null;
+
+export function setPartyResolver(resolver) {
+  partyResolver = typeof resolver === "function" ? resolver : null;
+}
+
 /**
- * Resolve the Ember/Crucible party actor without touching token controls.
- * Order: Ember getParty, Crucible party, controlled group token.
+ * Resolve the Crucible party actor without touching token controls.
+ * Order: registered setting resolver, Crucible party, controlled group token.
  * An unrelated world group is never used when crucible.party is unset.
  */
 export function resolvePartyActor() {
-  const emberParty = globalThis.ember?.system?.getParty?.();
-  if (emberParty) return emberParty;
+  const resolved = partyResolver?.();
+  if (resolved) return resolved;
   if (globalThis.crucible?.party) return globalThis.crucible.party;
   return controlledGroupActor();
 }

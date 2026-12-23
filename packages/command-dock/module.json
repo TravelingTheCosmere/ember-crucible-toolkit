@@ -1,0 +1,49 @@
+{
+  "id": "command-dock",
+  "title": "Command Dock",
+  "description": "Crucible persistent dock HUD with party panel, neutral theme, and adapter hooks.",
+  "version": "0.4.0",
+  "compatibility": {
+    "minimum": "14.371",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "Greywolf Games",
+      "url": "https://greywolfgames.net"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/hud.css",
+    "styles/extras.css",
+    "styles/neutral.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "relationships": {
+    "systems": [
+      {
+        "id": "crucible",
+        "type": "system",
+        "compatibility": {
+          "minimum": "0.12.0"
+        }
+      }
+    ]
+  },
+  "url": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit",
+  "manifest": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.4.0/command-dock.json",
+  "download": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.4.0/command-dock.zip",
+  "readme": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/blob/main/README.md",
+  "bugs": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/issues",
+  "license": "LICENSE",
+  "socket": false
+}

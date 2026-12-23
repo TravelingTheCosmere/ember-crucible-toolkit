@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { classifyAttack, classifyCheck, classifyRoll } from "../scripts/extras/classify.mjs";
-import { isGenericImage, itemIcon, skillIcon } from "../scripts/extras/icons.mjs";
-import { SKILL_ICONS } from "../scripts/extras/icon-data.mjs";
-import { SKILLS } from "../scripts/crucible/catalog.mjs";
+import { classifyAttack, classifyCheck, classifyRoll } from "../packages/command-dock/scripts/extras/classify.mjs";
+import { isGenericImage, itemIcon, skillIcon } from "../packages/command-dock/scripts/extras/icons.mjs";
+import { SKILL_ICONS } from "../packages/command-dock/scripts/extras/icon-data.mjs";
+import { SKILLS } from "../packages/command-dock/scripts/crucible/catalog.mjs";
 
 test("every Crucible skill has a stand-in icon path", () => {
   for (const id of Object.keys(SKILLS)) {

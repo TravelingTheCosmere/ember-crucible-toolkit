@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { HUD_TAB_ICONS } from "../scripts/extras/icon-data.mjs";
-import { normalizeDropPayload, parseDragEventData, shortcutFromPayload } from "../scripts/hud/dnd.mjs";
+import { HUD_TAB_ICONS } from "../packages/command-dock/scripts/extras/icon-data.mjs";
+import { normalizeDropPayload, parseDragEventData, shortcutFromPayload } from "../packages/command-dock/scripts/hud/dnd.mjs";
 
 test("drag payload parser reads Foundry drag data and text/plain fallback", () => {
   globalThis.foundry = {
@@ -49,12 +49,12 @@ test("HUD tab icons are distinct native Crucible or Ember paths", () => {
   assert.equal(HUD_TAB_ICONS.skills, "systems/crucible/ui/tabs/skills.webp");
   assert.equal(HUD_TAB_ICONS.gear, "systems/crucible/ui/tabs/inventory.webp");
   assert.equal(HUD_TAB_ICONS.extras, "systems/crucible/ui/tabs/effects.webp");
-  assert.equal(HUD_TAB_ICONS.party, "modules/ember/ui/icons/Token.webp");
+  assert.equal(HUD_TAB_ICONS.party, "icons/svg/village.svg");
 });
 
 test("macro slots render one corner key badge and no second key glyph", () => {
-  const dock = readFileSync(new URL("../templates/hud/dock.hbs", import.meta.url), "utf8");
-  const css = readFileSync(new URL("../styles/hud.css", import.meta.url), "utf8");
+  const dock = readFileSync(new URL("../packages/command-dock/templates/hud/dock.hbs", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../packages/command-dock/styles/hud.css", import.meta.url), "utf8");
   const macroBlock = dock.slice(dock.indexOf("ect-macros"));
   assert.equal((macroBlock.match(/\{\{this\.key\}\}/g) ?? []).length, 1);
   assert.doesNotMatch(macroBlock, /data-key=/);

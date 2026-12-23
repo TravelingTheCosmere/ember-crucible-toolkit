@@ -73,7 +73,7 @@ export const HUD_TAB_ICONS = {
   skills: "systems/crucible/ui/tabs/skills.webp",
   gear: "systems/crucible/ui/tabs/inventory.webp",
   extras: "systems/crucible/ui/tabs/effects.webp",
-  party: "modules/ember/ui/icons/Token.webp"
+  party: "icons/svg/village.svg"
 };
 
 export const UNKNOWN_SKILL_ICON = I("skills/trades/academics-merchant-scribe");

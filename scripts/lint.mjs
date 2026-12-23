@@ -14,10 +14,12 @@ function walk(dir, files = []) {
   return files;
 }
 
-JSON.parse(readFileSync(join(root, "module.json"), "utf8"));
-JSON.parse(readFileSync(join(root, "lang/en.json"), "utf8"));
+for (const id of ["command-dock", "command-dock-ember"]) {
+  JSON.parse(readFileSync(join(root, "packages", id, "module.json"), "utf8"));
+  JSON.parse(readFileSync(join(root, "packages", id, "lang/en.json"), "utf8"));
+}
 
-const scripts = walk(join(root, "scripts")).filter((file) => file.endsWith(".mjs"));
+const scripts = walk(join(root, "packages")).concat(walk(join(root, "scripts"))).filter((file) => file.endsWith(".mjs"));
 for (const file of scripts) {
   const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
   if (result.status !== 0) {
@@ -26,4 +28,4 @@ for (const file of scripts) {
   }
 }
 
-console.log(`lint ok: ${scripts.length} modules, manifest, localization`);
+console.log(`lint ok: ${scripts.length} modules, manifests, localization`);

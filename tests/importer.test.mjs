@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { parseImport, summarizeParsed } from "../scripts/importer/parse.mjs";
-import { buildActorPayload } from "../scripts/importer/payload.mjs";
+import { parseImport, summarizeParsed } from "../packages/command-dock-ember/scripts/importer/parse.mjs";
+import { buildActorPayload } from "../packages/command-dock-ember/scripts/importer/payload.mjs";
 import { SAMPLE_HERO } from "./hero-sample.mjs";
 
 function loadActorFixtures() {

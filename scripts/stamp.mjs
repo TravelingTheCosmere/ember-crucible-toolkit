@@ -1,6 +1,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:[-+][0-9A-Za-z.-]+)?$/;
+const MANIFESTS = [
+  new URL("../packages/command-dock/module.json", import.meta.url),
+  new URL("../packages/command-dock-ember/module.json", import.meta.url)
+];
 
 export function versionFromTag(tag) {
   const raw = String(tag ?? "").trim();
@@ -14,14 +18,20 @@ export function versionFromTag(tag) {
 export function stampManifest(manifestPath, tag) {
   const version = versionFromTag(tag);
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const base = "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download";
   manifest.version = version;
+  manifest.manifest = `${base}/v${version}/${manifest.id}.json`;
+  manifest.download = `${base}/v${version}/${manifest.id}.zip`;
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   return version;
 }
 
 if (process.argv[1]?.endsWith("stamp.mjs")) {
   const tag = process.argv[2] || process.env.VERSION || process.env.TAG_NAME;
-  const manifestPath = process.argv[3] || new URL("../module.json", import.meta.url).pathname;
-  const version = stampManifest(manifestPath, tag);
-  console.log(`stamped ${manifestPath} -> ${version}`);
+  const only = process.argv[3];
+  const paths = only ? [only] : MANIFESTS.map((url) => url.pathname);
+  for (const manifestPath of paths) {
+    const version = stampManifest(manifestPath, tag);
+    console.log(`stamped ${manifestPath} -> ${version}`);
+  }
 }

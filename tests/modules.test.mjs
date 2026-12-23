@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { test } from "node:test";
 
-const scriptsRoot = new URL("../scripts/", import.meta.url);
+const scriptsRoot = new URL("../packages/", import.meta.url);
 
 function walk(dir, files = []) {
   for (const entry of readdirSync(dir)) {

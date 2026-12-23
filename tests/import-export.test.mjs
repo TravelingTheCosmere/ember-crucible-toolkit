@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { importHero } from "../scripts/importer/apply.mjs";
-import { parseImport } from "../scripts/importer/parse.mjs";
-import { buildActorPayload } from "../scripts/importer/payload.mjs";
-import { actorImageSources, clampFlyout, safePool } from "../scripts/hud/layout.mjs";
+import { importHero } from "../packages/command-dock-ember/scripts/importer/apply.mjs";
+import { parseImport } from "../packages/command-dock-ember/scripts/importer/parse.mjs";
+import { buildActorPayload } from "../packages/command-dock-ember/scripts/importer/payload.mjs";
+import { actorImageSources, clampFlyout, safePool } from "../packages/command-dock/scripts/hud/layout.mjs";
 
 const FIXTURE = JSON.parse(readFileSync(new URL("./hero-signborn-apothecary.json", import.meta.url), "utf8"));
 

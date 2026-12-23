@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { adaptActor } from "../scripts/crucible/adapter.mjs";
+import { adaptActor } from "../packages/command-dock/scripts/crucible/adapter.mjs";
 import { SAMPLE_HERO } from "./hero-sample.mjs";
 
 function loadActorFixtures() {

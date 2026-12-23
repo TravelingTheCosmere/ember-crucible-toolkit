@@ -1,21 +1,20 @@
-/* Ember dock: Cosmere Layout Interface Toolkit 1.13.1 geometry,
-   themed with Crucible / Ember plate, ink, and accent colors. */
+/* Command Dock layout. Neutral Crucible colors; Ember theme overrides tokens. */
 
 .ect-dock,
 .ect-panel,
 .ect-importer {
   --ect-unit: 0.25rem;
   --ect-font-min: 0.6875rem;
-  --ect-plate: #0b0a13;
-  --ect-plate-2: #141019;
+  --ect-plate: #1c1d22;
+  --ect-plate-2: #262830;
   --ect-plate-image: linear-gradient(180deg, rgb(255 255 255 / 3%), rgb(0 0 0 / 28%));
-  --ect-edge: color-mix(in srgb, #cf9356 45%, #3f3128);
-  --ect-ink: #f5eadf;
-  --ect-ink-dim: #9f8475;
-  --ect-well: #1d1724;
-  --ect-lift: color-mix(in srgb, #cf9356 14%, transparent);
-  --ect-live: #cf9356;
-  --ect-ember: #c93f4b;
+  --ect-edge: #7d8694;
+  --ect-ink: #f4f6f8;
+  --ect-ink-dim: #b0b7c3;
+  --ect-well: #14151a;
+  --ect-lift: rgb(255 255 255 / 8%);
+  --ect-live: #9bb7d4;
+  --ect-ember: #c45c5c;
   --ect-health: #d72828;
   --ect-morale: #7550ff;
   --ect-radius: 0;
