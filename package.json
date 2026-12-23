@@ -1,9 +1,9 @@
 {
-  "name": "ember-crucible-toolkit",
-  "version": "0.3.1",
+  "name": "command-dock",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
-  "description": "Foundry VTT v14 toolkit for Crucible 0.12.0 and Ember 0.6.5",
+  "description": "Command Dock core and Crucible add-on for Foundry VTT v14",
   "author": "Greywolf Games",
   "license": "MIT",
   "scripts": {

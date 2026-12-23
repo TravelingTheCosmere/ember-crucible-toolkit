@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MODULE_ID } from "../scripts/const.mjs";
-import { clearMissingMacros, macroSlots, writeMacroBinding } from "../scripts/hud/macros.mjs";
-import { adjustableCount, adjustItemCount } from "../scripts/hud/quantity.mjs";
-import { ensureStrikeTarget, strikeCandidates } from "../scripts/hud/targets.mjs";
+import { MODULE_ID } from "../packages/command-dock/scripts/const.mjs";
+import { clearMissingMacros, macroSlots, writeMacroBinding } from "../packages/command-dock/scripts/hud/macros.mjs";
+import { adjustableCount, adjustItemCount } from "../packages/command-dock/scripts/hud/quantity.mjs";
+import { ensureStrikeTarget, strikeCandidates } from "../packages/command-dock/scripts/hud/targets.mjs";
 
 function item(data) {
   return {

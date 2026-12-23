@@ -7,6 +7,10 @@ import { test } from "node:test";
 import { stampManifest, versionFromTag } from "../scripts/stamp.mjs";
 
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+const manifests = [
+  new URL("../packages/command-dock/module.json", import.meta.url),
+  new URL("../packages/command-dock-ember/module.json", import.meta.url)
+];
 
 test("versionFromTag strips a leading v and rejects empty values", () => {
   assert.equal(versionFromTag("v0.1.1"), "0.1.1");
@@ -15,40 +19,34 @@ test("versionFromTag strips a leading v and rejects empty values", () => {
   assert.throws(() => versionFromTag("v"));
 });
 
-test("stamp writes a non-empty semver into standalone module.json and the zip", () => {
-  const dir = mkdtempSync(join(tmpdir(), "ect-stamp-"));
+test("stamp writes a non-empty semver into both manifests and zips", () => {
+  const originals = manifests.map((url) => readFileSync(url, "utf8"));
+  const dir = mkdtempSync(join(tmpdir(), "cmd-stamp-"));
   const manifestPath = join(dir, "module.json");
-  const original = JSON.parse(readFileSync(new URL("../module.json", import.meta.url), "utf8"));
-  writeFileSync(manifestPath, `${JSON.stringify(original, null, 2)}\n`);
+  writeFileSync(manifestPath, originals[0]);
+  assert.equal(stampManifest(manifestPath, "v0.4.1"), "0.4.1");
 
-  const version = stampManifest(manifestPath, "v0.1.1");
-  assert.equal(version, "0.1.1");
-  const stamped = JSON.parse(readFileSync(manifestPath, "utf8"));
-  assert.equal(stamped.version, "0.1.1");
-  assert.match(stamped.version, SEMVER);
-
-  execFileSync(process.execPath, ["scripts/stamp.mjs", "v0.1.1"], {
-    cwd: new URL("..", import.meta.url),
-    stdio: "pipe"
-  });
-  execFileSync(process.execPath, ["scripts/package.mjs"], {
-    cwd: new URL("..", import.meta.url),
-    stdio: "pipe"
-  });
-
-  const standalone = JSON.parse(readFileSync(new URL("../module.json", import.meta.url), "utf8"));
-  assert.equal(standalone.version, "0.1.1");
-  assert.match(standalone.version, SEMVER);
-
-  const zipManifest = execFileSync(
-    "python3",
-    ["-c", "import zipfile,sys; print(zipfile.ZipFile(sys.argv[1]).read('module.json').decode())", new URL("../dist/ember-crucible-toolkit.zip", import.meta.url).pathname],
-    { encoding: "utf8" }
-  );
-  const zipped = JSON.parse(zipManifest);
-  assert.equal(zipped.version, "0.1.1");
-  assert.match(zipped.version, SEMVER);
-
-  // Restore the working tree manifest after the CLI stamp.
-  writeFileSync(new URL("../module.json", import.meta.url), `${JSON.stringify(original, null, 2)}\n`);
+  try {
+    execFileSync(process.execPath, ["scripts/stamp.mjs", "v0.4.1"], {
+      cwd: new URL("..", import.meta.url),
+      stdio: "pipe"
+    });
+    execFileSync(process.execPath, ["scripts/package.mjs"], {
+      cwd: new URL("..", import.meta.url),
+      stdio: "pipe"
+    });
+    for (const id of ["command-dock", "command-dock-ember"]) {
+      const standalone = JSON.parse(readFileSync(new URL(`../packages/${id}/module.json`, import.meta.url), "utf8"));
+      assert.equal(standalone.version, "0.4.1");
+      assert.match(standalone.version, SEMVER);
+      const zipManifest = execFileSync(
+        "python3",
+        ["-c", "import zipfile,sys; print(zipfile.ZipFile(sys.argv[1]).read('module.json').decode())", new URL(`../dist/${id}.zip`, import.meta.url).pathname],
+        { encoding: "utf8" }
+      );
+      assert.equal(JSON.parse(zipManifest).version, "0.4.1");
+    }
+  } finally {
+    manifests.forEach((url, index) => writeFileSync(url, originals[index]));
+  }
 });

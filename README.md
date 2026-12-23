@@ -1,68 +1,47 @@
-# Ember & Crucible Toolkit
+# Command Dock
 
-Foundry VTT v14 (`14.371+`) module for the **Crucible `0.12.0`** system and **Ember `0.6.5`** setting.
+Foundry VTT v14 (`14.371+`) HUD for the **Crucible `0.12.0`** system.
 
-This module ships a persistent-dock HUD, built-in icon and chat-band extras, and an Ember Character Builder importer.
+`ember-crucible-toolkit` is superseded. Install **Command Dock** for the Crucible HUD. Enable **Command Dock: Ember** as well for the Ember theme and the Ember Builder Importer.
 
 ## Install
 
 1. In Foundry, open **Add-on Modules → Install Module**.
-2. Paste the manifest URL:
+2. Paste the Command Dock manifest URL:
 
 ```
-https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/latest/download/module.json
+https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/latest/download/command-dock.json
 ```
 
-3. Enable **Ember & Crucible Toolkit** in a Crucible world.
+3. For Ember worlds, also install:
 
-Manual install: unzip `ember-crucible-toolkit.zip` into `Data/modules/ember-crucible-toolkit` so `module.json` sits in that folder.
+```
+https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/latest/download/command-dock-ember.json
+```
 
-## Features
+4. Enable **Command Dock** in a Crucible world. Enable **Command Dock: Ember** when you want the Ember theme and importer.
 
-### Persistent-dock HUD
+Manual install: unzip `command-dock.zip` into `Data/modules/command-dock` and, optionally, `command-dock-ember.zip` into `Data/modules/command-dock-ember`.
 
-- Bottom dock that follows the controlled token, current combatant, or assigned character
-- Health, Wounds, Focus, and Action Points, plus active conditions
-- Five panels: Skills, Attacks, Actions, Gear, Extras
-- Shortcut slots, compact combat tracker, and a quick dice bar
-- Skill rolls call Crucible `actor.rollSkill`; weapon rows call the actor Strike action, and item rows call the live `actor.useAction` key
+Existing `ember-crucible-toolkit` settings and actor flags are copied once into the new modules. The old data is left in place.
 
-### Built-in extras
+## Command Dock
 
-These used to live in a side module. They ship here and toggle independently:
+- Persistent dock that follows the controlled token, current combatant, or assigned character
+- Crucible abilities, defenses, resources, actions, gear, and conditions
+- Party panel, shortcut slots, and macro bar
+- Neutral Crucible theme by default
+- Adapter and theme registration API for a future system module
 
-- Skill and attribute icons on the HUD and Crucible actor sheets
-- Foundry library stand-ins for blank item pictures (display only; actor and item documents are never changed)
-- Shortcut slot icon swaps that keep name badges
-- Hit/Miss and degree-of-success bands on Crucible chat cards
+## Command Dock: Ember
 
-### Ember Builder Importer
-
-Open **Import** from the Actors sidebar or the HUD. Paste or upload JSON from [ember.greywolfgames.net](https://ember.greywolfgames.net) (`0.6.5 / 0.12.0`) or a Crucible hero actor export.
-
-The importer writes a new hero or updates the selected hero: ancestry, background, culture/path flags, abilities, training, talents, spellcraft marks, and equipment. It matches official Crucible/Ember compendium items when those packs are present and otherwise embeds the item. The summary reports matched, created, and skipped rows.
+Requires Command Dock. When enabled, the Ember theme becomes active. It also adds the Ember Builder Importer for JSON from [ember.greywolfgames.net](https://ember.greywolfgames.net).
 
 ## Separate tools
 
-The Spellcraft and Runesmith Composer now lives at [TravelingTheCosmere/ember-spellcraft-composer](https://github.com/TravelingTheCosmere/ember-spellcraft-composer) as a web tool plus a Foundry importer.
+The Spellcraft and Runesmith Composer lives at [TravelingTheCosmere/ember-spellcraft-composer](https://github.com/TravelingTheCosmere/ember-spellcraft-composer).
 
-The Party and Encounter Tray now lives at [TravelingTheCosmere/ember-encounter-tray](https://github.com/TravelingTheCosmere/ember-encounter-tray) as a Foundry module.
-
-Leftover composer and tray settings or actor flags from v0.2.0 are ignored and left in place.
-
-## Settings
-
-World settings:
-
-| Setting | Default | Purpose |
-| --- | --- | --- |
-| Persistent Dock HUD | On | Show the dock |
-| Skill and Attribute Icons | On | Draw skill icons |
-| Placeholder Item Icons | On | Swap blank item art |
-| Hit, Miss, and Degree Bands | On | Label Crucible chat cards |
-| Ember Builder Importer | On | Enable the importer |
-
-Client settings: dock follow mode and dock placement.
+The Party and Encounter Tray lives at [TravelingTheCosmere/ember-encounter-tray](https://github.com/TravelingTheCosmere/ember-encounter-tray).
 
 ## Development
 
@@ -71,8 +50,6 @@ npm run lint
 npm test
 npm run package
 ```
-
-Tests cover the manifest, Crucible actor adapter, extras classifiers, importer parser, HUD regressions, and zip packaging.
 
 ## License
 

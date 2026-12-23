@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { removeCondition } from "../scripts/hud/conditions.mjs";
-import { ensureStrikeTarget } from "../scripts/hud/targets.mjs";
-import { buildActorPayload } from "../scripts/importer/payload.mjs";
-import { parseImport } from "../scripts/importer/parse.mjs";
+import { removeCondition } from "../packages/command-dock/scripts/hud/conditions.mjs";
+import { ensureStrikeTarget } from "../packages/command-dock/scripts/hud/targets.mjs";
+import { buildActorPayload } from "../packages/command-dock-ember/scripts/importer/payload.mjs";
+import { parseImport } from "../packages/command-dock-ember/scripts/importer/parse.mjs";
 
 test("clicking a condition removes it for an owner and notifies otherwise", async () => {
   const notes = [];
@@ -83,13 +83,13 @@ test("importer writes source morale value and the HUD reads morale value", () =>
   }));
   assert.equal(payload.system.resources.morale.value, 24);
   assert.equal(payload.system.resources.health.value, 22);
-  const dock = readFileSync(new URL("../templates/hud/dock.hbs", import.meta.url), "utf8");
+  const dock = readFileSync(new URL("../packages/command-dock/templates/hud/dock.hbs", import.meta.url), "utf8");
   assert.match(dock, /snapshot\.resources\.morale\.value/);
 });
 
 test("dock stays mounted when ui-bottom is hidden and party actions remain", () => {
-  const dock = readFileSync(new URL("../scripts/hud/dock.mjs", import.meta.url), "utf8");
-  const panel = readFileSync(new URL("../templates/hud/panel.hbs", import.meta.url), "utf8");
+  const dock = readFileSync(new URL("../packages/command-dock/scripts/hud/dock.mjs", import.meta.url), "utf8");
+  const panel = readFileSync(new URL("../packages/command-dock/templates/hud/panel.hbs", import.meta.url), "utf8");
   assert.match(dock, /Group Move and Vistas/);
   assert.doesNotMatch(dock, /ect-ui-hidden", hidden/);
   assert.match(panel, /partyRecover/);

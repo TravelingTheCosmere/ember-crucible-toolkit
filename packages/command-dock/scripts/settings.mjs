@@ -42,10 +42,6 @@ export function isHitMissEnabled() {
   return getSetting(SETTINGS.extrasHitMiss, true) !== false;
 }
 
-export function isImporterEnabled() {
-  return getSetting(SETTINGS.importerEnabled, true) !== false;
-}
-
 export function dockFollowMode() {
   return getSetting(SETTINGS.dockFollow, "select");
 }
@@ -71,7 +67,6 @@ export function storedPinnedLocked() {
 
 const RETIRED_SETTINGS = ["spellcraftEnabled", "trayEnabled"];
 
-/** Leftover v0.2.0 settings stay in storage and are ignored. */
 export function ignoreRetiredSettings() {
   for (const key of RETIRED_SETTINGS) {
     try {
@@ -92,7 +87,6 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
     default: true,
     onChange: () => onHudChange?.()
   });
-
   game.settings.register(MODULE_ID, SETTINGS.hudClientEnabled, {
     name: "ECT.Setting.HudClient.Name",
     hint: "ECT.Setting.HudClient.Hint",
@@ -102,7 +96,6 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
     default: true,
     onChange: () => onHudChange?.()
   });
-
   game.settings.register(MODULE_ID, SETTINGS.extrasIcons, {
     name: "ECT.Setting.Icons.Name",
     hint: "ECT.Setting.Icons.Hint",
@@ -112,7 +105,6 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
     default: true,
     requiresReload: true
   });
-
   game.settings.register(MODULE_ID, SETTINGS.extrasPlaceholders, {
     name: "ECT.Setting.Placeholders.Name",
     hint: "ECT.Setting.Placeholders.Hint",
@@ -122,7 +114,6 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
     default: true,
     requiresReload: true
   });
-
   game.settings.register(MODULE_ID, SETTINGS.extrasHitMiss, {
     name: "ECT.Setting.HitMiss.Name",
     hint: "ECT.Setting.HitMiss.Hint",
@@ -132,16 +123,6 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
     default: true,
     onChange: () => onChatChange?.()
   });
-
-  game.settings.register(MODULE_ID, SETTINGS.importerEnabled, {
-    name: "ECT.Setting.Importer.Name",
-    hint: "ECT.Setting.Importer.Hint",
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: true
-  });
-
   game.settings.register(MODULE_ID, SETTINGS.dockFollow, {
     name: "ECT.Setting.Follow.Name",
     hint: "ECT.Setting.Follow.Hint",
@@ -157,7 +138,6 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
     },
     onChange: () => onHudChange?.()
   });
-
   game.settings.register(MODULE_ID, SETTINGS.dockPlacement, {
     name: "ECT.Setting.Placement.Name",
     hint: "ECT.Setting.Placement.Hint",
@@ -172,7 +152,6 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
     },
     onChange: () => onHudChange?.()
   });
-
   game.settings.register(MODULE_ID, SETTINGS.hideHotbar, {
     name: "ECT.Setting.HideHotbar.Name",
     hint: "ECT.Setting.HideHotbar.Hint",
@@ -182,7 +161,6 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
     default: true,
     onChange: () => onHudChange?.()
   });
-
   game.settings.register(MODULE_ID, SETTINGS.dockScale, {
     name: "ECT.Setting.Scale.Name",
     hint: "ECT.Setting.Scale.Hint",
@@ -193,20 +171,20 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
     range: { min: 0.75, max: 1.5, step: 0.05 },
     onChange: () => onHudChange?.()
   });
-
   game.settings.register(MODULE_ID, SETTINGS.pinnedActorId, {
-    name: "ECT.Setting.PinnedActor.Name",
-    hint: "ECT.Setting.PinnedActor.Hint",
     scope: "client",
     config: false,
     type: String,
     default: ""
   });
-
   game.settings.register(MODULE_ID, SETTINGS.pinnedLocked, {
-    name: "ECT.Setting.PinnedLocked.Name",
-    hint: "ECT.Setting.PinnedLocked.Hint",
     scope: "client",
+    config: false,
+    type: Boolean,
+    default: false
+  });
+  game.settings.register(MODULE_ID, SETTINGS.migratedFromToolkit, {
+    scope: "world",
     config: false,
     type: Boolean,
     default: false

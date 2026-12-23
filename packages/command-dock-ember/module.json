@@ -1,8 +1,8 @@
 {
-  "id": "ember-crucible-toolkit",
-  "title": "Ember & Crucible Toolkit",
-  "description": "Persistent-dock HUD, built-in icon and chat-band extras, and Ember Character Builder importer for Crucible 0.12.0 and Ember 0.6.5.",
-  "version": "0.3.1",
+  "id": "command-dock-ember",
+  "title": "Command Dock: Ember",
+  "description": "Ember theme and Ember Builder Importer for Command Dock in Crucible worlds.",
+  "version": "0.4.0",
   "compatibility": {
     "minimum": "14.371",
     "verified": "14"
@@ -17,8 +17,7 @@
     "scripts/main.mjs"
   ],
   "styles": [
-    "styles/hud.css",
-    "styles/extras.css"
+    "styles/ember.css"
   ],
   "languages": [
     {
@@ -28,19 +27,19 @@
     }
   ],
   "relationships": {
-    "systems": [
+    "requires": [
       {
-        "id": "crucible",
-        "type": "system",
+        "id": "command-dock",
+        "type": "module",
         "compatibility": {
-          "minimum": "0.12.0"
+          "minimum": "0.4.0"
         }
       }
     ]
   },
   "url": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit",
-  "manifest": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.3.1/module.json",
-  "download": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.3.1/ember-crucible-toolkit.zip",
+  "manifest": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.4.0/command-dock-ember.json",
+  "download": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.4.0/command-dock-ember.zip",
   "readme": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/blob/main/README.md",
   "bugs": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/issues",
   "license": "LICENSE",

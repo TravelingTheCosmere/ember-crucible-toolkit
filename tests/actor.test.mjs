@@ -9,7 +9,7 @@ import {
   pickerActorGroups,
   resolvePartyActor,
   restoreDockPin
-} from "../scripts/hud/actor.mjs";
+} from "../packages/command-dock/scripts/hud/actor.mjs";
 
 function actor(id, type, extra = {}) {
   return { id, type, name: id, isOwner: true, ...extra };
@@ -68,18 +68,13 @@ test("assigned hero stays on the HUD when no token is controlled", () => {
   assert.equal(partyTokenControlled(), false);
 });
 
-test("resolvePartyActor follows Ember, Crucible, then a controlled group token", () => {
-  const emberParty = actor("ember-party", "group");
+test("resolvePartyActor follows Crucible, then a controlled group token", () => {
   const crucibleParty = actor("crucible-party", "group");
   const controlled = actor("controlled-party", "group");
   const worldParty = actor("world-party", "group");
 
   installWorld({ controlled: [controlled], actors: [worldParty, controlled] });
-  globalThis.ember = { system: { getParty: () => emberParty } };
   globalThis.crucible = { party: crucibleParty };
-  assert.equal(resolvePartyActor(), emberParty);
-
-  globalThis.ember = { system: { getParty: () => null } };
   assert.equal(resolvePartyActor(), crucibleParty);
 
   globalThis.crucible = {};

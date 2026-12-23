@@ -1,4 +1,5 @@
-export const MODULE_ID = "ember-crucible-toolkit";
+export const MODULE_ID = "command-dock";
+export const LEGACY_MODULE_ID = "ember-crucible-toolkit";
 export const SYSTEM_ID = "crucible";
 export const TEMPLATE_ROOT = `modules/${MODULE_ID}/templates`;
 
@@ -10,15 +11,18 @@ export const SETTINGS = {
   extrasIcons: "extrasIcons",
   extrasPlaceholders: "extrasPlaceholders",
   extrasHitMiss: "extrasHitMiss",
-  importerEnabled: "importerEnabled",
   dockFollow: "dockFollow",
   dockPlacement: "dockPlacement",
   pinnedActorId: "pinnedActorId",
-  pinnedLocked: "pinnedLocked"
+  pinnedLocked: "pinnedLocked",
+  migratedFromToolkit: "migratedFromToolkit"
 };
 
 export const FEATURES = {
-  hud: "hud",
-  extras: "extras",
-  importer: "importer"
+  extras: "extras"
+};
+
+export const HOOKS = {
+  registerAdapter: "commandDockRegisterAdapter",
+  registerTheme: "commandDockRegisterTheme"
 };
