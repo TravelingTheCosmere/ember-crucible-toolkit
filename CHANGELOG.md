@@ -1,5 +1,14 @@
 # Changelog
 
+Command Dock and Command Dock: Ember are published by [Greywolf Games](https://greywolfgames.net).
+
+## 0.7.1
+
+- Prepare Command Dock and Command Dock: Ember for Foundry VTT package listing.
+- Add the Command Dock manifest URL to the Command Dock: Ember dependency, and declare the Crucible system (0.12.0 or later) on the add-on.
+- Add a changelog link to both manifests, and point both manifest URLs at the latest release.
+- Fix the bundled Command Dock: Ember README so it says "Requires Command Dock."
+
 ## 0.7.0
 
 - **Emberwright Saved Spells in the Action Drawer:** when Emberwright is active and the hero has saved spells, Command Dock: Ember adds a native **Saved Spells** group to the Actions drawer with runtime rune icons, compact cost chips (`3A 1F`, `2A 1F`), one-click casting via Emberwright's public API, and rich hover tooltips showing cost, range, effect, defense/target, description, and Moderate-defense odds. The group is omitted automatically when Emberwright is inactive or the hero has no saved spells.

@@ -18,9 +18,10 @@ export function versionFromTag(tag) {
 export function stampManifest(manifestPath, tag) {
   const version = versionFromTag(tag);
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  const base = "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download";
+  const repo = "https://github.com/TravelingTheCosmere/ember-crucible-toolkit";
+  const base = repo + "/releases/download";
   manifest.version = version;
-  manifest.manifest = `${base}/v${version}/${manifest.id}.json`;
+  manifest.manifest = `${repo}/releases/latest/download/${manifest.id}.json`;
   manifest.download = `${base}/v${version}/${manifest.id}.zip`;
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   return version;
