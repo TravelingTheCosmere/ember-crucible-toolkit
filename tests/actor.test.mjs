@@ -1,18 +1,32 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  dockActorLocked,
   partyTokenControlled,
   pinDockActor,
+  pinnedDockActorId,
   resolveDockActor,
-  resolvePartyActor
+  resolvePartyActor,
+  restoreDockPin
 } from "../scripts/hud/actor.mjs";
 
 function actor(id, type, extra = {}) {
   return { id, type, name: id, isOwner: true, ...extra };
 }
 
-function installWorld({ character = null, isGM = false, controlled = [], party = null, actors = [], follow = "select", combatant = null } = {}) {
+function installWorld({
+  character = null,
+  isGM = false,
+  controlled = [],
+  party = null,
+  actors = [],
+  follow = "select",
+  combatant = null,
+  pinnedActorId = "",
+  pinnedLocked = false
+} = {}) {
   const byId = new Map(actors.map((entry) => [entry.id, entry]));
+  const store = { dockFollow: follow, pinnedActorId, pinnedLocked };
   globalThis.game = {
     user: { character, isGM },
     actors: {
@@ -20,13 +34,22 @@ function installWorld({ character = null, isGM = false, controlled = [], party =
       find: (predicate) => actors.find(predicate) ?? null,
       [Symbol.iterator]: () => actors[Symbol.iterator]()
     },
-    settings: { get: (_module, key) => (key === "dockFollow" ? follow : "select") },
+    settings: {
+      get: (_module, key) => store[key],
+      set: async (_module, key, value) => {
+        store[key] = value;
+        return value;
+      }
+    },
     combat: combatant ? { combatant: { actor: combatant } } : null
   };
   globalThis.canvas = { tokens: { controlled: controlled.map((entry) => ({ actor: entry })) } };
   globalThis.crucible = party ? { party } : {};
   globalThis.ember = {};
   pinDockActor(null);
+  store.pinnedActorId = pinnedActorId;
+  store.pinnedLocked = pinnedLocked;
+  if (pinnedActorId) restoreDockPin();
 }
 
 test("assigned hero stays on the HUD when the Party token is controlled", () => {
@@ -44,7 +67,7 @@ test("assigned hero stays on the HUD when no token is controlled", () => {
   assert.equal(partyTokenControlled(), false);
 });
 
-test("resolvePartyActor follows Ember, Crucible, controlled group, then world group", () => {
+test("resolvePartyActor follows Ember, Crucible, then a controlled group token", () => {
   const emberParty = actor("ember-party", "group");
   const crucibleParty = actor("crucible-party", "group");
   const controlled = actor("controlled-party", "group");
@@ -62,7 +85,7 @@ test("resolvePartyActor follows Ember, Crucible, controlled group, then world gr
   assert.equal(resolvePartyActor(), controlled);
 
   installWorld({ controlled: [], actors: [worldParty] });
-  assert.equal(resolvePartyActor(), worldParty);
+  assert.equal(resolvePartyActor(), null);
 });
 
 test("dockFollow character ignores the controlled token", () => {
@@ -96,4 +119,48 @@ test("GM controlling a group token does not resolve the dock to the party actor"
   assert.equal(resolveDockActor(), null);
   assert.equal(resolvePartyActor(), group);
   assert.equal(partyTokenControlled(), true);
+});
+
+test("select mode ignores an unowned token for players and falls back to the assigned hero", () => {
+  const hero = actor("hero-1", "hero");
+  const foe = actor("foe-1", "adversary", { isOwner: false });
+  installWorld({ character: hero, controlled: [foe], actors: [hero, foe], follow: "select" });
+  assert.equal(resolveDockActor(), hero);
+});
+
+test("an unlocked pin does not override the controlled token in select mode", () => {
+  const hero = actor("hero-1", "hero");
+  const other = actor("hero-2", "hero");
+  installWorld({ character: hero, controlled: [other], actors: [hero, other], follow: "select" });
+  pinDockActor(hero.id);
+  assert.equal(resolveDockActor(), other);
+});
+
+test("a locked pin keeps the chosen actor even when another token is selected", () => {
+  const hero = actor("hero-1", "hero");
+  const other = actor("hero-2", "hero");
+  installWorld({ character: hero, controlled: [other], actors: [hero, other], follow: "select" });
+  pinDockActor(hero.id, { locked: true });
+  assert.equal(dockActorLocked(), true);
+  assert.equal(resolveDockActor(), hero);
+});
+
+test("reload restores the persisted pin and falls back to a single owned hero", () => {
+  const hero = actor("hero-1", "hero");
+  installWorld({ character: null, controlled: [], actors: [hero], pinnedActorId: "hero-1", pinnedLocked: false });
+  restoreDockPin();
+  assert.equal(pinnedDockActorId(), "hero-1");
+  assert.equal(resolveDockActor(), hero);
+
+  installWorld({ character: null, controlled: [], actors: [hero] });
+  assert.equal(resolveDockActor(), hero);
+});
+
+test("fallback uses the first owned party member when no hero is assigned", () => {
+  const member = actor("hero-9", "hero");
+  const group = actor("party-1", "group", {
+    system: { members: [{ actor: member }] }
+  });
+  installWorld({ character: null, isGM: true, controlled: [], actors: [member, group], party: group });
+  assert.equal(resolveDockActor(), member);
 });

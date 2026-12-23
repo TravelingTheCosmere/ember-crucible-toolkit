@@ -51,6 +51,92 @@ export function abilityTotal(ability) {
   return num(ability.start) + num(ability.base) + num(ability.increases) + num(ability.bonus);
 }
 
+/** CrucibleActor#getAbilityBonus uses Math.round(ability.value / 2). */
+export function abilityBonusFromValue(value) {
+  return Math.round(num(value) / 2);
+}
+
+export const CRUCIBLE_DEFAULT_ACTION_IDS = [
+  "strike",
+  "move",
+  "defend",
+  "delay",
+  "escape",
+  "interact",
+  "reactiveStrike",
+  "throwWeapon",
+  "investiture",
+  "recover",
+  "reload",
+  "rest",
+  "convalesce",
+  "meditate",
+  "search",
+  "cast"
+];
+
+function actionEntries(actions) {
+  if (!actions) return [];
+  if (actions instanceof Map) return [...actions.entries()];
+  if (Array.isArray(actions)) return actions.map((action) => [action?.id, action]);
+  if (typeof actions[Symbol.iterator] === "function" && typeof actions !== "string") {
+    return [...actions].map((action) => [action?.id, action]);
+  }
+  if (typeof actions === "object") return Object.entries(actions);
+  return [];
+}
+
+function liveAction(actions, key) {
+  if (!actions || !key) return null;
+  if (typeof actions.get === "function") return actions.get(key) ?? null;
+  return actions[key] ?? null;
+}
+
+/**
+ * Resolve the live Crucible action key for an item click.
+ * Consumables register as `${actionId}.${itemId}`; other items usually use the action id.
+ */
+export function resolveLiveActionId(actor, item, preferredId = "") {
+  const actions = actor?.actions;
+  if (!actions || !item) return null;
+  const itemId = item.id ?? item._id ?? "";
+  const candidates = [];
+  if (preferredId) candidates.push(preferredId, itemId ? `${preferredId}.${itemId}` : "");
+  if (itemId) candidates.push(itemId);
+  for (const key of candidates) {
+    if (key && liveAction(actions, key)) return key;
+  }
+  for (const [key, action] of actionEntries(actions)) {
+    if (!action) continue;
+    const owner = action.item;
+    const ownerId = owner?.id ?? owner?._id ?? action.itemId ?? "";
+    if (owner !== item && ownerId !== itemId) continue;
+    if (!preferredId || action.id === preferredId || key === preferredId || String(key).startsWith(`${preferredId}.`)) {
+      return key;
+    }
+  }
+  return null;
+}
+
+export function defaultActionsOf(actor) {
+  const rows = [];
+  for (const [key, action] of actionEntries(actor?.actions)) {
+    if (!action || action.item) continue;
+    const id = action.id ?? key;
+    if (!id) continue;
+    rows.push({
+      id,
+      actionKey: key || id,
+      name: action.name ?? id,
+      img: action.img ?? "",
+      tags: tagList(action.tags ?? action.tag),
+      reaction: isReaction(action),
+      costLabel: costLabel(action)
+    });
+  }
+  return rows;
+}
+
 export function resourcePool(resource, fallbackMax = 0) {
   const value = num(resource?.value);
   const max = resource?.max == null ? Math.max(fallbackMax, value) : num(resource.max, fallbackMax);
@@ -127,7 +213,8 @@ function summarizeItem(item) {
       tags: tagList(action.tags ?? action.tag),
       cost: action.cost ?? {},
       reaction: isReaction(action),
-      costLabel: costLabel(action)
+      costLabel: costLabel(action),
+      actionKey: action.id ?? action._id ?? ""
     }))
   };
 }
@@ -135,21 +222,30 @@ function summarizeItem(item) {
 function conditionsOf(actor) {
   const statuses = actor?.statuses ?? actor?.system?.status;
   const effects = asArray(actor?.effects);
-  const fromStatuses = asArray(statuses).map((id) => ({ id: String(id), name: String(id) }));
-  const fromEffects = effects
-    .filter((effect) => effect && !effect.disabled && (asArray(effect.statuses).length || effect.flags?.crucible))
-    .map((effect) => ({
-      id: effect.id ?? effect._id ?? effect.name,
-      name: effect.name ?? "Effect",
-      img: effect.img ?? ""
-    }));
   const seen = new Set();
   const rows = [];
-  for (const row of [...fromStatuses, ...fromEffects]) {
-    const key = row.id || row.name;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    rows.push(row);
+  const remember = (keys) => {
+    const normalized = keys.filter(Boolean).map((key) => String(key).trim().toLowerCase());
+    if (!normalized.length || normalized.some((key) => seen.has(key))) return false;
+    for (const key of normalized) seen.add(key);
+    return true;
+  };
+
+  for (const effect of effects) {
+    if (!effect || effect.disabled) continue;
+    const effectStatuses = asArray(effect.statuses).map(String);
+    if (!effectStatuses.length && !effect.flags?.crucible) continue;
+    const row = {
+      id: effectStatuses[0] ?? effect.id ?? effect._id ?? effect.name,
+      name: effect.name ?? effectStatuses[0] ?? "Effect",
+      img: effect.img ?? ""
+    };
+    if (remember([row.id, row.name, ...effectStatuses])) rows.push(row);
+  }
+
+  for (const id of asArray(statuses)) {
+    const key = String(id);
+    if (remember([key])) rows.push({ id: key, name: key, img: "" });
   }
   return rows;
 }
@@ -192,11 +288,24 @@ export function adaptActor(actor) {
   const spells = items.filter((item) => item.type === "spell");
   const gear = items.filter((item) => GEAR_TYPES.includes(item.type));
   const reactions = items.flatMap((item) =>
-    item.actions.filter((action) => action.reaction).map((action) => ({ ...action, itemId: item.id, itemName: item.name, img: item.img }))
+    item.actions.filter((action) => action.reaction).map((action) => ({
+      ...action,
+      itemId: item.id,
+      itemName: item.name,
+      img: item.img,
+      actionKey: item.type === "consumable" && action.id ? `${action.id}.${item.id}` : action.id
+    }))
   );
   const actions = items.flatMap((item) =>
-    item.actions.filter((action) => !action.reaction).map((action) => ({ ...action, itemId: item.id, itemName: item.name, img: action.img || item.img }))
+    item.actions.filter((action) => !action.reaction).map((action) => ({
+      ...action,
+      itemId: item.id,
+      itemName: item.name,
+      img: action.img || item.img,
+      actionKey: item.type === "consumable" && action.id ? `${action.id}.${item.id}` : action.id
+    }))
   );
+  const defaultActions = defaultActionsOf(actor);
 
   const health = resourcePool(resources.health);
   const wounds = resourcePool(resources.wounds, Math.ceil(1.5 * (health.max || health.value)));
@@ -259,6 +368,7 @@ export function adaptActor(actor) {
     talents,
     spells,
     actions,
+    defaultActions,
     reactions,
     gear,
     items
@@ -267,4 +377,95 @@ export function adaptActor(actor) {
 
 export function trainedSkills(snapshot) {
   return snapshot.skills.filter((skill) => skill.trained && SKILLS[skill.id]);
+}
+
+function collectionValues(value) {
+  if (!value) return [];
+  if (Array.isArray(value)) return value;
+  if (Array.isArray(value.contents)) return value.contents;
+  if (value instanceof Set) return [...value];
+  if (value instanceof Map) return [...value.values()];
+  if (typeof value.values === "function" && typeof value.get === "function") {
+    try {
+      return [...value.values()];
+    } catch {
+      // Fall through to other shapes.
+    }
+  }
+  if (typeof value[Symbol.iterator] === "function" && typeof value !== "string") {
+    const items = [...value];
+    if (items.length && Array.isArray(items[0]) && items[0].length === 2 && items[0][1] && typeof items[0][1] === "object") {
+      return items.map((pair) => pair[1]);
+    }
+    return items;
+  }
+  if (typeof value === "object") return Object.values(value);
+  return [];
+}
+
+function actorFromRef(ref) {
+  if (!ref) return null;
+  if (typeof ref === "object") {
+    if (ref.documentName === "Actor" || ref.type || ref.system || ref.name) return ref;
+    return actorFromRef(ref.actor ?? ref.actorId ?? ref.id ?? ref._id ?? ref.uuid);
+  }
+  const key = String(ref);
+  const byId = globalThis.game?.actors?.get?.(key);
+  if (byId) return byId;
+  const fromUuid = globalThis.fromUuidSync ?? globalThis.foundry?.utils?.fromUuidSync;
+  if (typeof fromUuid === "function") {
+    try {
+      const doc = fromUuid(key);
+      if (doc?.documentName === "Actor" || doc?.type) return doc;
+    } catch {
+      // Ignore unresolved UUIDs.
+    }
+  }
+  if (key.includes(".")) {
+    const id = key.split(".").pop();
+    return globalThis.game?.actors?.get?.(id) ?? null;
+  }
+  return null;
+}
+
+function resolveMemberActor(entry) {
+  if (!entry) return null;
+  if (typeof entry === "string") return actorFromRef(entry);
+  if (entry.documentName === "Actor" || ((entry.type === "hero" || entry.type === "adversary") && (entry.id || entry._id))) {
+    return entry;
+  }
+  return actorFromRef(entry.actor) ?? actorFromRef(entry.actorId ?? entry.id ?? entry._id ?? entry.uuid ?? entry);
+}
+
+/**
+ * Normalize a Crucible group/party actor into HUD-ready member actors.
+ * Members may be a Collection, Map, Set, object, or array of `{ actorId, quantity, actor }`, IDs, or UUIDs.
+ */
+export function adaptParty(party) {
+  if (!party || typeof party !== "object") {
+    return { id: "", name: "", members: [] };
+  }
+  const seen = new Set();
+  const members = [];
+  const sources = [
+    party.system?.members,
+    party.system?.members?.actors,
+    party.system?.actors,
+    party.members
+  ];
+  for (const source of sources) {
+    for (const entry of collectionValues(source)) {
+      const actor = resolveMemberActor(entry);
+      const id = actor?.id ?? actor?._id;
+      if (!actor || !id || seen.has(id)) continue;
+      seen.add(id);
+      members.push(actor);
+    }
+    if (members.length) break;
+  }
+  return {
+    id: party.id ?? party._id ?? "",
+    name: party.name ?? "Party",
+    members
+  };
 }

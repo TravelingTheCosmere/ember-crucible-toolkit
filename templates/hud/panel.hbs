@@ -16,17 +16,21 @@
     {{#if party}}
     <div class="ect-party-drawer">
       <div class="ect-party-travel">
-        <button type="button" class="sb-chip" data-action="cyclePace" {{#unless party.travel.canCycle}}disabled{{/unless}}>
+        {{#if party.travel.canCycle}}
+        <button type="button" class="sb-chip" data-action="cyclePace">
           {{localize "ECT.Party.Pace"}} {{party.travel.pace}}
         </button>
+        {{else}}
+        <span class="sb-chip ect-pace-readonly">{{localize "ECT.Party.Pace"}} {{party.travel.pace}}</span>
+        {{/if}}
         <span>{{localize "ECT.Party.Land"}} {{party.travel.land}}</span>
         <span>{{localize "ECT.Party.Water"}} {{party.travel.water}}</span>
         <span>{{localize "ECT.Party.Air"}} {{party.travel.air}}</span>
       </div>
       <div class="ect-party-actions">
         <button type="button" data-action="openPartySheet">{{localize "ECT.Party.OpenSheet"}}</button>
-        <button type="button" data-action="partyRecover">{{localize "ECT.Party.Recover"}}</button>
-        <button type="button" data-action="partyRest">{{localize "ECT.Party.Rest"}}</button>
+        <button type="button" data-action="partyRecover">{{localize party.recoverLabel}}</button>
+        <button type="button" data-action="partyRest">{{localize party.restLabel}}</button>
       </div>
       <div class="sb-group"><span>{{localize "ECT.Party.Members"}}</span></div>
       {{#each party.members}}
@@ -77,8 +81,8 @@
     <div class="actions-layout">
       <div class="sb-pin">
         <div class="sb-group"><span>{{localize "ECT.Dock.DefaultActions"}}</span></div>
-        {{#each snapshot.actions}}
-        <button type="button" class="sb-row" data-item-id="{{this.itemId}}" data-action="useItem" data-search="{{this.name}}">
+        {{#each snapshot.defaultActions}}
+        <button type="button" class="sb-row" data-action-id="{{this.actionKey}}" data-action="useActorAction" data-search="{{this.name}}">
           <span class="sb-art"><img src="{{this.img}}" alt=""></span>
           <span class="sb-name">{{this.name}}</span>
           {{#if this.costLabel}}<span class="sb-chip">{{this.costLabel}}</span>{{/if}}
@@ -86,6 +90,16 @@
         {{/each}}
       </div>
       <div class="actions-cols">
+        <section class="sb-sect">
+          <div class="sb-group"><span>{{localize "ECT.Dock.TalentsSpells"}}</span></div>
+          {{#each snapshot.actions}}
+          <button type="button" class="sb-row" data-item-id="{{this.itemId}}" data-action-id="{{this.actionKey}}" data-action="useItem" data-search="{{this.name}}">
+            <span class="sb-art"><img src="{{this.img}}" alt=""></span>
+            <span class="sb-name">{{this.name}}</span>
+            {{#if this.costLabel}}<span class="sb-chip">{{this.costLabel}}</span>{{/if}}
+          </button>
+          {{/each}}
+        </section>
         <section class="sb-sect">
           <div class="sb-group"><span>{{localize "ECT.Dock.Talents"}}</span></div>
           {{#each snapshot.talents}}
@@ -98,7 +112,10 @@
         <section class="sb-sect">
           <div class="sb-group"><span>{{localize "ECT.Dock.Reactions"}}</span></div>
           {{#each snapshot.reactions}}
-          <div class="sb-row"><span class="sb-name">{{this.name}}</span><span class="sb-chip">R</span></div>
+          <button type="button" class="sb-row" data-item-id="{{this.itemId}}" data-action-id="{{this.actionKey}}" data-action="useActorAction" data-search="{{this.name}}">
+            <span class="sb-name">{{this.name}}</span>
+            <span class="sb-chip">R</span>
+          </button>
           {{/each}}
         </section>
         <section class="sb-sect">
@@ -138,7 +155,7 @@
       {{#each snapshot.gear}}
       <div class="sb-row gear-row" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-search="{{this.name}}">
         <span class="sb-art"><img src="{{this.img}}" alt=""></span>
-        <span class="sb-name">{{this.name}}</span>
+        <button type="button" class="sb-name" data-action="useItem" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}">{{this.name}}</button>
         <span class="gear-step">
           <button type="button" class="sb-ctl" data-action="adjustQty" data-item-id="{{this.id}}" data-by="-1">−</button>
           <span class="ect-qty">{{this.quantity}}</span>
