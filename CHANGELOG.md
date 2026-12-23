@@ -2,6 +2,13 @@
 
 Command Dock and Command Dock: Ember are published by [Greywolf Games](https://greywolfgames.net).
 
+## 0.7.2
+
+- Fix the Dice Panel above the chat box: on Foundry v14 the sidebar chat tab sets `pointer-events: none` on the sidebar content and only turns pointer events back on inside the chat form, so real mouse clicks passed straight through the Dice Panel buttons when the panel sat beside the form. The panel now mounts inside the chat form, and its buttons accept clicks for both Game Masters and players. Shift-click formula building still works, and Ctrl-click now whispers the roll to the GM using GM user ids.
+- Keep the Dice Panel with the chat input as Foundry v14 moves it. The panel follows the input into a chat popout, and it hides instead of sitting off-screen when the sidebar is collapsed or another sidebar tab is active.
+- Enlarge the left-rail buttons to match the drawer tabs (42x36 with 26px icons) without overflowing the rail.
+- Replace the Open Sheet button's die-shaped icon with a character-sheet icon (`fa-id-card`) so it no longer looks like a dice tray, and give it a tooltip that reads "Open Hero Sheet".
+
 ## 0.7.1
 
 - Prepare Command Dock and Command Dock: Ember for Foundry VTT package listing.

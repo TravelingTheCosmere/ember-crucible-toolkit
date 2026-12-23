@@ -133,7 +133,7 @@
       "Heroes": "Heroes",
       "Adversaries": "Adversaries / NPCs",
       "SceneActors": "Scene Tokens",
-      "OpenSheet": "Open actor sheet",
+      "OpenSheet": "Open Hero Sheet",
       "NoActor": "Select a token or assign a character to use the dock.",
       "PickActor": "Choose a hero",
       "LockActor": "Lock this actor on the dock",
