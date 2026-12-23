@@ -73,7 +73,16 @@ export async function defaultPickTarget(candidates) {
   return candidates.find((row) => row.id === chosen) ?? null;
 }
 
+export function sceneReadyForTargets() {
+  const canvas = globalThis.canvas;
+  return Boolean(canvas?.scene) && canvas?.ready !== false;
+}
+
 export async function ensureStrikeTarget({ pick = defaultPickTarget } = {}) {
+  if (!sceneReadyForTargets()) {
+    notify(localize("ECT.Dock.NoScene", "No scene is being viewed - ask the GM to pull you to the scene"));
+    return false;
+  }
   if (currentTargets()?.size) return true;
   notify(localize("ECT.Dock.NeedTarget", "Target a token first"));
   const candidates = strikeCandidates();

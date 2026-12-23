@@ -5,6 +5,7 @@ import { iconUrl, skillIcon } from "../extras/icons.mjs";
 import { dockPlacement, dockScale, hideHotbar, isImporterEnabled, isSpellcraftEnabled } from "../settings.mjs";
 import { openComposer } from "../spellcraft/app.mjs";
 import { abilityCheckBonus, saveCheckSpec, useActorAction, useHudItem } from "./actions.mjs";
+import { removeCondition } from "./conditions.mjs";
 import { clearMissingMacros, macroSlots, writeMacroBinding } from "./macros.mjs";
 import { adjustItemCount } from "./quantity.mjs";
 import {
@@ -115,7 +116,8 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       partyRest: EmberDock.#onPartyRest,
       openMemberSheet: EmberDock.#onOpenMemberSheet,
       pinMember: EmberDock.#onPinMember,
-      toggleLock: EmberDock.#onToggleLock
+      toggleLock: EmberDock.#onToggleLock,
+      toggleCondition: EmberDock.#onToggleCondition
     }
   };
 
@@ -264,14 +266,9 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   #syncUiBottomVisibility() {
-    const host = document.getElementById("ui-bottom");
-    if (!host) {
-      this.element.hidden = false;
-      return;
-    }
-    const style = getComputedStyle(host);
-    const hidden = host.hidden || style.display === "none" || style.visibility === "hidden" || host.getAttribute("aria-hidden") === "true";
-    this.element.classList.toggle("ect-ui-hidden", hidden);
+    // Group Move and Vistas can hide #ui-bottom. The dock stays mounted on #interface.
+    this.element.classList.remove("ect-ui-hidden");
+    this.element.hidden = false;
   }
 
   #syncChrome() {
@@ -692,6 +689,11 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!actor || !(game.user.isGM || actor.isOwner)) return;
     pinDockActor(actor.id);
     this.render();
+  }
+
+  static async #onToggleCondition(_event, target) {
+    const actor = resolveDockActor();
+    await removeCondition(actor, target.dataset.conditionId || target.dataset.effectId);
   }
 
   static #onToggleLock() {

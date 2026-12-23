@@ -27,6 +27,7 @@ test("weapon clicks invoke Strike and item actions resolve live Crucible keys", 
 
   assert.equal(resolveLiveActionId(actor, draught, "drink"), "drink.c1");
   globalThis.game = { user: { targets: new Set([{ id: "token-1" }]) }, i18n: { localize: (key) => key } };
+  globalThis.canvas = { scene: { id: "scene-1" }, ready: true };
   await useHudItem(actor, weapon);
   await useHudItem(actor, draught);
   assert.equal(calls[0].id, "strike");

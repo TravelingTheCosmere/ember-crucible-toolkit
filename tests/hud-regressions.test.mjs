@@ -100,7 +100,7 @@ test("strike asks for a target and can use a combat or scene pick", async () => 
     user: { targets: new Set() },
     combat: { combatants: [{ token: { id: "tok-2", name: "Foe", actor: { name: "Foe" } } }] }
   };
-  globalThis.canvas = { tokens: { placeables: [] }, scene: { tokens: [] } };
+  globalThis.canvas = { ready: true, tokens: { placeables: [] }, scene: { id: "scene-1", tokens: [] } };
   assert.equal(strikeCandidates()[0].id, "tok-2");
   const ready = await ensureStrikeTarget({
     pick: async (candidates) => candidates[0]

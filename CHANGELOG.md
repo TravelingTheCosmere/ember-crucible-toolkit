@@ -10,6 +10,10 @@
 - Gear steppers change stack quantity or consumable uses, and they notify when an item has no count to change.
 - Macro slots 1-0 are stored on the current actor and show empty when a bound macro was deleted.
 - Strike asks for a target and can pick one from the combat or scene list when the canvas is unavailable.
+- Clicking an active condition removes it for the GM or an owner.
+- Strike stops with a notification when no scene is being viewed.
+- The dock stays visible during Group Move and Vistas.
+- Missing or unnamed token art falls back to Foundry's mystery-man icon.
 
 ## 0.1.11
 

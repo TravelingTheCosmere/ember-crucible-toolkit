@@ -68,7 +68,7 @@
     {{#if snapshot.conditions.length}}
     <ul class="ect-conditions">
       {{#each snapshot.conditions}}
-      <li title="{{this.name}}">{{#if this.img}}<img src="{{this.img}}" alt="">{{else}}{{this.name}}{{/if}}</li>
+      <li><button type="button" data-action="toggleCondition" data-condition-id="{{this.id}}" data-effect-id="{{this.effectId}}" data-tooltip="{{localize 'ECT.Dock.RemoveCondition'}}" title="{{localize 'ECT.Dock.RemoveCondition'}}">{{#if this.img}}<img src="{{this.img}}" alt="">{{else}}{{this.name}}{{/if}}</button></li>
       {{/each}}
     </ul>
     {{/if}}

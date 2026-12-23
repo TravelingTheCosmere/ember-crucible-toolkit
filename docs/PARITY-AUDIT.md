@@ -22,3 +22,9 @@ Refresh hooks now include `canvasTearDown`, `updateScene`, `combatStart`, and `c
 ## Import and export
 
 Builder imports now keep currency, resources, signara, and archetype. Ability bases above 3, including Intellect 5, are preserved. Foundry actor round trips keep flags, ownership, relative art paths, and HUD shortcut flags.
+
+Foundry hero exports store `system.resources.morale.value`. The importer writes that value onto the target actor. Crucible then derives `morale.max` from Presence and Toughness and clamps the current value to that maximum. A source hero showing Morale 24 can therefore land at 22 on a different actor whose derived maximum is 22. The HUD reads `resources.morale.value`, not the maximum. Health is derived the same way from Toughness.
+
+## Scene, Group Move, and Vistas
+
+Strike requires a viewed scene. If `canvas.scene` is missing, the HUD notifies the player instead of opening Crucible's disabled action dialog. The dock stays mounted on `#interface` when Group Move or a Vista hides `#ui-bottom`, and party Recover, Rest, and pace controls remain available.

@@ -258,6 +258,7 @@ function conditionsOf(actor) {
     if (!effectStatuses.length && !effect.flags?.crucible) continue;
     const row = {
       id: effectStatuses[0] ?? effect.id ?? effect._id ?? effect.name,
+      effectId: effect.id ?? effect._id ?? "",
       name: effect.name ?? effectStatuses[0] ?? "Effect",
       img: effect.img ?? ""
     };

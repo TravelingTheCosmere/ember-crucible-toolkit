@@ -192,10 +192,10 @@
       <section class="sb-sect">
         <div class="sb-group"><span>{{localize "ECT.Dock.Conditions"}}</span></div>
         {{#each snapshot.conditions}}
-        <div class="sb-row">
+        <button type="button" class="sb-row" data-action="toggleCondition" data-condition-id="{{this.id}}" data-effect-id="{{this.effectId}}" data-tooltip="{{localize 'ECT.Dock.RemoveCondition'}}" title="{{localize 'ECT.Dock.RemoveCondition'}}">
           {{#if this.img}}<span class="sb-art"><img src="{{this.img}}" alt=""></span>{{/if}}
           <span class="sb-name">{{this.name}}</span>
-        </div>
+        </button>
         {{else}}
         <p class="ect-empty">{{localize "ECT.Dock.NoConditions"}}</p>
         {{/each}}
