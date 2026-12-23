@@ -121,13 +121,21 @@ const REFRESH_HOOKS = [
   "deleteActor",
   "deleteToken",
   "updateCombat",
+  "combatStart",
+  "createCombatant",
   "combatTurnChange",
   "deleteCombat",
-  "canvasReady"
+  "canvasReady",
+  "canvasTearDown",
+  "updateScene"
 ];
 
-for (const hook of REFRESH_HOOKS) {
-  Hooks.on(hook, () => refreshDock());
+let hooksBound = false;
+if (!hooksBound) {
+  hooksBound = true;
+  for (const hook of REFRESH_HOOKS) {
+    Hooks.on(hook, () => refreshDock());
+  }
 }
 
 Hooks.on("renderHotbar", () => {

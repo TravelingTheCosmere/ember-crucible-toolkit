@@ -4,12 +4,20 @@ function clone(value) {
   return JSON.parse(JSON.stringify(value ?? null));
 }
 
+function resourceEntry(resource, fallback) {
+  const entry = { value: Number(resource?.value ?? fallback) || 0 };
+  if (resource?.max != null && Number.isFinite(Number(resource.max))) entry.max = Number(resource.max);
+  return entry;
+}
+
 function abilityBlock(abilities) {
   const out = {};
   for (const spec of ABILITIES) {
     const entry = abilities?.[spec.id] ?? {};
+    const value = Number(entry.value);
+    const base = entry.base == null && Number.isFinite(value) ? value : Number(entry.base);
     out[spec.id] = {
-      base: Math.max(0, Math.min(3, Number(entry.base) || 0)),
+      base: Math.max(0, Number.isFinite(base) ? base : 0),
       increases: Number(entry.increases) || 0,
       bonus: Number(entry.bonus) || 0
     };
@@ -65,6 +73,8 @@ export function buildActorPayload(parsed) {
   if (parsed.attunements && Object.keys(parsed.attunements).length) {
     emberFlags.attunements = clone(parsed.attunements);
   }
+  if (parsed.flags?.ember?.signara) emberFlags.signara = parsed.flags.ember.signara;
+  if (parsed.flags?.ember?.archetype) emberFlags.archetype = parsed.flags.ember.archetype;
 
   const items = (parsed.items ?? []).map(itemPayload);
   return {
@@ -81,13 +91,13 @@ export function buildActorPayload(parsed) {
       training: trainingBlock(parsed.training),
       currency: Math.max(0, Math.round(Number(parsed.currency) || 0)),
       resources: {
-        health: { value: Number(parsed.resources?.health?.value ?? 0) },
-        wounds: { value: Number(parsed.resources?.wounds?.value ?? 0) },
-        morale: { value: Number(parsed.resources?.morale?.value ?? 0) },
-        madness: { value: Number(parsed.resources?.madness?.value ?? 0) },
-        action: { value: Number(parsed.resources?.action?.value ?? 6) },
-        focus: { value: Number(parsed.resources?.focus?.value ?? 0) },
-        heroism: { value: Number(parsed.resources?.heroism?.value ?? 0) }
+        health: resourceEntry(parsed.resources?.health, 0),
+        wounds: resourceEntry(parsed.resources?.wounds, 0),
+        morale: resourceEntry(parsed.resources?.morale, 0),
+        madness: resourceEntry(parsed.resources?.madness, 0),
+        action: resourceEntry(parsed.resources?.action, 6),
+        focus: resourceEntry(parsed.resources?.focus, 0),
+        heroism: resourceEntry(parsed.resources?.heroism, 0)
       },
       details: {
         ancestry: clone(parsed.ancestry) ?? {},
@@ -114,10 +124,12 @@ export function buildActorPayload(parsed) {
     items,
     effects: [],
     flags: {
-      core: {},
-      crucible: {},
-      ember: emberFlags
-    }
+      ...(clone(parsed.flags) ?? {}),
+      core: clone(parsed.flags?.core) ?? {},
+      crucible: clone(parsed.flags?.crucible) ?? {},
+      ember: { ...(clone(parsed.flags?.ember) ?? {}), ...emberFlags }
+    },
+    ownership: clone(parsed.ownership) ?? undefined
   };
 }
 

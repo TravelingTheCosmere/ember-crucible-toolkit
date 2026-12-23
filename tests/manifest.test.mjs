@@ -8,18 +8,18 @@ const lang = JSON.parse(readFileSync(new URL("../lang/en.json", import.meta.url)
 test("module.json has the required Foundry v14 identity", () => {
   assert.equal(manifest.id, "ember-crucible-toolkit");
   assert.equal(manifest.title, "Ember & Crucible Toolkit");
-  assert.equal(manifest.version, "0.1.10");
+  assert.equal(manifest.version, "0.1.11");
   assert.equal(manifest.compatibility.minimum, "14.371");
   assert.equal(manifest.compatibility.verified, "14");
   assert.equal(manifest.relationships.systems[0].id, "crucible");
   assert.equal(manifest.relationships.systems[0].compatibility.minimum, "0.12.0");
   assert.equal(
     manifest.manifest,
-    "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.1.10/module.json"
+    "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.1.11/module.json"
   );
   assert.equal(
     manifest.download,
-    "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.1.10/ember-crucible-toolkit.zip"
+    "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.1.11/ember-crucible-toolkit.zip"
   );
 });
 
