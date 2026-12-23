@@ -1,3 +1,23 @@
+{{#if showHeroPicker}}
+<div class="ect-actor-controls ect-hero-picker ect-plate">
+  <select data-hero-picker aria-label="{{localize 'ECT.Dock.PickActor'}}">
+    <option value="">{{localize "ECT.Dock.PickActor"}}</option>
+    {{#each pickerGroups}}
+    <optgroup label="{{localize this.label}}">
+      {{#each this.actors}}
+      <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+      {{/each}}
+    </optgroup>
+    {{/each}}
+  </select>
+  {{#if canLock}}
+  <button type="button" class="ect-lock{{#if actorLocked}} locked{{/if}}" data-action="toggleLock" aria-pressed="{{#if actorLocked}}true{{else}}false{{/if}}" title="{{localize 'ECT.Dock.LockActor'}}">
+    <i class="fa-solid {{#if actorLocked}}fa-lock{{else}}fa-lock-open{{/if}}"></i>
+  </button>
+  {{/if}}
+</div>
+{{/if}}
+
 <div class="ect-rail">
   <div class="ect-rail-group">
     <button type="button" data-action="openSheet" title="{{localize 'ECT.Dock.OpenSheet'}}">
@@ -77,26 +97,6 @@
   </span>
   {{/if}}
 </div>
-
-{{#if showHeroPicker}}
-<div class="ect-hero-picker ect-plate">
-  <select data-hero-picker aria-label="{{localize 'ECT.Dock.PickActor'}}">
-    <option value="">{{localize "ECT.Dock.PickActor"}}</option>
-    {{#each pickerGroups}}
-    <optgroup label="{{localize this.label}}">
-      {{#each this.actors}}
-      <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
-      {{/each}}
-    </optgroup>
-    {{/each}}
-  </select>
-  {{#if canLock}}
-  <button type="button" class="ect-lock{{#if actorLocked}} locked{{/if}}" data-action="toggleLock" aria-pressed="{{#if actorLocked}}true{{else}}false{{/if}}" title="{{localize 'ECT.Dock.LockActor'}}">
-    <i class="fa-solid {{#if actorLocked}}fa-lock{{else}}fa-lock-open{{/if}}"></i>
-  </button>
-  {{/if}}
-</div>
-{{/if}}
 
 {{#if ownedStrip.length}}
 <div class="ect-owned-strip" aria-label="{{localize 'ECT.Dock.OwnedHeroes'}}">
@@ -182,7 +182,7 @@
 
 <nav class="ect-panels ect-plate" aria-label="{{localize 'ECT.Dock.Panels.Label'}}">
   {{#each panels}}
-  <button type="button" data-action="togglePanel" data-panel="{{this.key}}"
+  <button type="button" class="ect-tab{{#if this.active}} is-active{{/if}}" data-action="togglePanel" data-panel="{{this.key}}"
           aria-expanded="{{#if this.active}}true{{else}}false{{/if}}"
           aria-label="{{localize this.label}}"
           title="{{localize this.hint}}"

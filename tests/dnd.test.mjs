@@ -60,6 +60,7 @@ test("macro slots render one corner key badge and no second key glyph", () => {
   assert.match(macroBlock, /class="ect-macro-key"/);
   assert.doesNotMatch(css, /content:\s*attr\(data-key\)/);
   assert.match(css, /\.ect-macro::before,\s*\.ect-macro::after \{\s*content: none;/);
-  assert.match(css, /\.ect-panels img,\s*\.ect-panels i \{[\s\S]*width: 1\.55rem;/);
-  assert.match(css, /\.ect-panels \{[\s\S]*height: 2\.5rem;/);
+  assert.match(css, /width: 26px !important;/);
+  assert.match(css, /width: 42px !important;/);
+  assert.match(css, /\.ect-actor-controls/);
 });

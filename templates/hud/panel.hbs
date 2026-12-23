@@ -144,7 +144,7 @@
           <span class="sb-name">{{this.name}}</span>
         </button>
         <div class="sb-chips">
-          <span class="sb-chip strike">{{localize "ECT.Dock.Strike"}}</span>
+          <button type="button" class="sb-chip strike" data-action="useItem" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}">{{localize "ECT.Dock.Strike"}}</button>
           <span class="sb-chip">{{localize "ECT.Dock.Damage"}}</span>
         </div>
       </div>

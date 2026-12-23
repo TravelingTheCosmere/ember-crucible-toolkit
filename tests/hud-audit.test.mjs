@@ -153,7 +153,8 @@ test("dock CSS keeps panel coordinates independent of a transform containing blo
   assert.match(cssSource, /body\.ect-hud-active #players/);
   assert.match(cssSource, /\.ect-dock\.ect-left > \.ect-rail \{ grid-column: 1; grid-row: 1; \}/);
   assert.match(cssSource, /\.ect-dock\.ect-left > \.ect-macros \{ grid-column: 1; grid-row: 8; \}/);
-  assert.match(cssSource, /\.ect-dock\.ect-left \{[\s\S]*left: 8px;/);
+  assert.match(cssSource, /#ect-dock\[data-placement="leftEdge"\]/);
+  assert.match(cssSource, /display: flex !important;/);
   assert.match(cssSource, /\.ect-dock\.ect-bottom-center \{/);
   assert.match(cssSource, /\.ect-corner\.tr \{[^}]*scaleX\(-1\)/);
   assert.match(cssSource, /\.ect-corner\.br \{[^}]*scale\(-1\)/);
