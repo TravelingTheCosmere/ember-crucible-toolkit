@@ -1,5 +1,7 @@
 export const DEFAULT_ACTOR_IMG = "icons/svg/mystery-man.svg";
 
+const MISSING_ART = /(^|\/)(unnamed-hero-token\.png|mystery-man\.svg)(\?.*)?$/i;
+
 export function mountTarget(doc = globalThis.document) {
   return doc?.getElementById?.("interface") ?? doc?.body ?? null;
 }
@@ -26,7 +28,8 @@ export function actorImageSources(actor) {
     actor?.img,
     actor?.prototypeToken?.texture?.src,
     DEFAULT_ACTOR_IMG
-  ].filter((src) => typeof src === "string" && src.trim());
+  ].filter((src) => typeof src === "string" && src.trim() && !MISSING_ART.test(src));
+  if (!sources.includes(DEFAULT_ACTOR_IMG)) sources.push(DEFAULT_ACTOR_IMG);
   return [...new Set(sources)];
 }
 

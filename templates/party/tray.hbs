@@ -1,0 +1,49 @@
+<header class="ect-tray-head">
+  <h2>{{#if gm}}{{localize "ECT.Tray.Title"}}{{else}}{{localize "ECT.Tray.Party"}}{{/if}}</h2>
+  <button type="button" data-action="toggleTray" data-tooltip="{{localize 'ECT.Tray.Toggle'}}" title="{{localize 'ECT.Tray.Toggle'}}" aria-expanded="{{#if collapsed}}false{{else}}true{{/if}}">
+    <i class="fa-solid {{#if collapsed}}fa-chevron-down{{else}}fa-chevron-up{{/if}}"></i>
+  </button>
+</header>
+{{#unless collapsed}}
+{{#if gm}}
+<div class="ect-tray-gm">
+  <button type="button" data-action="groupRecover" data-tooltip="{{localize 'ECT.Party.GroupRecover'}}" title="{{localize 'ECT.Party.GroupRecover'}}">{{localize "ECT.Party.GroupRecover"}}</button>
+  <button type="button" data-action="groupRest" data-tooltip="{{localize 'ECT.Party.GroupRest'}}" title="{{localize 'ECT.Party.GroupRest'}}">{{localize "ECT.Party.GroupRest"}}</button>
+  <label>{{localize "ECT.Tray.Skill"}} <input name="traySkill" value="athletics"></label>
+  <label>{{localize "ECT.Tray.Save"}}
+    <select name="traySave">
+      <option value="fortitude">{{localize "ECT.Defense.Fortitude"}}</option>
+      <option value="reflex">{{localize "ECT.Defense.Reflex"}}</option>
+      <option value="willpower">{{localize "ECT.Defense.Willpower"}}</option>
+    </select>
+  </label>
+  <label>{{localize "ECT.Spellcraft.DC"}} <input name="trayDc" type="number" value="15"></label>
+  <button type="button" data-action="groupSkill" data-tooltip="{{localize 'ECT.Tray.RequestSkill'}}" title="{{localize 'ECT.Tray.RequestSkill'}}">{{localize "ECT.Tray.RequestSkill"}}</button>
+  <button type="button" data-action="groupSave" data-tooltip="{{localize 'ECT.Tray.RequestSave'}}" title="{{localize 'ECT.Tray.RequestSave'}}">{{localize "ECT.Tray.RequestSave"}}</button>
+</div>
+{{/if}}
+<ul class="ect-tray-rows">
+  {{#each rows}}
+  <li class="ect-tray-row">
+    <img src="{{this.img}}" alt="" data-fallback="{{this.imgFallback}}" onerror="this.onerror=null;this.src=this.dataset.fallback;">
+    <div class="ect-tray-meta">
+      <strong>{{this.name}}</strong>
+      <span class="ect-tray-bar health" style="--fill: {{this.health.pct}}%">{{this.health.value}}/{{this.health.max}}</span>
+      <span class="ect-tray-bar morale" style="--fill: {{this.morale.pct}}%">{{this.morale.value}}/{{this.morale.max}}</span>
+      <span>{{localize "ECT.Dock.DefenseShort"}} {{this.defense}}</span>
+      <span>{{this.saves.fortitude}} / {{this.saves.reflex}} / {{this.saves.willpower}}</span>
+      {{#if this.conditions.length}}
+      <span class="ect-tray-conditions">{{#each this.conditions}}{{this.name}} {{/each}}</span>
+      {{/if}}
+    </div>
+    {{#if this.canControl}}
+    <div class="ect-tray-actions">
+      <button type="button" data-action="targetActor" data-actor-id="{{this.id}}" data-tooltip="{{localize 'ECT.Tray.Target'}}" title="{{localize 'ECT.Tray.Target'}}"><i class="fa-solid fa-crosshairs"></i></button>
+      <button type="button" data-action="pingActor" data-actor-id="{{this.id}}" data-tooltip="{{localize 'ECT.Tray.Ping'}}" title="{{localize 'ECT.Tray.Ping'}}"><i class="fa-solid fa-bullseye"></i></button>
+      <button type="button" data-action="openActor" data-actor-id="{{this.id}}" data-tooltip="{{localize 'ECT.Dock.OpenSheet'}}" title="{{localize 'ECT.Dock.OpenSheet'}}"><i class="fa-solid fa-address-card"></i></button>
+    </div>
+    {{/if}}
+  </li>
+  {{/each}}
+</ul>
+{{/unless}}

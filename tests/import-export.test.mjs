@@ -77,6 +77,7 @@ test("foundry actor JSON round trip preserves abilities, resources, items, flags
   assert.equal(payload.system.abilities.wisdom.base, 1);
   assert.equal(payload.system.resources.health.max, 22);
   assert.equal(payload.system.resources.morale.value, 24);
+  assert.equal(payload.system.resources.health.value, 22);
   assert.equal(payload.items.length, 11);
   assert.equal(payload.items.filter((item) => item.type === "talent").length, 5);
   assert.equal(payload.system.currency, 1800);
@@ -140,6 +141,7 @@ test("quick-slot flags survive a simulated reload and actor switch", () => {
 
 test("missing art and zero-max resources stay safe", () => {
   assert.deepEqual(actorImageSources({ img: "", prototypeToken: { texture: { src: "" } } }), ["icons/svg/mystery-man.svg"]);
+  assert.deepEqual(actorImageSources({ img: "tokens/unnamed-hero-token.png" }), ["icons/svg/mystery-man.svg"]);
   assert.equal(safePool({ value: 0, max: 0 }).pct, 0);
   assert.equal(safePool({ value: 4, max: 0 }).pct, 0);
   const clamped = clampFlyout({ left: -40, top: 900, width: 320, height: 200, viewportWidth: 800, viewportHeight: 600 });

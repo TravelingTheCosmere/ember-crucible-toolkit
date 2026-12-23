@@ -2,8 +2,12 @@ import { MODULE_ID, TEMPLATE_ROOT } from "../const.mjs";
 import { adaptActor } from "../crucible/adapter.mjs";
 import { DEFENSE_HEX, HUD_TAB_ICONS, TAB_ICONS } from "../extras/icon-data.mjs";
 import { iconUrl, skillIcon } from "../extras/icons.mjs";
-import { dockPlacement, dockScale, hideHotbar, isImporterEnabled } from "../settings.mjs";
+import { dockPlacement, dockScale, hideHotbar, isImporterEnabled, isSpellcraftEnabled } from "../settings.mjs";
+import { openComposer } from "../spellcraft/app.mjs";
 import { abilityCheckBonus, saveCheckSpec, useActorAction, useHudItem } from "./actions.mjs";
+import { removeCondition } from "./conditions.mjs";
+import { clearMissingMacros, macroSlots, writeMacroBinding } from "./macros.mjs";
+import { adjustItemCount } from "./quantity.mjs";
 import {
   executeHudDrop,
   macroForPayload,
@@ -99,6 +103,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       adjustResource: EmberDock.#onAdjustResource,
       rollDie: EmberDock.#onRollDie,
       openImporter: EmberDock.#onOpenImporter,
+      openComposer: EmberDock.#onOpenComposer,
       openSheet: EmberDock.#onOpenSheet,
       pickActor: EmberDock.#onPickActor,
       adjustQty: EmberDock.#onAdjustQty,
@@ -111,7 +116,8 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       partyRest: EmberDock.#onPartyRest,
       openMemberSheet: EmberDock.#onOpenMemberSheet,
       pinMember: EmberDock.#onPinMember,
-      toggleLock: EmberDock.#onToggleLock
+      toggleLock: EmberDock.#onToggleLock,
+      toggleCondition: EmberDock.#onToggleCondition
     }
   };
 
@@ -210,6 +216,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       tabIcons: Object.fromEntries(Object.entries(TAB_ICONS).map(([key, path]) => [key, route(path)])),
       defenseHex: Object.fromEntries(Object.entries(DEFENSE_HEX).map(([key, path]) => [key, route(path)])),
       importerEnabled: isImporterEnabled() && Boolean(game.user?.isGM),
+      spellcraftEnabled: isSpellcraftEnabled(),
       heroes: pickerHeroes().map((hero) => ({ id: hero.id, name: hero.name, selected: hero.id === actor?.id })),
       pickerGroups: pickerActorGroups().map((group) => ({
         label: group.label,
@@ -220,7 +227,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       actorLocked: dockActorLocked(),
       canLock: Boolean(actor && actor.type !== "group"),
       shortcuts: this.#shortcuts(actor, snapshot),
-      macros: this.#macros()
+      macros: this.#macros(actor)
     };
   }
 
@@ -259,14 +266,9 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   #syncUiBottomVisibility() {
-    const host = document.getElementById("ui-bottom");
-    if (!host) {
-      this.element.hidden = false;
-      return;
-    }
-    const style = getComputedStyle(host);
-    const hidden = host.hidden || style.display === "none" || style.visibility === "hidden" || host.getAttribute("aria-hidden") === "true";
-    this.element.classList.toggle("ect-ui-hidden", hidden);
+    // Group Move and Vistas can hide #ui-bottom. The dock stays mounted on #interface.
+    this.element.classList.remove("ect-ui-hidden");
+    this.element.hidden = false;
   }
 
   #syncChrome() {
@@ -387,18 +389,12 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     });
   }
 
-  #macros() {
-    const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
-    return keys.map((key, index) => {
-      const macro = game.user?.getHotbarMacros?.()?.[index]?.macro;
-      return {
-        key,
-        slot: index + 1,
-        id: macro?.id ?? "",
-        name: macro?.name ?? "",
-        img: macro?.img ? route(macro.img) : ""
-      };
-    });
+  #macros(actor) {
+    if (actor?.isOwner) clearMissingMacros(actor, game.user?.id).catch(() => {});
+    return macroSlots(actor, game.user?.id).map((slot) => ({
+      ...slot,
+      img: slot.img ? route(slot.img) : ""
+    }));
   }
 
   #bindDragDrop() {
@@ -437,15 +433,25 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     const payload = normalizeDropPayload(parseDragEventData(event));
     if (!payload) return;
     if (slot.classList.contains("ect-macro")) {
+      const actor = resolveDockActor();
+      if (!actor?.isOwner) {
+        ui.notifications?.warn(game.i18n.localize("ECT.Dock.CannotBindMacro"));
+        return;
+      }
       const hotbarSlot = Number(slot.dataset.slot);
       if (payload.fromSlot && payload.fromSlot !== hotbarSlot) {
-        const moving = game.user.getHotbarMacros?.()?.[payload.fromSlot - 1]?.macro ?? null;
-        const target = game.user.getHotbarMacros?.()?.[hotbarSlot - 1]?.macro ?? null;
-        await game.user.assignHotbarMacro(moving, hotbarSlot);
-        await game.user.assignHotbarMacro(target, payload.fromSlot);
+        const current = macroSlots(actor, game.user.id);
+        const moving = current[payload.fromSlot - 1];
+        const target = current[hotbarSlot - 1];
+        await writeMacroBinding(actor, game.user.id, hotbarSlot, moving?.id ? { id: moving.id, uuid: moving.uuid } : null);
+        await writeMacroBinding(actor, game.user.id, payload.fromSlot, target?.id ? { id: target.id, uuid: target.uuid } : null);
       } else {
         const macro = await macroForPayload(payload);
-        if (macro) await game.user.assignHotbarMacro(macro, hotbarSlot);
+        if (!macro) {
+          ui.notifications?.warn(game.i18n.localize("ECT.Dock.MissingMacro"));
+          return;
+        }
+        await writeMacroBinding(actor, game.user.id, hotbarSlot, { id: macro.id, uuid: macro.uuid ?? "" });
       }
       this.render();
       return;
@@ -462,12 +468,12 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     event.preventDefault();
     event.stopPropagation();
     if (slot.classList.contains("ect-macro")) {
-      const macro = game.macros.get(slot.dataset.macro);
-      await game.user.assignHotbarMacro(null, Number(slot.dataset.slot));
-      if (macro?.getFlag?.(MODULE_ID, "autoCreated") && (macro.isOwner || game.user.isGM)) {
-        const stillAssigned = (game.user.getHotbarMacros?.() ?? []).some((entry) => entry.macro?.id === macro.id);
-        if (!stillAssigned) await macro.delete();
+      const actor = resolveDockActor();
+      if (!actor?.isOwner) {
+        ui.notifications?.warn(game.i18n.localize("ECT.Dock.CannotBindMacro"));
+        return;
       }
+      await writeMacroBinding(actor, game.user.id, Number(slot.dataset.slot), null);
       this.render();
       return;
     }
@@ -567,6 +573,10 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     Hooks.callAll("ectOpenImporter");
   }
 
+  static #onOpenComposer() {
+    openComposer();
+  }
+
   static #onOpenSheet() {
     resolveDockActor()?.sheet?.render(true);
   }
@@ -592,11 +602,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onAdjustQty(_event, target) {
     const actor = resolveDockActor();
     const item = actor?.items.get(target.dataset.itemId);
-    if (!actor?.isOwner || !item) return;
-    const stackable = item.system?.properties?.has?.("stackable") || (Array.isArray(item.system?.properties) && item.system.properties.includes("stackable"));
-    if (!stackable) return;
-    const next = Math.max(0, (item.system.quantity ?? 1) + Number(target.dataset.by || 0));
-    await item.update({ "system.quantity": next });
+    await adjustItemCount(actor, item, Number(target.dataset.by || 0));
   }
 
   static async #onToggleEquip(_event, target) {
@@ -607,8 +613,14 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #onUseMacro(_event, target) {
-    const macro = game.macros.get(target.dataset.macro);
-    if (macro) await macro.execute();
+    const actor = resolveDockActor();
+    const slot = macroSlots(actor, game.user?.id).find((entry) => String(entry.slot) === String(target.dataset.slot));
+    const macro = slot?.id ? game.macros.get(slot.id) : null;
+    if (!macro) {
+      ui.notifications?.warn(game.i18n.localize("ECT.Dock.MissingMacro"));
+      return;
+    }
+    await macro.execute();
   }
 
   static async #onUseShortcut(_event, target) {
@@ -616,7 +628,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     const stored = actor?.getFlag(MODULE_ID, `shortcuts.${game.user.id}`) ?? [];
     const ref = stored[Number(target.dataset.slot)];
     if (!ref) return;
-    await executeHudDrop(ref.kind === "skill" ? { type: "Skill", skill: ref.skill } : ref.kind === "macro" ? { type: "Macro", id: ref.id, uuid: ref.uuid } : ref.kind === "action" ? { type: "Action", actionId: ref.actionId, itemId: ref.itemId } : { type: "Item", id: ref.id, uuid: ref.uuid });
+    await executeHudDrop(ref.kind === "skill" ? { type: "Skill", skill: ref.skill } : ref.kind === "macro" ? { type: "Macro", id: ref.id, uuid: ref.uuid } : ref.kind === "action" ? { type: "Action", actionId: ref.actionId, itemId: ref.itemId } : ref.kind === "spell" ? { type: "Spell", spellId: ref.spellId, actorId: ref.actorId } : { type: "Item", id: ref.id, uuid: ref.uuid });
   }
 
   static async #onCyclePace() {
@@ -677,6 +689,11 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!actor || !(game.user.isGM || actor.isOwner)) return;
     pinDockActor(actor.id);
     this.render();
+  }
+
+  static async #onToggleCondition(_event, target) {
+    const actor = resolveDockActor();
+    await removeCondition(actor, target.dataset.conditionId || target.dataset.effectId);
   }
 
   static #onToggleLock() {

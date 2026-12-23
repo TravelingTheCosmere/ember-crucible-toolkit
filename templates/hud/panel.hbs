@@ -162,9 +162,9 @@
         <button type="button" class="sb-name" data-action="useItem" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}">{{this.name}}</button>
         {{#if this.stackable}}
         <span class="gear-step">
-          <button type="button" class="sb-ctl" data-action="adjustQty" data-item-id="{{this.id}}" data-by="-1">−</button>
+          <button type="button" class="sb-ctl" data-action="adjustQty" data-item-id="{{this.id}}" data-by="-1" data-tooltip="{{localize 'ECT.Dock.Decrease'}}" title="{{localize 'ECT.Dock.Decrease'}}">−</button>
           <span class="ect-qty">{{this.quantity}}</span>
-          <button type="button" class="sb-ctl" data-action="adjustQty" data-item-id="{{this.id}}" data-by="1">+</button>
+          <button type="button" class="sb-ctl" data-action="adjustQty" data-item-id="{{this.id}}" data-by="1" data-tooltip="{{localize 'ECT.Dock.Increase'}}" title="{{localize 'ECT.Dock.Increase'}}">+</button>
         </span>
         {{/if}}
         {{#if this.equippable}}
@@ -192,10 +192,10 @@
       <section class="sb-sect">
         <div class="sb-group"><span>{{localize "ECT.Dock.Conditions"}}</span></div>
         {{#each snapshot.conditions}}
-        <div class="sb-row">
+        <button type="button" class="sb-row" data-action="toggleCondition" data-condition-id="{{this.id}}" data-effect-id="{{this.effectId}}" data-tooltip="{{localize 'ECT.Dock.RemoveCondition'}}" title="{{localize 'ECT.Dock.RemoveCondition'}}">
           {{#if this.img}}<span class="sb-art"><img src="{{this.img}}" alt=""></span>{{/if}}
           <span class="sb-name">{{this.name}}</span>
-        </div>
+        </button>
         {{else}}
         <p class="ect-empty">{{localize "ECT.Dock.NoConditions"}}</p>
         {{/each}}
