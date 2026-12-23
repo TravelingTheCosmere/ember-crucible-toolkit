@@ -1,3 +1,4 @@
+<div class="ect-dock-shell">
 {{#if showHeroPicker}}
 <div class="ect-actor-controls ect-hero-picker ect-plate">
   <select data-hero-picker aria-label="{{localize 'ECT.Dock.PickActor'}}">
@@ -26,10 +27,12 @@
     <button type="button" data-action="togglePanel" data-panel="extras" title="{{localize 'ECT.Dock.Panels.Extras'}}">
       <img src="{{tabIcons.effects}}" alt="">
     </button>
+    {{#if showParty}}
     {{#if party}}
     <button type="button" class="ect-party-tab{{#if partyControlled}} lit{{/if}}" data-action="togglePanel" data-panel="party" title="{{localize 'ECT.Dock.Panels.PartyHint'}}">
       <i class="fa-solid fa-people-group"></i>
     </button>
+    {{/if}}
     {{/if}}
   </div>
   <div class="ect-rail-group">
@@ -207,6 +210,7 @@
   {{/each}}
 </div>
 
+{{#if showMacros}}
 <div class="ect-macros" aria-label="{{localize 'ECT.Dock.Macros'}}">
   {{#each macros}}
   <button type="button" class="ect-macro{{#unless this.id}} empty{{/unless}}" data-action="useMacro" data-slot="{{this.slot}}" data-macro="{{this.id}}"{{#if this.id}} draggable="true"{{/if}}{{#if this.name}} data-tooltip="{{this.name}}" title="{{this.name}}"{{/if}}>
@@ -214,4 +218,6 @@
     <span class="ect-macro-key" aria-hidden="true">{{this.key}}</span>
   </button>
   {{/each}}
+</div>
+{{/if}}
 </div>

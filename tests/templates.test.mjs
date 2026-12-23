@@ -218,6 +218,8 @@ function baseContext({ snapshot, openPanel, partyMode, party = null }) {
     shortcuts: [],
     macros: [],
     importerEnabled: false,
+    showParty: true,
+    showMacros: true,
     tabIcons: { attributes: "a.webp", effects: "e.webp" },
     defenseHex: {}
   };
