@@ -6,7 +6,11 @@ import { dockScale, hideHotbar, isImporterEnabled } from "../settings.mjs";
 import { ownedHeroes, partyTokenControlled, pinDockActor, pinnedDockActorId, resolveDockActor, resolvePartyActor } from "./actor.mjs";
 
 function pickerHeroes() {
-  if (game.user?.isGM) return [...game.actors].filter((hero) => hero.type === "hero");
+  if (game.user?.isGM) {
+    const list = game.actors;
+    const heroes = Array.isArray(list) ? list : Array.isArray(list?.contents) ? list.contents : typeof list?.[Symbol.iterator] === "function" ? [...list] : [];
+    return heroes.filter((hero) => hero?.type === "hero");
+  }
   return ownedHeroes();
 }
 import { nextTravelPace, partyMemberRows, partyTravel } from "./model.mjs";

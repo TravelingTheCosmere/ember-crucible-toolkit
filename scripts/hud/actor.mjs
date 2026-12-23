@@ -117,5 +117,6 @@ export function resolveDockActor() {
 export function ownedHeroes() {
   const list = actors();
   if (!list) return [];
-  return [...list].filter((actor) => actor.type === "hero" && actor.isOwner);
+  const heroes = Array.isArray(list) ? list : Array.isArray(list.contents) ? list.contents : typeof list[Symbol.iterator] === "function" ? [...list] : [];
+  return heroes.filter((actor) => actor?.type === "hero" && actor.isOwner);
 }
