@@ -83,7 +83,8 @@ Click the **Actions** tab to open the Action Drawer. It lists everything the her
 - Cost chips on the right show what an action costs, such as `2A`, `1A R`, `3A FOCUS`, or `3A HEROISM`.
 - With **Dim Unaffordable Actions** on, entries the hero cannot currently pay for are dimmed.
 - Use the search box at the top right to filter a long list, and the **×** to close the drawer.
-- Drag an entry onto a shortcut slot to keep it handy.
+- **Saved Spells (optional, with Emberwright):** when **Command Dock: Ember** and **Emberwright** are both active and the hero has saved spells, a **Saved Spells** group appears automatically in the Action Drawer with rune icons and compact cost chips (`3A 1F`, `2A 1F`). Click a row to cast through Crucible's cast dialog, or hover to see cost, range, effect, defense/target, description, and Moderate-defense odds.
+- Drag any entry (including Emberwright saved spells from this drawer or from the Hero sheet Spellbook) onto a shortcut slot to keep it handy.
 
 The **Attacks** tab works the same way for weapons, with a **Strike** button on each.
 
@@ -124,7 +125,7 @@ The Macro Bar is the numbered row along the bottom of the dock, with slots **1**
 
 ![The dock with the numbered Macro Bar along the bottom](images/08-macro-bar.png)
 
-1. Drag a macro from the Macro Directory onto a slot. You can also drag an action, skill, or item from a drawer; Command Dock creates a macro for it.
+1. Drag a macro from the Macro Directory onto a slot. You can also drag an action, skill, item, or Emberwright saved spell (`emberwright.spell`) from a drawer or the Hero sheet Spellbook; Command Dock creates a macro (or shortcut) with the rune's icon and casts it through Emberwright when clicked.
 2. Click a slot to run it. If **Macro Bar Number Keys** is enabled, press 1–0 instead.
 3. Drag a filled slot onto another slot to swap them.
 4. Right-click a slot to clear it.

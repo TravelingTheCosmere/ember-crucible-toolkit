@@ -9,20 +9,20 @@ const lang = JSON.parse(readFileSync(new URL("../packages/command-dock/lang/en.j
 test("both manifests have Foundry v14 identity and separate downloads", () => {
   assert.equal(dock.id, "command-dock");
   assert.equal(dock.title, "Command Dock");
-  assert.equal(dock.version, "0.6.4");
+  assert.equal(dock.version, "0.7.0");
   assert.equal(dock.compatibility.minimum, "14.371");
   assert.equal(dock.compatibility.verified, "14");
   assert.equal(dock.relationships.systems[0].id, "crucible");
   assert.equal(dock.relationships.systems[0].compatibility.minimum, "0.12.0");
-  assert.equal(dock.manifest, "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.6.4/command-dock.json");
-  assert.equal(dock.download, "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.6.4/command-dock.zip");
+  assert.equal(dock.manifest, "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.7.0/command-dock.json");
+  assert.equal(dock.download, "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.7.0/command-dock.zip");
 
   assert.equal(ember.id, "command-dock-ember");
   assert.equal(ember.title, "Command Dock: Ember");
-  assert.equal(ember.version, "0.6.4");
+  assert.equal(ember.version, "0.7.0");
   assert.equal(ember.relationships.requires[0].id, "command-dock");
-  assert.equal(ember.manifest, "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.6.4/command-dock-ember.json");
-  assert.equal(ember.download, "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.6.4/command-dock-ember.zip");
+  assert.equal(ember.manifest, "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.7.0/command-dock-ember.json");
+  assert.equal(ember.download, "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.7.0/command-dock-ember.zip");
 });
 
 test("both manifests credit Greywolf Games", () => {
