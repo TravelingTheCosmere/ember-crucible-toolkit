@@ -202,9 +202,9 @@ export function sceneHudActors() {
 
 export function pickerActorGroups() {
   const isGM = Boolean(globalThis.game?.user?.isGM);
-  const pool = isGM ? actorList().filter((actor) => actor?.type !== "group") : ownedHudActors();
+  const pool = isGM ? actorList().filter((actor) => actor?.type !== "group") : ownedHeroes();
   const sceneIds = new Set(sceneHudActors().map((actor) => actor.id));
-  const scene = sceneHudActors().filter((actor) => isGM || actor.isOwner);
+  const scene = sceneHudActors().filter((actor) => (isGM ? true : actor.isOwner && actor.type === "hero"));
   const heroes = pool.filter((actor) => actor.type === "hero" && !sceneIds.has(actor.id));
   const adversaries = pool.filter((actor) => actor.type !== "hero" && !sceneIds.has(actor.id));
   return [

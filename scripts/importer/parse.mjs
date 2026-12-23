@@ -80,7 +80,8 @@ function parseFoundryActor(data) {
     gestures: spellcraft.gestures,
     inflections: spellcraft.inflections,
     prototypeToken: data.prototypeToken ?? null,
-    flags: data.flags ?? {}
+    flags: data.flags ?? {},
+    ownership: data.ownership ?? null
   };
 }
 
@@ -118,8 +119,8 @@ function parseBuilderHero(data) {
         typeof value === "object" ? value : { increases: Number(value) || 0, bonus: 0 }
       ])
     ),
-    currency: 0,
-    resources: {},
+    currency: Number(data.currency ?? data.currencyCp ?? data.remainingCp ?? 0) || 0,
+    resources: data.resources ?? {},
     ancestry: { identifier: data.ancestryId || "", name: data.customAncestryName || data.ancestryId || "" },
     background: {
       identifier: data.coreBackgroundId || "",
@@ -136,9 +137,9 @@ function parseBuilderHero(data) {
     aster: Boolean(data.aster),
     soulbound: Boolean(data.soulbound),
     talents,
-    spells: (data.spells ?? []).map((id) => ({ _id: id, name: id, type: "spell", system: {}, _stats: {} })),
+    spells: (data.spells ?? []).map((id) => ({ _id: id, name: id, type: "spell", img: "icons/svg/heal.svg", system: {}, _stats: {} })),
     equipment,
-    items: [...talents, ...equipment],
+    items: [...talents, ...(data.spells ?? []).map((id) => ({ _id: id, name: id, type: "spell", img: "icons/svg/heal.svg", system: {}, _stats: {} })), ...equipment],
     runes: [...(data.runes ?? [])],
     gestures: [...(data.gestures ?? [])],
     inflections: [...(data.inflections ?? [])],
@@ -149,7 +150,9 @@ function parseBuilderHero(data) {
         path: data.pathId || "",
         attunement: data.attunementId || "",
         aster: Boolean(data.aster),
-        soulbound: Boolean(data.soulbound)
+        soulbound: Boolean(data.soulbound),
+        signara: data.signaraId || data.signara || "",
+        archetype: data.archetypeId || data.archetype || ""
       }
     }
   };
@@ -161,6 +164,11 @@ function parseBuilderHero(data) {
  */
 export function parseImport(raw) {
   const data = asObject(raw);
+  const version = data._stats?.systemVersion || data.systemVersion || data.version || "";
+  const supported = ["0.6", "0.11", "0.12"];
+  if (version && !supported.some((prefix) => String(version).startsWith(prefix))) {
+    throw new Error(`Unsupported export version "${version}". Expected Crucible 0.11–0.12 or Ember Builder 0.6.5.`);
+  }
   if (data.system?.abilities || data.type === "hero" || Array.isArray(data.items)) {
     return parseFoundryActor(data);
   }

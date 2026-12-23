@@ -5,6 +5,7 @@
 .ect-panel,
 .ect-importer {
   --ect-unit: 0.25rem;
+  --ect-font-min: 0.6875rem;
   --ect-plate: #0b0a13;
   --ect-plate-2: #141019;
   --ect-plate-image: linear-gradient(180deg, rgb(255 255 255 / 3%), rgb(0 0 0 / 28%));
@@ -24,6 +25,7 @@
   box-sizing: border-box;
   font-family: var(--font-sans, "Signika", sans-serif);
   font-size: 0.8125rem;
+  line-height: 1.25;
   font-variant-numeric: lining-nums tabular-nums;
   color: var(--ect-ink);
   text-shadow: 0 1px 2px rgb(0 0 0 / 80%);
@@ -164,6 +166,7 @@ body.ect-hud-active.ect-place-left #players {
 #ect-dock[data-placement="leftEdge"],
 .ect-dock.ect-left,
 .ect-dock[data-placement="leftEdge"] {
+  position: fixed;
   display: flex !important;
   flex-direction: column !important;
   grid-template-columns: none !important;
@@ -386,7 +389,7 @@ body.ect-hud-active.ect-place-left #players {
   height: 1.05rem;
   padding: 0 0.25rem;
   overflow: hidden;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   color: var(--ect-ink);
   background: rgb(0 0 0 / 55%);
   border-radius: 2px;
@@ -457,7 +460,7 @@ body.ect-hud-active.ect-place-left #players {
 .ect-stat + .ect-stat { box-shadow: -1px 0 0 var(--ect-edge); }
 .ect-stat i { font-size: 0.7rem; color: var(--ect-ink-dim); }
 .ect-stat-key {
-  font-size: 0.5625rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--ect-ink-dim);
@@ -513,7 +516,7 @@ body.ect-hud-active.ect-place-left #players {
 
 .ect-ability span,
 .ect-save span {
-  font-size: 0.5625rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--ect-ink-dim);
@@ -558,7 +561,7 @@ body.ect-hud-active.ect-place-left #players {
   flex-direction: column;
   gap: 1px;
   min-width: 0;
-  font-size: 0.5rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--ect-ink-dim);
@@ -663,7 +666,7 @@ body.ect-hud-active.ect-place-left #players {
   min-width: 3.4rem;
   padding: 0 0.25rem;
   overflow: hidden;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   line-height: 1.1rem;
   background: var(--ect-well);
 }
@@ -731,7 +734,7 @@ body.ect-hud-active.ect-place-left #players {
   position: absolute;
   right: 1px;
   bottom: 1px;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   color: var(--ect-live);
 }
@@ -786,7 +789,7 @@ body.ect-hud-active.ect-place-left #players {
   bottom: 1px;
   min-width: 0.7rem;
   padding: 0 0.1rem;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   line-height: 1.1;
   color: var(--ect-ink);
@@ -939,7 +942,7 @@ body.ect-hud-active.ect-place-left #players {
   gap: 0.5rem;
   align-items: center;
   padding: 0.5rem 0.5rem 0.25rem;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1022,7 +1025,7 @@ body.ect-hud-active.ect-place-left #players {
 
 .skill-row .rank,
 .skill-row .skill-attr {
-  font-size: 0.5625rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   transition: opacity 0.12s ease;
@@ -1046,7 +1049,7 @@ body.ect-hud-active.ect-place-left #players {
 
 .sb-chip {
   padding: 0 0.3rem;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1160,6 +1163,8 @@ body.ect-hud-active.ect-place-left #players {
 
 .ect-import-btn { margin-left: 6px; }
 
+.ect-dock button:focus-visible,
+.ect-panel button:focus-visible,
 .ect-dock :focus-visible,
 .ect-panel :focus-visible,
 .ect-importer :focus-visible {

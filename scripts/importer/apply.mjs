@@ -11,13 +11,15 @@ export async function importHero(raw, { actor = null } = {}) {
   let target = actor;
   if (target) {
     if (target.type !== "hero") throw new Error("Select a hero actor to update.");
-    await target.update({
+    const update = {
       name: payload.name,
       img: payload.img,
       system: payload.system,
       prototypeToken: payload.prototypeToken,
       flags: payload.flags
-    });
+    };
+    if (payload.ownership) update.ownership = payload.ownership;
+    await target.update(update);
     const existing = new Set(target.items.map((item) => `${item.type}:${item.name.toLowerCase()}`));
     const additions = items.filter((item) => !existing.has(`${item.type}:${String(item.name).toLowerCase()}`));
     if (additions.length) await target.createEmbeddedDocuments("Item", additions);

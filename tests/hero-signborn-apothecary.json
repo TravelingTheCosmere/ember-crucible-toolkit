@@ -1,0 +1,65 @@
+{
+  "name": "Crown Apothecary",
+  "type": "hero",
+  "img": "systems/crucible/assets/tokens/heroes/human-apothecary.webp",
+  "ownership": { "default": 0, "player-1": 3 },
+  "prototypeToken": {
+    "name": "Crown Apothecary",
+    "texture": { "src": "systems/crucible/assets/tokens/heroes/human-apothecary.webp" }
+  },
+  "system": {
+    "abilities": {
+      "strength": { "base": 2, "increases": 0, "bonus": 0 },
+      "dexterity": { "base": 3, "increases": 0, "bonus": 0 },
+      "toughness": { "base": 3, "increases": 0, "bonus": 0 },
+      "intellect": { "base": 5, "increases": 0, "bonus": 0 },
+      "wisdom": { "base": 1, "increases": 0, "bonus": 0 },
+      "presence": { "base": 4, "increases": 0, "bonus": 0 }
+    },
+    "advancement": { "level": 1, "milestones": 0 },
+    "training": { "medicine": { "increases": 2, "bonus": 0 }, "alchemy": { "increases": 1, "bonus": 0 } },
+    "currency": 1800,
+    "resources": {
+      "health": { "value": 22, "max": 22 },
+      "morale": { "value": 24, "max": 24 },
+      "wounds": { "value": 0, "max": 3 },
+      "action": { "value": 6, "max": 6 }
+    },
+    "details": {
+      "ancestry": { "identifier": "signborn", "name": "Signborn" },
+      "background": { "identifier": "apothecary", "name": "Apothecary" },
+      "biography": { "public": "A crown-trained herbalist.", "pronouns": "they" },
+      "knowledge": ["herbalism"],
+      "languages": ["common", "arcturian"]
+    }
+  },
+  "flags": {
+    "ember": {
+      "culture": "arcturian",
+      "path": "crown",
+      "signara": "crown",
+      "archetype": "apothecary",
+      "aster": false,
+      "soulbound": false
+    },
+    "ember-crucible-toolkit": {
+      "shortcuts.player-1": [
+        { "kind": "item", "id": "item-kit", "name": "Healer's Kit" },
+        { "kind": "action", "id": "strike", "name": "Strike" }
+      ]
+    }
+  },
+  "items": [
+    { "_id": "item-ancestry", "name": "Signborn", "type": "talent", "img": "icons/svg/book.svg", "system": { "category": "ancestry" }, "flags": {} },
+    { "_id": "item-background", "name": "Apothecary", "type": "talent", "img": "icons/svg/book.svg", "system": { "category": "background" }, "flags": {} },
+    { "_id": "item-signara", "name": "Crown Signara", "type": "talent", "img": "icons/svg/book.svg", "system": { "category": "archetype" }, "flags": { "ember": { "signara": "crown" } } },
+    { "_id": "item-talent-1", "name": "Field Dressing", "type": "talent", "img": "icons/svg/book.svg", "system": {}, "flags": {} },
+    { "_id": "item-talent-2", "name": "Measured Dose", "type": "talent", "img": "icons/svg/book.svg", "system": {}, "flags": {} },
+    { "_id": "item-rune", "name": "Mend", "type": "spell", "img": "icons/svg/heal.svg", "system": { "spellcraft": "mend" }, "flags": {} },
+    { "_id": "item-weapon", "name": "Scalpel", "type": "weapon", "img": "icons/weapons/daggers/dagger-straight-blue.webp", "system": { "quantity": 1, "equipped": true, "properties": [] }, "flags": {} },
+    { "_id": "item-armor", "name": "Travel Coat", "type": "armor", "img": "icons/equipment/chest/coat-collared-brown.webp", "system": { "quantity": 1, "equipped": true }, "flags": {} },
+    { "_id": "item-kit", "name": "Healer's Kit", "type": "tool", "img": "icons/tools/hand/kit-pouch-leather-brown.webp", "system": { "quantity": 1, "equipped": false, "properties": ["stackable"] }, "flags": {} },
+    { "_id": "item-tonic", "name": "Bitter Tonic", "type": "consumable", "img": "icons/consumables/potions/bottle-round-corked-green.webp", "system": { "quantity": 3, "equipped": false, "properties": ["stackable"] }, "flags": {} },
+    { "_id": "item-satchel", "name": "Herb Satchel", "type": "loot", "img": "icons/containers/bags/sack-leather-brown.webp", "system": { "quantity": 1, "equipped": false }, "flags": {} }
+  ]
+}
