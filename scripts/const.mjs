@@ -4,6 +4,9 @@ export const TEMPLATE_ROOT = `modules/${MODULE_ID}/templates`;
 
 export const SETTINGS = {
   hudEnabled: "hudEnabled",
+  hudClientEnabled: "hudClientEnabled",
+  hideHotbar: "hideHotbar",
+  dockScale: "dockScale",
   extrasIcons: "extrasIcons",
   extrasPlaceholders: "extrasPlaceholders",
   extrasHitMiss: "extrasHitMiss",

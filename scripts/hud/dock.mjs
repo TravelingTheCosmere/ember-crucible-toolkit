@@ -2,8 +2,13 @@ import { MODULE_ID, TEMPLATE_ROOT } from "../const.mjs";
 import { adaptActor } from "../crucible/adapter.mjs";
 import { DEFENSE_HEX, TAB_ICONS } from "../extras/icon-data.mjs";
 import { iconUrl, skillIcon } from "../extras/icons.mjs";
-import { isImporterEnabled } from "../settings.mjs";
+import { dockScale, hideHotbar, isImporterEnabled } from "../settings.mjs";
 import { ownedHeroes, partyTokenControlled, pinDockActor, pinnedDockActorId, resolveDockActor, resolvePartyActor } from "./actor.mjs";
+
+function pickerHeroes() {
+  if (game.user?.isGM) return [...game.actors].filter((hero) => hero.type === "hero");
+  return ownedHeroes();
+}
 import { nextTravelPace, partyMemberRows, partyTravel } from "./model.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -175,7 +180,8 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       tabIcons: Object.fromEntries(Object.entries(TAB_ICONS).map(([key, path]) => [key, route(path)])),
       defenseHex: Object.fromEntries(Object.entries(DEFENSE_HEX).map(([key, path]) => [key, route(path)])),
       importerEnabled: isImporterEnabled(),
-      heroes: ownedHeroes().map((hero) => ({ id: hero.id, name: hero.name, selected: hero.id === actor?.id })),
+      heroes: pickerHeroes().map((hero) => ({ id: hero.id, name: hero.name, selected: hero.id === actor?.id })),
+      showHeroPicker: !snapshot || pickerHeroes().length > 1 || Boolean(game.user?.isGM),
       shortcuts: this.#shortcuts(actor, snapshot),
       macros: this.#macros()
     };
@@ -185,6 +191,8 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onRender(context, options);
     this.element.dataset.actorId = context.actor?.id ?? "";
     this.element.classList.toggle("ect-left", game.settings.get(MODULE_ID, "dockPlacement") === "left");
+    this.element.style.setProperty("--ect-scale", String(dockScale()));
+    this.#bindHeroPicker();
     this.element.classList.toggle("ect-party-controlled", Boolean(context.partyControlled));
     this.element.classList.toggle("ect-party-mode", Boolean(context.partyMode));
     this.#placePanel();
@@ -328,9 +336,22 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     resolveDockActor()?.sheet?.render(true);
   }
 
+  #bindHeroPicker() {
+    const select = this.element.querySelector("select[data-hero-picker]");
+    if (!select || select.dataset.bound === "true") return;
+    select.dataset.bound = "true";
+    select.addEventListener("change", () => EmberDock.#onPickActor.call(this, null, select));
+  }
+
   static async #onPickActor(_event, target) {
     const actor = game.actors.get(target.value);
-    if (actor) await game.user.update({ character: actor.id });
+    if (!actor) {
+      pinDockActor(null);
+      this.render();
+      return;
+    }
+    pinDockActor(actor.id);
+    if (!game.user.isGM && actor.isOwner) await game.user.update({ character: actor.id });
     this.render();
   }
 
@@ -403,7 +424,7 @@ export function getDock() {
 export async function renderDock() {
   if (!dock) dock = new EmberDock();
   await dock.render({ force: true });
-  document.getElementById("hotbar")?.classList.add("ect-hotbar-hidden");
+  document.getElementById("hotbar")?.classList.toggle("ect-hotbar-hidden", hideHotbar());
   return dock;
 }
 
