@@ -3,7 +3,10 @@ const FALLBACK_PACES = ["slow", "normal", "fast"];
 function asArray(value) {
   if (!value) return [];
   if (Array.isArray(value)) return value;
+  if (Array.isArray(value.contents)) return value.contents;
+  if (value instanceof Map) return [...value.values()];
   if (typeof value[Symbol.iterator] === "function") return [...value];
+  if (typeof value === "object") return Object.values(value);
   return [];
 }
 
