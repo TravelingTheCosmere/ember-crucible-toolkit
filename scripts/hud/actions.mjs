@@ -1,4 +1,5 @@
 import { abilityBonusFromValue, abilityTotal, resolveLiveActionId } from "../crucible/adapter.mjs";
+import { ensureStrikeTarget } from "./targets.mjs";
 
 function warn(message) {
   globalThis.ui?.notifications?.warn?.(message);
@@ -89,6 +90,8 @@ export async function useHudItem(actor, item) {
   if (isWeaponItem(item)) {
     const strike = typeof actor.actions?.get === "function" ? actor.actions.get("strike") : actor.actions?.strike;
     if (strike?.usage && item.id) strike.usage.weaponChoice = item.id;
+    const targeted = await ensureStrikeTarget();
+    if (!targeted) return false;
     const used = await useActorAction(actor, "strike", { dialog: true });
     if (used) return true;
     warn(globalThis.game?.i18n?.localize?.("ECT.Dock.NoStrike") ?? "Strike is not available.");

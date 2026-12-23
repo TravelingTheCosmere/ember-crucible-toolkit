@@ -5,6 +5,10 @@ import { restoreDockPin } from "./hud/actor.mjs";
 import { closeDock, getDock, renderDock, syncHotbarVisibility } from "./hud/dock.mjs";
 import { executeHudDrop } from "./hud/dnd.mjs";
 import { openImporter } from "./importer/app.mjs";
+import { bindGroupPrompts } from "./party/actions.mjs";
+import { closeTray, refreshTray, renderTray } from "./party/tray.mjs";
+import { closeComposer, openComposer, refreshComposer } from "./spellcraft/app.mjs";
+import { isSpellcraftEnabled, isTrayEnabled } from "./settings.mjs";
 import { registerFeature } from "./registry.mjs";
 import { isHudEnabled, registerSettings } from "./settings.mjs";
 
@@ -15,16 +19,18 @@ async function syncHud() {
   try {
     if (isHudEnabled()) await renderDock();
     else await closeDock();
+    await syncPhase2();
   } catch (error) {
     console.error(`${MODULE_ID} | HUD render failed:`, error);
   }
 }
 
 function refreshDock() {
-  if (!isHudEnabled()) return;
   clearTimeout(refreshTimer);
   refreshTimer = setTimeout(() => {
-    getDock()?.render();
+    if (isHudEnabled()) getDock()?.render();
+    refreshComposer();
+    refreshTray();
     syncHotbarVisibility();
   }, 50);
 }
@@ -60,13 +66,15 @@ Hooks.once("init", () => {
   registerFeature(FEATURES.hud, { title: "Persistent Dock HUD", phase: 1 });
   registerFeature(FEATURES.extras, { title: "Icon and Chat-Band Extras", phase: 1 });
   registerFeature(FEATURES.importer, { title: "Ember Builder Importer", phase: 1 });
-  registerFeature(FEATURES.spellcraft, { title: "Spellcraft & Runesmith Composer", phase: 2, enabled: false });
-  registerFeature(FEATURES.party, { title: "Party & Encounter Tray", phase: 2, enabled: false });
+  registerFeature(FEATURES.spellcraft, { title: "Spellcraft & Runesmith Composer", phase: 2, enabled: true });
+  registerFeature(FEATURES.party, { title: "Party & Encounter Tray", phase: 2, enabled: true });
 
   foundry.applications.handlebars.loadTemplates([
     `${TEMPLATE_ROOT}/hud/dock.hbs`,
     `${TEMPLATE_ROOT}/hud/panel.hbs`,
-    `${TEMPLATE_ROOT}/importer/dialog.hbs`
+    `${TEMPLATE_ROOT}/importer/dialog.hbs`,
+    `${TEMPLATE_ROOT}/spellcraft/composer.hbs`,
+    `${TEMPLATE_ROOT}/party/tray.hbs`
   ]);
 
   registerApi();
@@ -77,7 +85,9 @@ function registerApi() {
   if (!module) return;
   module.api = {
     openImporter,
+    openComposer,
     renderDock,
+    renderTray,
     registerFeature,
     executeHudDrop
   };
@@ -91,10 +101,15 @@ Hooks.once("ready", async () => {
   registerApi();
   restoreDockPin();
   await syncHud();
+  if (isTrayEnabled()) await renderTray();
   decorateOpenSheets();
 });
 
-Hooks.on("renderChatMessageHTML", (message, html) => watchMessage(message, html));
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  watchMessage(message, html);
+  const root = html instanceof HTMLElement ? html : html?.[0];
+  bindGroupPrompts(root);
+});
 
 Hooks.on("renderActorDirectory", (app, element) => addDirectoryButton(app, element));
 
@@ -127,7 +142,10 @@ const REFRESH_HOOKS = [
   "deleteCombat",
   "canvasReady",
   "canvasTearDown",
-  "updateScene"
+  "updateScene",
+  "targetToken",
+  "updateCombatant",
+  "deleteCombatant"
 ];
 
 let hooksBound = false;
@@ -143,3 +161,15 @@ Hooks.on("renderHotbar", () => {
 });
 
 Hooks.on("ectOpenImporter", () => openImporter());
+Hooks.on("ectOpenComposer", () => {
+  if (isSpellcraftEnabled()) openComposer();
+});
+
+async function syncPhase2() {
+  if (game.system.id !== "crucible") return;
+  if (isTrayEnabled()) await renderTray();
+  else await closeTray();
+  if (!isSpellcraftEnabled()) await closeComposer();
+}
+
+Hooks.once("ready", () => syncPhase2());

@@ -37,6 +37,7 @@ test("drop payloads normalize Macro, Item, Skill, and Action rows", () => {
   assert.equal(normalizeDropPayload({ type: "Item", uuid: "Actor.a.Item.w1", id: "w1" }).kind, "item");
   assert.equal(normalizeDropPayload({ type: "Skill", skill: "athletics" }).skill, "athletics");
   assert.equal(normalizeDropPayload({ type: "Action", actionId: "strike" }).actionId, "strike");
+  assert.equal(normalizeDropPayload({ type: "Spell", spellId: "spell.flame.touch.none" }).kind, "spell");
   assert.equal(shortcutFromPayload({ kind: "item", id: "w1", uuid: "Item.w1" }).kind, "item");
 });
 

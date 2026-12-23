@@ -159,13 +159,15 @@ test("adapter marks stackable and equippable gear for the flyout", () => {
     },
     items: [
       { id: "w1", name: "Club", type: "weapon", system: { quantity: 1, equipped: true, properties: new Set() } },
-      { id: "c1", name: "Arrows", type: "consumable", system: { quantity: 6, properties: ["stackable"] } }
+      { id: "c1", name: "Arrows", type: "consumable", system: { quantity: 6, properties: ["stackable"] } },
+      { id: "t1", name: "Glyphweaver's Toolkit", type: "tool", system: { quantity: 1, properties: [] } }
     ]
   });
   assert.equal(snapshot.type, "adversary");
   assert.equal(snapshot.gear.find((item) => item.id === "w1").equippable, true);
   assert.equal(snapshot.gear.find((item) => item.id === "w1").stackable, false);
   assert.equal(snapshot.gear.find((item) => item.id === "c1").stackable, true);
+  assert.equal(snapshot.gear.find((item) => item.id === "t1").stackable, false);
   assert.equal(Number.isFinite(snapshot.abilities.strength.value), true);
 });
 

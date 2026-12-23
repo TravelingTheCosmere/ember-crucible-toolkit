@@ -8,19 +8,25 @@ const lang = JSON.parse(readFileSync(new URL("../lang/en.json", import.meta.url)
 test("module.json has the required Foundry v14 identity", () => {
   assert.equal(manifest.id, "ember-crucible-toolkit");
   assert.equal(manifest.title, "Ember & Crucible Toolkit");
-  assert.equal(manifest.version, "0.1.11");
+  assert.equal(manifest.version, "0.2.0");
   assert.equal(manifest.compatibility.minimum, "14.371");
   assert.equal(manifest.compatibility.verified, "14");
   assert.equal(manifest.relationships.systems[0].id, "crucible");
   assert.equal(manifest.relationships.systems[0].compatibility.minimum, "0.12.0");
   assert.equal(
     manifest.manifest,
-    "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.1.11/module.json"
+    "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.2.0/module.json"
   );
   assert.equal(
     manifest.download,
-    "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.1.11/ember-crucible-toolkit.zip"
+    "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.2.0/ember-crucible-toolkit.zip"
   );
+});
+
+test("module.json credits Greywolf Games", () => {
+  assert.equal(manifest.authors.length, 1);
+  assert.equal(manifest.authors[0].name, "Greywolf Games");
+  assert.equal(manifest.authors[0].url, "https://greywolfgames.net");
 });
 
 test("lang/en.json is valid and covers settings plus importer copy", () => {
@@ -34,7 +40,9 @@ test("player-facing files stay generic", () => {
     "../README.md",
     "../lang/en.json",
     "../templates/hud/dock.hbs",
-    "../templates/importer/dialog.hbs"
+    "../templates/importer/dialog.hbs",
+    "../templates/spellcraft/composer.hbs",
+    "../templates/party/tray.hbs"
   ];
   for (const file of files) {
     const text = readFileSync(new URL(file, import.meta.url), "utf8");
