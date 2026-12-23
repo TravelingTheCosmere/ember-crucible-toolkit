@@ -1,0 +1,36 @@
+{
+  "EMBER": {
+    "Setting": {
+      "Importer": {
+        "Name": "Ember Builder Importer",
+        "Hint": "Allow importing Ember Character Builder JSON into Crucible hero actors."
+      },
+      "Theme": {
+        "Name": "Dock Theme",
+        "Hint": "Ember is active while this module is enabled. Neutral uses the plain Crucible palette.",
+        "Ember": "Ember",
+        "Neutral": "Neutral Crucible"
+      }
+    }
+  },
+  "ECT": {
+    "Importer": {
+      "Title": "Ember Builder Importer",
+      "Button": "Import",
+      "Intro": "Paste or upload a hero JSON export from the Ember Character Builder, or a Crucible hero actor export.",
+      "Paste": "JSON",
+      "Placeholder": "Paste hero JSON here",
+      "Upload": "Upload JSON file",
+      "Preview": "Preview",
+      "Create": "Create new hero",
+      "Update": "Update",
+      "Name": "Name",
+      "Ancestry": "Ancestry",
+      "Background": "Background",
+      "Talents": "Talents",
+      "Equipment": "Equipment",
+      "Runes": "Runes",
+      "Disabled": "The Ember Builder Importer is turned off in module settings."
+    }
+  }
+}

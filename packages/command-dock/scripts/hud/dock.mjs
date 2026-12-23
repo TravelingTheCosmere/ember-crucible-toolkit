@@ -2,7 +2,7 @@ import { MODULE_ID, TEMPLATE_ROOT } from "../const.mjs";
 import { adaptActor } from "../crucible/adapter.mjs";
 import { DEFENSE_HEX, HUD_TAB_ICONS, TAB_ICONS } from "../extras/icon-data.mjs";
 import { iconUrl, skillIcon } from "../extras/icons.mjs";
-import { dockPlacement, dockScale, hideHotbar, isImporterEnabled } from "../settings.mjs";
+import { dockPlacement, dockScale, hideHotbar } from "../settings.mjs";
 import { abilityCheckBonus, saveCheckSpec, useActorAction, useHudItem } from "./actions.mjs";
 import { removeCondition } from "./conditions.mjs";
 import { clearMissingMacros, macroSlots, writeMacroBinding } from "./macros.mjs";
@@ -93,29 +93,29 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       positioned: false
     },
     actions: {
-      togglePanel: EmberDock.#onTogglePanel,
-      rollSkill: EmberDock.#onRollSkill,
-      rollAbility: EmberDock.#onRollAbility,
-      rollSave: EmberDock.#onRollSave,
-      useItem: EmberDock.#onUseItem,
-      useActorAction: EmberDock.#onUseActorAction,
-      adjustResource: EmberDock.#onAdjustResource,
-      rollDie: EmberDock.#onRollDie,
-      openImporter: EmberDock.#onOpenImporter,
-      openSheet: EmberDock.#onOpenSheet,
-      pickActor: EmberDock.#onPickActor,
-      adjustQty: EmberDock.#onAdjustQty,
-      toggleEquip: EmberDock.#onToggleEquip,
-      useMacro: EmberDock.#onUseMacro,
-      useShortcut: EmberDock.#onUseShortcut,
-      cyclePace: EmberDock.#onCyclePace,
-      openPartySheet: EmberDock.#onOpenPartySheet,
-      partyRecover: EmberDock.#onPartyRecover,
-      partyRest: EmberDock.#onPartyRest,
-      openMemberSheet: EmberDock.#onOpenMemberSheet,
-      pinMember: EmberDock.#onPinMember,
-      toggleLock: EmberDock.#onToggleLock,
-      toggleCondition: EmberDock.#onToggleCondition
+      togglePanel: EmberDock.onTogglePanel,
+      rollSkill: EmberDock.onRollSkill,
+      rollAbility: EmberDock.onRollAbility,
+      rollSave: EmberDock.onRollSave,
+      useItem: EmberDock.onUseItem,
+      useActorAction: EmberDock.onUseActorAction,
+      adjustResource: EmberDock.onAdjustResource,
+      rollDie: EmberDock.onRollDie,
+      openImporter: EmberDock.onOpenImporter,
+      openSheet: EmberDock.onOpenSheet,
+      pickActor: EmberDock.onPickActor,
+      adjustQty: EmberDock.onAdjustQty,
+      toggleEquip: EmberDock.onToggleEquip,
+      useMacro: EmberDock.onUseMacro,
+      useShortcut: EmberDock.onUseShortcut,
+      cyclePace: EmberDock.onCyclePace,
+      openPartySheet: EmberDock.onOpenPartySheet,
+      partyRecover: EmberDock.onPartyRecover,
+      partyRest: EmberDock.onPartyRest,
+      openMemberSheet: EmberDock.onOpenMemberSheet,
+      pinMember: EmberDock.onPinMember,
+      toggleLock: EmberDock.onToggleLock,
+      toggleCondition: EmberDock.onToggleCondition
     }
   };
 
@@ -181,7 +181,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     const layout = panels.find((panel) => panel.key === this.openPanel) ?? PANEL_LAYOUT[this.openPanel];
     const travel = party ? partyTravel(party) : null;
-    return {
+    const context = {
       actor,
       snapshot,
       abilities,
@@ -213,7 +213,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       panelColW: layout?.colw ?? "21rem",
       tabIcons: Object.fromEntries(Object.entries(TAB_ICONS).map(([key, path]) => [key, route(path)])),
       defenseHex: Object.fromEntries(Object.entries(DEFENSE_HEX).map(([key, path]) => [key, route(path)])),
-      importerEnabled: isImporterEnabled() && Boolean(game.user?.isGM),
+      importerEnabled: false,
       heroes: pickerHeroes().map((hero) => ({ id: hero.id, name: hero.name, selected: hero.id === actor?.id })),
       pickerGroups: pickerActorGroups().map((group) => ({
         label: group.label,
@@ -226,6 +226,8 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       shortcuts: this.#shortcuts(actor, snapshot),
       macros: this.#macros(actor)
     };
+        Hooks.callAll("commandDockPrepareContext", context);
+    return context;
   }
 
   _onRender(context, options) {
@@ -482,13 +484,13 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static #onTogglePanel(_event, target) {
+  static onTogglePanel(_event, target) {
     const key = target.dataset.panel;
     this.openPanel = this.openPanel === key ? null : key;
     this.render();
   }
 
-  static async #onRollAbility(_event, target) {
+  static async onRollAbility(_event, target) {
     const actor = resolveDockActor();
     const ability = target.dataset.ability;
     if (!actor || !ability) return;
@@ -500,7 +502,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     await rollStandardCheck(actor, ability, bonus, ability);
   }
 
-  static async #onRollSave(_event, target) {
+  static async onRollSave(_event, target) {
     const actor = resolveDockActor();
     const defense = target.dataset.defense;
     if (!actor || !defense) return;
@@ -520,21 +522,21 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     await rollStandardCheck(actor, defense, spec.bonus, defense, spec.dc);
   }
 
-  static async #onRollSkill(_event, target) {
+  static async onRollSkill(_event, target) {
     const actor = resolveDockActor();
     const skill = target.dataset.skill;
     if (!actor?.rollSkill || !skill) return;
     await actor.rollSkill(skill, { dialog: true, chatMessage: true });
   }
 
-  static async #onUseItem(_event, target) {
+  static async onUseItem(_event, target) {
     const actor = resolveDockActor();
     const item = actor?.items.get(target.dataset.itemId);
     if (!item) return;
     await useHudItem(actor, item);
   }
 
-  static async #onUseActorAction(_event, target) {
+  static async onUseActorAction(_event, target) {
     const actor = resolveDockActor();
     const actionId = target.dataset.actionId;
     if (!actor || !actionId) return;
@@ -545,7 +547,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     else ui.notifications?.warn(game.i18n.localize("ECT.Dock.NoAction"));
   }
 
-  static async #onAdjustResource(event, target) {
+  static async onAdjustResource(event, target) {
     const actor = resolveDockActor();
     if (!actor?.isOwner) return;
     const resource = target.dataset.resource;
@@ -560,17 +562,17 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     await actor.update({ [`system.resources.${resource}.value`]: next });
   }
 
-  static async #onRollDie(_event, target) {
+  static async onRollDie(_event, target) {
     const formula = target.dataset.formula;
     const roll = await new Roll(formula).evaluate();
     await roll.toMessage({ flavor: game.i18n.localize("ECT.Dice.Roll") });
   }
 
-  static #onOpenImporter() {
+  static onOpenImporter() {
     Hooks.callAll("ectOpenImporter");
   }
 
-  static #onOpenSheet() {
+  static onOpenSheet() {
     resolveDockActor()?.sheet?.render(true);
   }
 
@@ -578,10 +580,10 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     const select = this.element.querySelector("select[data-hero-picker]");
     if (!select || select.dataset.bound === "true") return;
     select.dataset.bound = "true";
-    select.addEventListener("change", () => EmberDock.#onPickActor.call(this, null, select));
+    select.addEventListener("change", () => EmberDock.onPickActor.call(this, null, select));
   }
 
-  static async #onPickActor(_event, target) {
+  static async onPickActor(_event, target) {
     const actor = game.actors.get(target.value);
     if (!actor) {
       pinDockActor(null);
@@ -592,20 +594,20 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onAdjustQty(_event, target) {
+  static async onAdjustQty(_event, target) {
     const actor = resolveDockActor();
     const item = actor?.items.get(target.dataset.itemId);
     await adjustItemCount(actor, item, Number(target.dataset.by || 0));
   }
 
-  static async #onToggleEquip(_event, target) {
+  static async onToggleEquip(_event, target) {
     const actor = resolveDockActor();
     const item = actor?.items.get(target.dataset.itemId);
     if (!actor?.isOwner || !item) return;
     await item.update({ "system.equipped": !item.system.equipped });
   }
 
-  static async #onUseMacro(_event, target) {
+  static async onUseMacro(_event, target) {
     const actor = resolveDockActor();
     const slot = macroSlots(actor, game.user?.id).find((entry) => String(entry.slot) === String(target.dataset.slot));
     const macro = slot?.id ? game.macros.get(slot.id) : null;
@@ -616,7 +618,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     await macro.execute();
   }
 
-  static async #onUseShortcut(_event, target) {
+  static async onUseShortcut(_event, target) {
     const actor = resolveDockActor();
     const stored = actor?.getFlag(MODULE_ID, `shortcuts.${game.user.id}`) ?? [];
     const ref = stored[Number(target.dataset.slot)];
@@ -624,7 +626,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     await executeHudDrop(ref.kind === "skill" ? { type: "Skill", skill: ref.skill } : ref.kind === "macro" ? { type: "Macro", id: ref.id, uuid: ref.uuid } : ref.kind === "action" ? { type: "Action", actionId: ref.actionId, itemId: ref.itemId } : ref.kind === "spell" ? { type: "Spell", spellId: ref.spellId, actorId: ref.actorId } : { type: "Item", id: ref.id, uuid: ref.uuid });
   }
 
-  static async #onCyclePace() {
+  static async onCyclePace() {
     const party = resolvePartyActor();
     if (!party || !(game.user.isGM || party.isOwner)) return;
     const pace = nextTravelPace(party.system?.movement?.pace ?? "normal");
@@ -635,15 +637,15 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
-  static #onOpenPartySheet() {
+  static onOpenPartySheet() {
     resolvePartyActor()?.sheet?.render(true);
   }
 
-  static async #onPartyRecover() {
+  static async onPartyRecover() {
     await EmberDock.#runPartyAction("recover");
   }
 
-  static async #onPartyRest() {
+  static async onPartyRest() {
     await EmberDock.#runPartyAction("rest");
   }
 
@@ -673,18 +675,18 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!used) ui.notifications?.warn(game.i18n.localize("ECT.Dock.NoAction"));
   }
 
-  static #onOpenMemberSheet(_event, target) {
+  static onOpenMemberSheet(_event, target) {
     game.actors.get(target.dataset.actorId)?.sheet?.render(true);
   }
 
-  static #onPinMember(_event, target) {
+  static onPinMember(_event, target) {
     const actor = game.actors.get(target.dataset.actorId);
     if (!actor || !(game.user.isGM || actor.isOwner)) return;
     pinDockActor(actor.id);
     this.render();
   }
 
-  static async #onToggleCondition(_event, target) {
+  static async onToggleCondition(_event, target) {
     const actor = resolveDockActor();
     await removeCondition(actor, {
       conditionId: target?.dataset?.conditionId ?? "",
@@ -693,7 +695,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static #onToggleLock() {
+  static onToggleLock() {
     const actor = resolveDockActor();
     if (dockActorLocked()) {
       setDockLocked(false);

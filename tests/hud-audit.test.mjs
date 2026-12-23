@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { abilityBonusFromValue, adaptParty, resolveLiveActionId } from "../scripts/crucible/adapter.mjs";
-import { abilityCheckBonus, saveCheckSpec, useHudItem } from "../scripts/hud/actions.mjs";
-import { nextTravelPace, travelPaces } from "../scripts/hud/model.mjs";
+import { abilityBonusFromValue, adaptParty, resolveLiveActionId } from "../packages/command-dock/scripts/crucible/adapter.mjs";
+import { abilityCheckBonus, saveCheckSpec, useHudItem } from "../packages/command-dock/scripts/hud/actions.mjs";
+import { nextTravelPace, travelPaces } from "../packages/command-dock/scripts/hud/model.mjs";
 
-const dockSource = readFileSync(new URL("../scripts/hud/dock.mjs", import.meta.url), "utf8");
-const mainSource = readFileSync(new URL("../scripts/main.mjs", import.meta.url), "utf8");
-const cssSource = readFileSync(new URL("../styles/hud.css", import.meta.url), "utf8");
-const panelSource = readFileSync(new URL("../templates/hud/panel.hbs", import.meta.url), "utf8");
+const dockSource = readFileSync(new URL("../packages/command-dock/scripts/hud/dock.mjs", import.meta.url), "utf8");
+const mainSource = readFileSync(new URL("../packages/command-dock/scripts/main.mjs", import.meta.url), "utf8");
+const cssSource = readFileSync(new URL("../packages/command-dock/styles/hud.css", import.meta.url), "utf8");
+const panelSource = readFileSync(new URL("../packages/command-dock/templates/hud/panel.hbs", import.meta.url), "utf8");
 
 test("weapon clicks invoke Strike and item actions resolve live Crucible keys", async () => {
   const weapon = { id: "w1", type: "weapon", name: "Shortbow", sheet: { render() { this.opened = true; } } };
@@ -132,7 +132,7 @@ test("party drawer keeps player recover/rest on the hero and pace read-only with
   assert.match(dockSource, /game\.user\?\.isGM \? "ECT\.Party\.GroupRecover"/);
   assert.match(dockSource, /useActorAction\(hero, kind/);
   assert.match(dockSource, /game\.user\.isGM \|\| party\.isOwner/);
-  const panelSource = readFileSync(new URL("../templates/hud/panel.hbs", import.meta.url), "utf8");
+  const panelSource = readFileSync(new URL("../packages/command-dock/templates/hud/panel.hbs", import.meta.url), "utf8");
   assert.match(panelSource, /ect-pace-readonly/);
   assert.match(panelSource, /party\.recoverLabel/);
 });
@@ -141,7 +141,7 @@ test("macro bar slots are 2.5rem with icon, key badge, and tooltip markup", () =
   assert.match(cssSource, /--ect-macro: 2\.5rem;/);
   assert.match(cssSource, /\.ect-macro img \{[\s\S]*object-fit: contain;/);
   assert.match(cssSource, /\.ect-macro-key \{/);
-  const dockTemplate = readFileSync(new URL("../templates/hud/dock.hbs", import.meta.url), "utf8");
+  const dockTemplate = readFileSync(new URL("../packages/command-dock/templates/hud/dock.hbs", import.meta.url), "utf8");
   assert.match(dockTemplate, /data-tooltip="\{\{this\.name\}\}"/);
   assert.match(dockTemplate, /ect-macro-key/);
 });

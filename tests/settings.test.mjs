@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { dockScale, hideHotbar, ignoreRetiredSettings, isHudEnabled, normalizeDockPlacement, storedPinnedActorId, storedPinnedLocked } from "../scripts/settings.mjs";
+import { dockScale, hideHotbar, ignoreRetiredSettings, isHudEnabled, normalizeDockPlacement, storedPinnedActorId, storedPinnedLocked } from "../packages/command-dock/scripts/settings.mjs";
 
 function installSettings(values) {
   globalThis.game = {
@@ -38,7 +38,7 @@ test("pinned actor settings persist for the client", () => {
   installSettings({ pinnedActorId: "hero-1", pinnedLocked: true });
   assert.equal(storedPinnedActorId(), "hero-1");
   assert.equal(storedPinnedLocked(), true);
-  const source = readFileSync(new URL("../scripts/settings.mjs", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../packages/command-dock/scripts/settings.mjs", import.meta.url), "utf8");
   assert.match(source, /SETTINGS\.pinnedActorId/);
   assert.match(source, /scope: "client"/);
 });
@@ -49,7 +49,7 @@ test("dock placement maps legacy bottom/left values onto the three live modes", 
   assert.equal(normalizeDockPlacement("bottomCenter"), "bottomCenter");
   assert.equal(normalizeDockPlacement("left"), "leftEdge");
   assert.equal(normalizeDockPlacement("leftEdge"), "leftEdge");
-  const source = readFileSync(new URL("../scripts/settings.mjs", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../packages/command-dock/scripts/settings.mjs", import.meta.url), "utf8");
   assert.match(source, /max: 1\.5/);
 });
 

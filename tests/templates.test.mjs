@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-const dockSource = readFileSync(new URL("../templates/hud/dock.hbs", import.meta.url), "utf8");
-const panelSource = readFileSync(new URL("../templates/hud/panel.hbs", import.meta.url), "utf8");
+const dockSource = readFileSync(new URL("../packages/command-dock/templates/hud/dock.hbs", import.meta.url), "utf8");
+const panelSource = readFileSync(new URL("../packages/command-dock/templates/hud/panel.hbs", import.meta.url), "utf8");
 
 function lookup(context, path, scopes) {
   if (path === "this") return context;
@@ -249,7 +249,7 @@ test("dock part is a multi-root Foundry part and hero portraits render vitals", 
       }
     }
   };
-  const { EmberDock } = await import("../scripts/hud/dock.mjs");
+  const { EmberDock } = await import("../packages/command-dock/scripts/hud/dock.mjs");
   assert.equal(EmberDock.PARTS.dock.root, true);
 
   const html = render(dockSource, heroContext(null));

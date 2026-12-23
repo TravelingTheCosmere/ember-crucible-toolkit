@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Replace Ember & Crucible Toolkit with Command Dock and Command Dock: Ember.
+- Command Dock is the Crucible HUD, including the Party panel and a neutral theme.
+- Command Dock: Ember adds the Ember theme and the Ember Builder Importer.
+- Settings and actor flags from ember-crucible-toolkit migrate once into the matching module.
+
 ## 0.3.1
 
 - Clicking a condition chip deletes the ActiveEffect behind it, including Crucible action stances such as Defend, and reports success or failure.

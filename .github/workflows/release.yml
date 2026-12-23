@@ -31,18 +31,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Stamp module.json
+      - name: Stamp manifests
         env:
           TAG_NAME: ${{ github.ref_name }}
         run: node scripts/stamp.mjs "$TAG_NAME"
       - name: Package
-        run: |
-          npm run package
-          cp module.json dist/module.json
+        run: npm run package
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/module.json
-            dist/ember-crucible-toolkit.zip
+            dist/command-dock.json
+            dist/command-dock.zip
+            dist/command-dock-ember.json
+            dist/command-dock-ember.zip
           generate_release_notes: true

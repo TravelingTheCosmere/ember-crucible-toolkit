@@ -57,6 +57,12 @@
       "PinnedLocked": {
         "Name": "Lock HUD Actor",
         "Hint": "Keep the pinned actor on the dock even when another token is selected."
+      },
+      "Theme": {
+        "Name": "Dock Theme",
+        "Hint": "Ember is the default look. Neutral uses a plain Crucible palette.",
+        "Ember": "Ember",
+        "Neutral": "Neutral Crucible"
       }
     },
     "Dock": {

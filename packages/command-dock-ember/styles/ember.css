@@ -1,0 +1,16 @@
+/* Ember theme tokens. No bundled art; colors only. */
+body.cd-theme-ember .ect-dock,
+body.cd-theme-ember .ect-panel,
+body.cd-theme-ember .ect-importer,
+.ect-dock.cd-theme-ember,
+.ect-panel {
+  --ect-plate: #0b0a13;
+  --ect-plate-2: #141019;
+  --ect-edge: color-mix(in srgb, #cf9356 45%, #3f3128);
+  --ect-ink: #f5eadf;
+  --ect-ink-dim: #9f8475;
+  --ect-well: #1d1724;
+  --ect-lift: color-mix(in srgb, #cf9356 14%, transparent);
+  --ect-live: #cf9356;
+  --ect-ember: #c93f4b;
+}
