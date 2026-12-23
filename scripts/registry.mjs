@@ -1,6 +1,5 @@
 /**
- * Feature registry used by Phase 1 tools and reserved for Phase 2
- * (Spellcraft & Runesmith Composer, Party & Encounter Tray).
+ * Feature registry for the dock HUD, extras, and Ember Builder Importer.
  */
 const features = new Map();
 

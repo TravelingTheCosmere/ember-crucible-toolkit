@@ -2,7 +2,7 @@
 
 Foundry VTT v14 (`14.371+`) module for the **Crucible `0.12.0`** system and **Ember `0.6.5`** setting.
 
-Phase 1 ships a persistent-dock HUD, built-in icon and chat-band extras, and an Ember Character Builder importer. Phase 2 adds the Spellcraft Composer and the Party and Encounter Tray.
+This module ships a persistent-dock HUD, built-in icon and chat-band extras, and an Ember Character Builder importer.
 
 ## Install
 
@@ -42,13 +42,13 @@ Open **Import** from the Actors sidebar or the HUD. Paste or upload JSON from [e
 
 The importer writes a new hero or updates the selected hero: ancestry, background, culture/path flags, abilities, training, talents, spellcraft marks, and equipment. It matches official Crucible/Ember compendium items when those packs are present and otherwise embeds the item. The summary reports matched, created, and skipped rows.
 
-### Spellcraft Composer
+## Separate tools
 
-Open **Spellcraft** from the dock. The composer lists the runes, gestures, and inflections the current hero knows, including runesmith rune items when those are present. It previews action and focus cost, range, damage, and the target DC, then casts through Crucible's composed spell action so the chat card matches a native cast. Saved favorites stay on the actor and can be dragged onto the 1-0 macro slots.
+The Spellcraft and Runesmith Composer now lives at [TravelingTheCosmere/ember-spellcraft-composer](https://github.com/TravelingTheCosmere/ember-spellcraft-composer) as a web tool plus a Foundry importer.
 
-### Party and Encounter Tray
+The Party and Encounter Tray now lives at [TravelingTheCosmere/ember-encounter-tray](https://github.com/TravelingTheCosmere/ember-encounter-tray) as a Foundry module.
 
-The GM tray lists every party hero and each combatant in the active encounter. Each row shows a portrait, Health and Morale, defense and saves, and conditions, with buttons to target, ping, or open the sheet. The GM can request a group skill check or save, and can run party Recover or Rest through Crucible. Players see a read-only strip for their own party. The tray stays clear of the dock at every placement and scale.
+Leftover composer and tray settings or actor flags from v0.2.0 are ignored and left in place.
 
 ## Settings
 
@@ -61,8 +61,6 @@ World settings:
 | Placeholder Item Icons | On | Swap blank item art |
 | Hit, Miss, and Degree Bands | On | Label Crucible chat cards |
 | Ember Builder Importer | On | Enable the importer |
-| Spellcraft Composer | On | Enable the composer |
-| Party and Encounter Tray | On | Enable the tray and party strip |
 
 Client settings: dock follow mode and dock placement.
 
@@ -74,7 +72,7 @@ npm test
 npm run package
 ```
 
-Tests cover the manifest, Crucible actor adapter, extras classifiers, importer parser, spell composer math, tray rows, and zip packaging.
+Tests cover the manifest, Crucible actor adapter, extras classifiers, importer parser, HUD regressions, and zip packaging.
 
 ## License
 
