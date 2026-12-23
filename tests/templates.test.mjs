@@ -214,6 +214,7 @@ function baseContext({ snapshot, openPanel, partyMode, party = null }) {
     abilities: snapshot ? Object.values(snapshot.abilities) : [],
     panels,
     heroes: [],
+    pickerGroups: [],
     shortcuts: [],
     macros: [],
     importerEnabled: false,

@@ -55,12 +55,11 @@ test("macro slots render one corner key badge and no second key glyph", () => {
   const dock = readFileSync(new URL("../templates/hud/dock.hbs", import.meta.url), "utf8");
   const css = readFileSync(new URL("../styles/hud.css", import.meta.url), "utf8");
   const macroBlock = dock.slice(dock.indexOf("ect-macros"));
-  assert.equal((macroBlock.match(/\{\{this\.key\}\}/g) ?? []).length, 2);
-  assert.match(macroBlock, /data-key="\{\{this\.key\}\}"/);
+  assert.equal((macroBlock.match(/\{\{this\.key\}\}/g) ?? []).length, 1);
+  assert.doesNotMatch(macroBlock, /data-key=/);
   assert.match(macroBlock, /class="ect-macro-key"/);
-  assert.doesNotMatch(macroBlock, />\{\{this\.key\}\}<\/button>/);
   assert.doesNotMatch(css, /content:\s*attr\(data-key\)/);
   assert.match(css, /\.ect-macro::before,\s*\.ect-macro::after \{\s*content: none;/);
-  assert.match(css, /\.ect-panels img,\s*\.ect-panels i \{[\s\S]*width: 1\.2rem;/);
-  assert.match(css, /\.ect-panels \{\s*[\s\S]*height: 2\.1rem;/);
+  assert.match(css, /\.ect-panels img,\s*\.ect-panels i \{[\s\S]*width: 1\.55rem;/);
+  assert.match(css, /\.ect-panels \{[\s\S]*height: 2\.5rem;/);
 });

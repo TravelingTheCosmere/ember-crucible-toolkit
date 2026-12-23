@@ -93,7 +93,7 @@ export async function macroForPayload(payload) {
     type: "script",
     img,
     command: hudMacroCommand({ ...payload, actorId: actor?.id ?? "" }),
-    flags: { [MODULE_ID]: { hudDrop: key } }
+    flags: { [MODULE_ID]: { hudDrop: key, autoCreated: true } }
   }) ?? null;
 }
 

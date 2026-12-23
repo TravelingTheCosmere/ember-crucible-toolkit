@@ -160,12 +160,16 @@
       <div class="sb-row gear-row" draggable="true" data-drag='{"type":"Item","id":"{{this.id}}","uuid":"{{this.uuid}}"}' data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-search="{{this.name}}">
         <span class="sb-art"><img src="{{this.img}}" alt=""></span>
         <button type="button" class="sb-name" data-action="useItem" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}">{{this.name}}</button>
+        {{#if this.stackable}}
         <span class="gear-step">
           <button type="button" class="sb-ctl" data-action="adjustQty" data-item-id="{{this.id}}" data-by="-1">−</button>
           <span class="ect-qty">{{this.quantity}}</span>
           <button type="button" class="sb-ctl" data-action="adjustQty" data-item-id="{{this.id}}" data-by="1">+</button>
         </span>
-        {{#if this.equipped}}<span class="sb-chip">{{localize "ECT.Dock.Equipped"}}</span>{{/if}}
+        {{/if}}
+        {{#if this.equippable}}
+        <button type="button" class="sb-chip" data-action="toggleEquip" data-item-id="{{this.id}}">{{#if this.equipped}}{{localize "ECT.Dock.Unequip"}}{{else}}{{localize "ECT.Dock.Equip"}}{{/if}}</button>
+        {{/if}}
       </div>
       {{else}}
       <p class="ect-empty">{{localize "ECT.Dock.EmptyGear"}}</p>

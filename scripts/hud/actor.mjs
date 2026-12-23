@@ -173,9 +173,43 @@ export function resolveDockActor() {
   return fallbackActor();
 }
 
-export function ownedHeroes() {
+function actorList() {
   const list = actors();
   if (!list) return [];
-  const heroes = Array.isArray(list) ? list : Array.isArray(list.contents) ? list.contents : typeof list[Symbol.iterator] === "function" ? [...list] : [];
-  return heroes.filter((actor) => actor?.type === "hero" && actor.isOwner);
+  return Array.isArray(list) ? list : Array.isArray(list.contents) ? list.contents : typeof list[Symbol.iterator] === "function" ? [...list] : [];
+}
+
+export function ownedHeroes() {
+  return actorList().filter((actor) => actor?.type === "hero" && actor.isOwner);
+}
+
+export function ownedHudActors() {
+  return actorList().filter((actor) => actor?.isOwner && actor.type !== "group");
+}
+
+export function sceneHudActors() {
+  const tokens = globalThis.canvas?.tokens?.placeables ?? [];
+  const seen = new Set();
+  const rows = [];
+  for (const token of tokens) {
+    const actor = token?.actor;
+    if (!actor || actor.type === "group" || seen.has(actor.id)) continue;
+    seen.add(actor.id);
+    rows.push(actor);
+  }
+  return rows;
+}
+
+export function pickerActorGroups() {
+  const isGM = Boolean(globalThis.game?.user?.isGM);
+  const pool = isGM ? actorList().filter((actor) => actor?.type !== "group") : ownedHudActors();
+  const sceneIds = new Set(sceneHudActors().map((actor) => actor.id));
+  const scene = sceneHudActors().filter((actor) => isGM || actor.isOwner);
+  const heroes = pool.filter((actor) => actor.type === "hero" && !sceneIds.has(actor.id));
+  const adversaries = pool.filter((actor) => actor.type !== "hero" && !sceneIds.has(actor.id));
+  return [
+    { id: "scene", label: "ECT.Dock.SceneActors", actors: scene },
+    { id: "heroes", label: "ECT.Dock.Heroes", actors: heroes },
+    { id: "adversaries", label: "ECT.Dock.Adversaries", actors: adversaries }
+  ].filter((group) => group.actors.length);
 }

@@ -14,6 +14,7 @@ import {
 import {
   dockActorLocked,
   ownedHeroes,
+  pickerActorGroups,
   partyTokenControlled,
   pinDockActor,
   pinnedDockActorId,
@@ -24,12 +25,7 @@ import {
 import { nextTravelPace, partyMemberRows, partyTravel } from "./model.mjs";
 
 function pickerHeroes() {
-  if (game.user?.isGM) {
-    const list = game.actors;
-    const heroes = Array.isArray(list) ? list : Array.isArray(list?.contents) ? list.contents : typeof list?.[Symbol.iterator] === "function" ? [...list] : [];
-    return heroes.filter((hero) => hero?.type === "hero");
-  }
-  return ownedHeroes();
+  return pickerActorGroups().flatMap((group) => group.actors);
 }
 
 function localizeActionName(name) {
@@ -109,6 +105,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       openSheet: EmberDock.#onOpenSheet,
       pickActor: EmberDock.#onPickActor,
       adjustQty: EmberDock.#onAdjustQty,
+      toggleEquip: EmberDock.#onToggleEquip,
       useMacro: EmberDock.#onUseMacro,
       useShortcut: EmberDock.#onUseShortcut,
       cyclePace: EmberDock.#onCyclePace,
@@ -217,8 +214,12 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       defenseHex: Object.fromEntries(Object.entries(DEFENSE_HEX).map(([key, path]) => [key, route(path)])),
       importerEnabled: isImporterEnabled(),
       heroes: pickerHeroes().map((hero) => ({ id: hero.id, name: hero.name, selected: hero.id === actor?.id })),
-      ownedStrip: !snapshot ? ownedHeroes().map((hero) => ({ id: hero.id, name: hero.name, img: route(hero.img) || hero.img || "" })) : [],
-      showHeroPicker: !snapshot || pickerHeroes().length > 1 || Boolean(game.user?.isGM),
+      pickerGroups: pickerActorGroups().map((group) => ({
+        label: group.label,
+        actors: group.actors.map((entry) => ({ id: entry.id, name: entry.name, selected: entry.id === actor?.id }))
+      })),
+      ownedStrip: !snapshot ? pickerHeroes().map((hero) => ({ id: hero.id, name: hero.name, img: route(hero.img) || hero.img || "" })) : [],
+      showHeroPicker: !snapshot || pickerHeroes().length > 0 || Boolean(game.user?.isGM),
       actorLocked: dockActorLocked(),
       canLock: Boolean(actor && actor.type !== "group"),
       shortcuts: this.#shortcuts(actor, snapshot),
@@ -231,12 +232,18 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#mountInUiBottom();
     this.element.dataset.actorId = context.actor?.id ?? "";
     const placement = dockPlacement();
+    this.element.dataset.placement = placement;
     this.element.classList.toggle("ect-left", placement === "leftEdge");
     this.element.classList.toggle("ect-bottom-left", placement === "bottomLeft");
     this.element.classList.toggle("ect-bottom-center", placement === "bottomCenter");
     document.body?.classList.toggle("ect-place-left", placement === "leftEdge");
     document.body?.classList.toggle("ect-place-center", placement === "bottomCenter");
-    this.element.style.setProperty("--ect-scale", String(dockScale()));
+    const scale = dockScale();
+    this.element.style.setProperty("--ect-scale", String(scale));
+    this.element.style.setProperty("--ect-dock-scale", String(scale));
+    this.element.style.zoom = "";
+    this.element.style.transform = `scale(${scale})`;
+    this.element.style.transformOrigin = placement === "leftEdge" ? "top left" : placement === "bottomCenter" ? "bottom center" : "bottom left";
     this.element.style.setProperty("--ect-dock-half", `${Math.round((this.element.offsetWidth || 0) / 2)}px`);
     this.#bindHeroPicker();
     this.element.classList.toggle("ect-party-controlled", Boolean(context.partyControlled));
@@ -270,6 +277,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     document.body?.classList.toggle("ect-hud-active", true);
     document.body?.classList.toggle("ect-hide-hotbar", hideHotbar());
     document.body?.style.setProperty("--ect-scale", String(scale));
+    document.body?.style.setProperty("--ect-dock-scale", String(scale));
     const box = this.element.getBoundingClientRect();
     const clearance = Math.ceil((box.height || 0) + 12);
     document.body?.style.setProperty("--ect-players-offset", `${clearance}px`);
@@ -441,7 +449,12 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     event.preventDefault();
     event.stopPropagation();
     if (slot.classList.contains("ect-macro")) {
+      const macro = game.macros.get(slot.dataset.macro);
       await game.user.assignHotbarMacro(null, Number(slot.dataset.slot));
+      if (macro?.getFlag?.(MODULE_ID, "autoCreated") && (macro.isOwner || game.user.isGM)) {
+        const stillAssigned = (game.user.getHotbarMacros?.() ?? []).some((entry) => entry.macro?.id === macro.id);
+        if (!stillAssigned) await macro.delete();
+      }
       this.render();
       return;
     }
@@ -477,6 +490,14 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!actor || !defense) return;
     if (typeof actor.rollDefense === "function") {
       await actor.rollDefense(defense, { dialog: true, chatMessage: true });
+      return;
+    }
+    if (typeof actor.rollResistance === "function") {
+      await actor.rollResistance(defense, { dialog: true, chatMessage: true });
+      return;
+    }
+    if (typeof actor.rollCheck === "function") {
+      await actor.rollCheck({ defense, dialog: true, chatMessage: true });
       return;
     }
     const spec = saveCheckSpec(actor, defense);
@@ -559,8 +580,17 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     const actor = resolveDockActor();
     const item = actor?.items.get(target.dataset.itemId);
     if (!actor?.isOwner || !item) return;
+    const stackable = item.system?.properties?.has?.("stackable") || (Array.isArray(item.system?.properties) && item.system.properties.includes("stackable"));
+    if (!stackable) return;
     const next = Math.max(0, (item.system.quantity ?? 1) + Number(target.dataset.by || 0));
     await item.update({ "system.quantity": next });
+  }
+
+  static async #onToggleEquip(_event, target) {
+    const actor = resolveDockActor();
+    const item = actor?.items.get(target.dataset.itemId);
+    if (!actor?.isOwner || !item) return;
+    await item.update({ "system.equipped": !item.system.equipped });
   }
 
   static async #onUseMacro(_event, target) {
