@@ -27,6 +27,10 @@ export function pinDockActor(actorId) {
   return actor;
 }
 
+export function pinnedDockActorId() {
+  return pinnedActorId;
+}
+
 export function controlledGroupActor() {
   const controlled = controlledTokens();
   if (controlled.length === 1 && controlled[0]?.actor?.type === "group") return controlled[0].actor;
