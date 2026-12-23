@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1
+
+- Keep the Encounter Tray left of the sidebar and its tab bar, including collapsed and expanded widths.
+- Show the tray for players, including owned heroes when the party actor is missing and visible encounter rows.
+- Register Shift+T during init, add the v14 scene-control toggle, and show a fallback tray button when the canvas controls are unavailable.
+
 ## 0.6.0
 
 - Add Encounter Tray initiative mode with round, Delay, Action Points, Heroism, Escalation, and GM turn buttons.

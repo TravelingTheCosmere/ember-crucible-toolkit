@@ -66,7 +66,8 @@ export function buildTrayModel({
   party = null,
   combat = null,
   isGM = false,
-  userOwnsParty = false
+  userOwnsParty = false,
+  ownedActors = []
 } = {}) {
   const members = partyMembers(party).filter((actor) => actor && actor.type !== "group");
   const rows = [];
@@ -97,9 +98,28 @@ export function buildTrayModel({
     };
   }
 
-  if (party && userOwnsParty) {
+  const ownsMember = members.some((actor) => actor?.isOwner);
+  if (party && (userOwnsParty || ownsMember)) {
     for (const actor of members) {
       const row = rowFor(actor, { source: "party", isGM: false });
+      if (!row || seen.has(row.id)) continue;
+      seen.add(row.id);
+      rows.push({ ...row, canControl: false });
+    }
+  } else {
+    for (const actor of ownedActors) {
+      if (!actor || actor.type === "group" || actor.isOwner === false) continue;
+      const row = rowFor(actor, { source: "owned", isGM: false });
+      if (!row || seen.has(row.id)) continue;
+      seen.add(row.id);
+      rows.push({ ...row, canControl: false });
+    }
+  }
+  if (combat) {
+    for (const combatant of combatantsOf(combat)) {
+      if (combatant.hidden) continue;
+      const actor = actorFromCombatant(combatant);
+      const row = rowFor(actor, { source: "combat", isGM: false });
       if (!row || seen.has(row.id)) continue;
       seen.add(row.id);
       rows.push({ ...row, canControl: false });

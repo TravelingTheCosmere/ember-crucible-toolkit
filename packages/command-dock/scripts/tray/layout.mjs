@@ -5,6 +5,8 @@ const TOOLKIT_DOCK_WIDTH = 300;
 const TOP = 56;
 const RIGHT = 12;
 const MARGIN = 16;
+const TAB_FALLBACK = 32;
+const SIDEBAR_FALLBACK = 300;
 
 function clampScale(scale) {
   const value = Number(scale);
@@ -63,23 +65,69 @@ export function readToolkitDock({
 /**
  * Keep the tray on the right and clear of the toolkit dock at every placement and scale.
  */
+export function sidebarReserve({
+  sidebar = null,
+  tabs = null,
+  expanded = true,
+  sidebarWidth = null
+} = {}) {
+  const measured = Number(sidebarWidth);
+  if (Number.isFinite(measured) && measured > 0) return Math.ceil(measured);
+  const box = typeof sidebar?.getBoundingClientRect === "function" ? sidebar.getBoundingClientRect() : null;
+  if (box && Number(box.width) > 0) return Math.ceil(box.width);
+  const tabBox = typeof tabs?.getBoundingClientRect === "function" ? tabs.getBoundingClientRect() : null;
+  const tabWidth = tabBox && Number(tabBox.width) > 0 ? Math.ceil(tabBox.width) : TAB_FALLBACK;
+  const collapsed = expanded === false || sidebar?.classList?.contains?.("collapsed");
+  if (collapsed) return tabWidth;
+  return SIDEBAR_FALLBACK + tabWidth;
+}
+
+export function clampTrayPosition({
+  left = 0,
+  top = TOP,
+  width = 280,
+  height = 200,
+  viewportWidth = 1280,
+  viewportHeight = 800,
+  sidebarWidth = 0,
+  margin = RIGHT
+} = {}) {
+  const viewW = Number(viewportWidth) || 1280;
+  const viewH = Number(viewportHeight) || 800;
+  const trayW = Math.max(1, Number(width) || 280);
+  const trayH = Math.max(1, Number(height) || 200);
+  const reserve = Math.max(0, Number(sidebarWidth) || 0);
+  const maxLeft = Math.max(margin, viewW - reserve - margin - trayW);
+  const maxTop = Math.max(margin, viewH - trayH - margin);
+  const nextLeft = Math.min(Math.max(margin, Number(left) || 0), maxLeft);
+  const nextTop = Math.min(Math.max(margin, Number(top) || 0), maxTop);
+  return {
+    left: nextLeft,
+    top: nextTop,
+    right: Math.max(margin, viewW - nextLeft - trayW)
+  };
+}
+
 export function trayAvoidsDock({
   placement = "bottomLeft",
   scale = 1,
   viewportHeight = 800,
   viewportWidth = 1280,
   dockBox = null,
-  dockPresent = true
+  dockPresent = true,
+  sidebarWidth = 0
 } = {}) {
   const safeScale = clampScale(scale);
   const mode = normalizePlacement(placement);
   const height = Number(viewportHeight) || 800;
   const width = Number(viewportWidth) || 1280;
 
+  const right = RIGHT + Math.max(0, Number(sidebarWidth) || 0);
+
   if (!dockPresent && !dockBox) {
     return {
       top: TOP,
-      right: RIGHT,
+      right,
       maxHeight: Math.max(160, height - TOP - MARGIN),
       leftReserve: 0
     };
@@ -90,7 +138,7 @@ export function trayAvoidsDock({
     if (leftEdge) {
       return {
         top: TOP,
-        right: RIGHT,
+        right,
         maxHeight: Math.max(160, height - TOP - MARGIN),
         leftReserve: Math.ceil(dockBox.right + MARGIN)
       };
@@ -98,7 +146,7 @@ export function trayAvoidsDock({
     const reserved = Math.max(0, height - dockBox.top) + MARGIN;
     return {
       top: TOP,
-      right: RIGHT,
+      right,
       maxHeight: Math.max(160, height - reserved - TOP),
       leftReserve: 0
     };
@@ -108,18 +156,26 @@ export function trayAvoidsDock({
   if (mode === "leftEdge") {
     return {
       top: TOP,
-      right: RIGHT,
+      right,
       maxHeight: Math.max(160, height - TOP - MARGIN),
       leftReserve: Math.round(TOOLKIT_DOCK_WIDTH * safeScale)
     };
   }
   return {
     top: TOP,
-    right: RIGHT,
+    right,
     maxHeight: Math.max(160, height - dockHeight - 72),
     leftReserve: 0,
     viewportWidth: width
   };
+}
+
+export function readSidebarReserve(doc = globalThis.document) {
+  return sidebarReserve({
+    sidebar: doc?.getElementById?.("sidebar") ?? null,
+    tabs: doc?.getElementById?.("sidebar-tabs") ?? null,
+    expanded: globalThis.ui?.sidebar?.expanded
+  });
 }
 
 export function trayLayoutFromEnvironment(env = {}) {
@@ -130,6 +186,7 @@ export function trayLayoutFromEnvironment(env = {}) {
     viewportHeight: env.viewportHeight ?? globalThis.window?.innerHeight ?? 800,
     viewportWidth: env.viewportWidth ?? globalThis.window?.innerWidth ?? 1280,
     dockBox: dock.box,
-    dockPresent: dock.present
+    dockPresent: dock.present,
+    sidebarWidth: env.sidebarWidth ?? readSidebarReserve(env.document ?? globalThis.document)
   });
 }
