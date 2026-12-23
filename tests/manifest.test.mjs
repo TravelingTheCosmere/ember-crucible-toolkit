@@ -23,6 +23,12 @@ test("module.json has the required Foundry v14 identity", () => {
   );
 });
 
+test("module.json credits Greywolf Games", () => {
+  assert.equal(manifest.authors.length, 1);
+  assert.equal(manifest.authors[0].name, "Greywolf Games");
+  assert.equal(manifest.authors[0].url, "https://greywolfgames.net");
+});
+
 test("lang/en.json is valid and covers settings plus importer copy", () => {
   assert.equal(typeof lang.ECT.Setting.Hud.Name, "string");
   assert.equal(typeof lang.ECT.Importer.Title, "string");

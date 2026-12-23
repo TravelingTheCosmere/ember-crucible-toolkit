@@ -78,4 +78,4 @@ Tests cover the manifest, Crucible actor adapter, extras classifiers, importer p
 
 ## License
 
-MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`.
+MIT. Copyright (c) 2026 Greywolf Games. See `LICENSE` and `THIRD_PARTY_NOTICES.md`.

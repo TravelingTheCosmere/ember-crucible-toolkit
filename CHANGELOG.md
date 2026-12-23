@@ -6,6 +6,7 @@
 - Save composed spells as actor favorites and drag them onto the 1-0 macro slots.
 - Add a GM encounter tray and a read-only player party strip with portraits, Health, Morale, defenses, and conditions.
 - GM tray actions request group skill checks and saves, and run party Recover and Rest through Crucible.
+- Credit the published module to Greywolf Games.
 
 ## 0.1.11
 
