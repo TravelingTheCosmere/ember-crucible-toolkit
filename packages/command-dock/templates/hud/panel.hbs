@@ -94,6 +94,18 @@
         {{/each}}
       </div>
       <div class="actions-cols">
+        {{#if hasSavedSpells}}
+        <section class="sb-sect" data-ew-saved-spells>
+          <div class="sb-group"><span>{{localize "ECT.Dock.SavedSpells"}}</span></div>
+          {{#each savedSpells}}
+          <button type="button" class="sb-row{{#unless this.castable}} ect-unaffordable{{/unless}}" draggable="true" data-drag="{{this.dragData}}" data-spell-id="{{this.id}}" data-action="castSavedSpell" data-search="{{this.name}}" data-tooltip="{{this.tooltip}}" title="{{this.tooltip}}">
+            <span class="sb-art"><img src="{{this.img}}" alt=""></span>
+            <span class="sb-name">{{this.name}}</span>
+            {{#if this.costLabel}}<span class="sb-chip">{{this.costLabel}}</span>{{/if}}
+          </button>
+          {{/each}}
+        </section>
+        {{/if}}
         <section class="sb-sect">
           <div class="sb-group"><span>{{localize "ECT.Dock.TalentsSpells"}}</span></div>
           {{#each snapshot.actions}}

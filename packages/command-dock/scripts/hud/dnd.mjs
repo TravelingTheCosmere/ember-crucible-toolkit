@@ -27,8 +27,14 @@ export function normalizeDropPayload(data) {
   if (type === "Macro" || type === "macro" || uuid.includes(".Macro.")) {
     return { kind: "macro", id: data.id ?? data.macroId ?? "", uuid, fromSlot: data.fromSlot ?? null };
   }
-  if (type === "Spell" || type === "spell" || data.spellId) {
-    return { kind: "spell", spellId: data.spellId ?? data.id ?? "", actorId: data.actorId ?? "" };
+  if (type === "emberwright.spell" || type === "Spell" || type === "spell" || data.spellId) {
+    return {
+      kind: "spell",
+      spellId: data.spellId ?? data.id ?? "",
+      actorId: data.actorId ?? "",
+      name: typeof data.name === "string" ? data.name : "",
+      img: typeof data.img === "string" ? data.img : ""
+    };
   }
   if (type === "Skill" || type === "skill" || data.skill) {
     return { kind: "skill", skill: data.skill ?? data.id ?? "" };
@@ -87,10 +93,18 @@ export async function macroForPayload(payload) {
   if (existing) return existing;
   const actor = resolveDockActor();
   const item = payload.kind === "item" ? await documentFromPayload(payload) : null;
+  const ew = payload.kind === "spell" ? globalThis.game?.modules?.get?.("emberwright") : null;
+  const spellSummary = ew?.active ? ew.api?.getSpellSummary?.(actor, payload.spellId) : null;
   const name = item?.name
-    ?? (payload.kind === "skill" ? payload.skill : payload.kind === "spell" ? payload.spellId : payload.actionId)
+    ?? (payload.kind === "skill"
+      ? payload.skill
+      : payload.kind === "spell"
+        ? (payload.name || spellSummary?.name || payload.spellId)
+        : payload.actionId)
     ?? "HUD Macro";
-  const img = item?.img ?? "icons/svg/dice-target.svg";
+  const img = item?.img
+    ?? (payload.kind === "spell" ? (payload.img || spellSummary?.img || "icons/magic/air/air-smoke-casting.webp") : null)
+    ?? "icons/svg/dice-target.svg";
   return globalThis.Macro?.create?.({
     name,
     type: "script",
@@ -129,6 +143,11 @@ export async function executeHudDrop(payload) {
     return;
   }
   if (data.kind === "spell") {
+    const ew = globalThis.game?.modules?.get?.("emberwright");
+    if (ew?.active && typeof ew.api?.castSavedSpell === "function") {
+      await ew.api.castSavedSpell(actor, data.spellId);
+      return;
+    }
     globalThis.ui?.notifications?.warn?.(
       globalThis.game?.i18n?.localize?.("ECT.Dock.ComposerMoved")
         ?? "Composed spells now live in the Ember Spellcraft Composer."
@@ -142,7 +161,15 @@ export function shortcutFromPayload(payload) {
   if (payload.kind === "macro") return { kind: "macro", id: payload.id, uuid: payload.uuid };
   if (payload.kind === "action") return { kind: "action", actionId: payload.actionId, itemId: payload.itemId };
   if (payload.kind === "item") return { kind: "item", id: payload.id, uuid: payload.uuid };
-  if (payload.kind === "spell") return { kind: "spell", spellId: payload.spellId, actorId: payload.actorId };
+  if (payload.kind === "spell") {
+    return {
+      kind: "spell",
+      spellId: payload.spellId,
+      actorId: payload.actorId,
+      ...(payload.name ? { name: payload.name } : {}),
+      ...(payload.img ? { img: payload.img } : {})
+    };
+  }
   return null;
 }
 

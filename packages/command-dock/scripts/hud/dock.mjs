@@ -101,6 +101,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       rollSave: EmberDock.onRollSave,
       useItem: EmberDock.onUseItem,
       useActorAction: EmberDock.onUseActorAction,
+      castSavedSpell: EmberDock.onCastSavedSpell,
       adjustResource: EmberDock.onAdjustResource,
       rollDie: EmberDock.onRollDie,
       openImporter: EmberDock.onOpenImporter,
@@ -299,6 +300,16 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
         manager?.activate?.(row, { text, html: text });
       });
     }
+    if (richTooltipsEnabled()) {
+      for (const row of this.element.querySelectorAll(".ect-panel [data-spell-id]")) {
+        const text = row.dataset.tooltip || row.title || "";
+        if (!text) continue;
+        row.addEventListener("mouseenter", () => {
+          const manager = game.tooltip ?? foundry?.applications?.ux?.TooltipManager?.implementation;
+          manager?.activate?.(row, { text, html: text });
+        });
+      }
+    }
   }
 
   #mountInUiBottom() {
@@ -417,6 +428,19 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
           itemId: ref.itemId ?? "",
           name: action?.name ?? item?.name ?? ref.actionId,
           img: route(action?.img || item?.img) || route("icons/svg/aura.svg")
+        };
+      }
+      if (ref.kind === "spell") {
+        const ew = game.modules?.get?.("emberwright");
+        const summary = ew?.active ? ew.api?.getSpellSummary?.(actor, ref.spellId) : null;
+        const imgPath = summary?.img || ref.img || "icons/magic/air/air-smoke-casting.webp";
+        return {
+          index,
+          kind: "spell",
+          spellId: ref.spellId,
+          actorId: ref.actorId || actor.id,
+          name: summary?.name || ref.name || ref.spellId,
+          img: route(imgPath) || imgPath
         };
       }
       const item = snapshot.items.find((row) => row.id === ref.id);
@@ -577,6 +601,13 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     const item = actor?.items.get(target.dataset.itemId);
     if (!item) return;
     await useHudItem(actor, item);
+  }
+
+  static async onCastSavedSpell(_event, target) {
+    const actor = resolveDockActor();
+    const spellId = target.dataset.spellId;
+    if (!actor || !spellId) return;
+    await executeHudDrop({ type: "emberwright.spell", actorId: actor.id, spellId });
   }
 
   static async onUseActorAction(_event, target) {
