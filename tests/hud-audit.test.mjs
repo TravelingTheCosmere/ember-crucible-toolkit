@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { abilityBonusFromValue, resolveLiveActionId } from "../scripts/crucible/adapter.mjs";
+import { abilityBonusFromValue, adaptParty, resolveLiveActionId } from "../scripts/crucible/adapter.mjs";
 import { abilityCheckBonus, saveCheckSpec, useHudItem } from "../scripts/hud/actions.mjs";
 import { nextTravelPace, travelPaces } from "../scripts/hud/model.mjs";
 
@@ -93,6 +93,55 @@ test("HUD sources cover refresh hooks, resource alteration, and client-only hero
   assert.match(panelSource, /snapshot\.defaultActions/);
   assert.match(panelSource, /data-action="useActorAction"/);
   assert.match(panelSource, /ECT\.Dock\.TalentsSpells/);
+});
+
+test("adaptParty resolves Crucible members from arrays, maps, collections, and objects", () => {
+  const hero = { id: "hero-1", name: "Sample Hero", type: "hero", img: "hero.webp", system: { resources: { health: { value: 10, max: 12 }, morale: { value: 8, max: 10 } } } };
+  globalThis.game = { actors: { get: (id) => (id === "hero-1" ? hero : null) } };
+  globalThis.fromUuidSync = (uuid) => (uuid === "Actor.hero-1" ? hero : null);
+
+  const shapes = [
+    [{ actorId: "hero-1", quantity: 1, actor: hero }],
+    [{ actorId: "hero-1", quantity: 1 }],
+    ["hero-1"],
+    ["Actor.hero-1"],
+    new Map([["hero-1", { actorId: "hero-1", quantity: 1 }]]),
+    { hero1: { actorId: "hero-1", quantity: 1, actor: hero } }
+  ];
+
+  class FakeCollection extends Map {}
+  shapes.push(new FakeCollection([["m1", { actorId: "hero-1", quantity: 1 }]]));
+
+  for (const members of shapes) {
+    const adapted = adaptParty({ id: "party-1", name: "Sample Party", system: { members } });
+    assert.equal(adapted.members.length, 1, `failed for ${members?.constructor?.name ?? typeof members}`);
+    assert.equal(adapted.members[0].id, "hero-1");
+  }
+
+  const fromActors = adaptParty({
+    id: "party-1",
+    name: "Sample Party",
+    system: { members: [], actors: new Set([hero]) }
+  });
+  assert.equal(fromActors.members[0].id, "hero-1");
+});
+
+test("party drawer keeps player recover/rest on the hero and pace read-only without ownership", () => {
+  assert.match(dockSource, /game\.user\?\.isGM \? "ECT\.Party\.GroupRecover"/);
+  assert.match(dockSource, /useActorAction\(hero, kind/);
+  assert.match(dockSource, /game\.user\.isGM \|\| party\.isOwner/);
+  const panelSource = readFileSync(new URL("../templates/hud/panel.hbs", import.meta.url), "utf8");
+  assert.match(panelSource, /ect-pace-readonly/);
+  assert.match(panelSource, /party\.recoverLabel/);
+});
+
+test("macro bar slots are 2.5rem with icon, key badge, and tooltip markup", () => {
+  assert.match(cssSource, /--ect-macro: 2\.5rem;/);
+  assert.match(cssSource, /\.ect-macro img \{[\s\S]*object-fit: contain;/);
+  assert.match(cssSource, /\.ect-macro-key \{/);
+  const dockTemplate = readFileSync(new URL("../templates/hud/dock.hbs", import.meta.url), "utf8");
+  assert.match(dockTemplate, /data-tooltip="\{\{this\.name\}\}"/);
+  assert.match(dockTemplate, /ect-macro-key/);
 });
 
 test("dock CSS keeps panel coordinates independent of a transform containing block", () => {

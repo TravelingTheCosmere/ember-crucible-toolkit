@@ -184,6 +184,8 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
             id: party.id,
             name: party.name,
             travel,
+            recoverLabel: game.user?.isGM ? "ECT.Party.GroupRecover" : "ECT.Party.Recover",
+            restLabel: game.user?.isGM ? "ECT.Party.GroupRest" : "ECT.Party.Rest",
             members: partyMemberRows(party, { pinnedId: pinnedDockActorId() }).map((member) => ({
               ...member,
               img: route(member.img) || member.img
@@ -455,9 +457,13 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onCyclePace() {
     const party = resolvePartyActor();
-    if (!party || !(party.isOwner || game.user.isGM)) return;
+    if (!party || !(game.user.isGM || party.isOwner)) return;
     const pace = nextTravelPace(party.system?.movement?.pace ?? "normal");
-    await party.update({ "system.movement.pace": pace });
+    try {
+      await party.update({ "system.movement.pace": pace });
+    } catch (error) {
+      ui.notifications?.warn(error?.message ?? String(error));
+    }
   }
 
   static #onOpenPartySheet() {
@@ -465,27 +471,37 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #onPartyRecover() {
-    const party = resolvePartyActor();
-    if (!party) return;
-    const recover = party.system?.recover ?? party.recover;
-    if (typeof recover === "function") {
-      await recover.call(party.system?.recover ? party.system : party);
-      return;
-    }
-    party.sheet?.render(true);
-    ui.notifications?.info(game.i18n.localize("ECT.Party.RecoverOnSheet"));
+    await EmberDock.#runPartyAction("recover");
   }
 
   static async #onPartyRest() {
-    const party = resolvePartyActor();
-    if (!party) return;
-    const rest = party.system?.rest ?? party.rest;
-    if (typeof rest === "function") {
-      await rest.call(party.system?.rest ? party.system : party);
+    await EmberDock.#runPartyAction("rest");
+  }
+
+  static async #runPartyAction(kind) {
+    if (game.user?.isGM) {
+      const party = resolvePartyActor();
+      if (!party) return;
+      const method = party.system?.[kind] ?? party[kind];
+      try {
+        if (typeof method === "function") {
+          await method.call(party.system?.[kind] ? party.system : party);
+          return;
+        }
+        party.sheet?.render(true);
+        ui.notifications?.info(game.i18n.localize(kind === "recover" ? "ECT.Party.RecoverOnSheet" : "ECT.Party.RestOnSheet"));
+      } catch (error) {
+        ui.notifications?.warn(error?.message ?? String(error));
+      }
       return;
     }
-    party.sheet?.render(true);
-    ui.notifications?.info(game.i18n.localize("ECT.Party.RestOnSheet"));
+    const hero = resolveDockActor() ?? game.user?.character ?? null;
+    if (!hero || hero.type === "group" || !hero.isOwner) {
+      ui.notifications?.warn(game.i18n.localize("ECT.Party.NeedHero"));
+      return;
+    }
+    const used = await useActorAction(hero, kind, { dialog: true });
+    if (!used) ui.notifications?.warn(game.i18n.localize("ECT.Dock.NoAction"));
   }
 
   static #onOpenMemberSheet(_event, target) {

@@ -19,7 +19,7 @@
   --ect-morale: #7550ff;
   --ect-radius: 0;
   --ect-tile: 2.5rem;
-  --ect-macro: 3.3125rem;
+  --ect-macro: 2.5rem;
   --ect-corners: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M2 18V6l4-4h12' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3Cpath d='M6 18V8l2-2h10' fill='none' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M10 10l3 3-3 3-3-3z' fill='%23fff'/%3E%3C/svg%3E");
   box-sizing: border-box;
   font-family: var(--font-sans, "Signika", sans-serif);
@@ -591,26 +591,43 @@ body.ect-hud-active #players {
 
 .ect-macro {
   position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 100%;
+  min-height: var(--ect-macro);
   overflow: hidden;
   background: var(--ect-well);
   border: 1px solid var(--ect-edge);
   border-radius: 3px;
 }
 
+.ect-macro:hover,
+.ect-macro:focus-visible {
+  background: var(--ect-lift);
+  border-color: var(--ect-live);
+}
+
 .ect-macro img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  opacity: 0.85;
+  object-fit: contain;
+  object-position: center;
 }
 
-.ect-macro::after {
+.ect-macro-key {
   position: absolute;
-  right: 3px;
+  right: 2px;
   bottom: 1px;
-  font-size: 0.75rem;
-  color: var(--ect-ink-dim);
-  content: attr(data-key);
+  min-width: 0.7rem;
+  padding: 0 0.1rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ect-ink);
+  text-align: center;
+  background: rgb(0 0 0 / 55%);
+  border-radius: 2px;
 }
 
 .ect-panel[hidden] {

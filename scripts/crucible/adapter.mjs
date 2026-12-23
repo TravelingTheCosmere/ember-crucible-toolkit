@@ -378,3 +378,94 @@ export function adaptActor(actor) {
 export function trainedSkills(snapshot) {
   return snapshot.skills.filter((skill) => skill.trained && SKILLS[skill.id]);
 }
+
+function collectionValues(value) {
+  if (!value) return [];
+  if (Array.isArray(value)) return value;
+  if (Array.isArray(value.contents)) return value.contents;
+  if (value instanceof Set) return [...value];
+  if (value instanceof Map) return [...value.values()];
+  if (typeof value.values === "function" && typeof value.get === "function") {
+    try {
+      return [...value.values()];
+    } catch {
+      // Fall through to other shapes.
+    }
+  }
+  if (typeof value[Symbol.iterator] === "function" && typeof value !== "string") {
+    const items = [...value];
+    if (items.length && Array.isArray(items[0]) && items[0].length === 2 && items[0][1] && typeof items[0][1] === "object") {
+      return items.map((pair) => pair[1]);
+    }
+    return items;
+  }
+  if (typeof value === "object") return Object.values(value);
+  return [];
+}
+
+function actorFromRef(ref) {
+  if (!ref) return null;
+  if (typeof ref === "object") {
+    if (ref.documentName === "Actor" || ref.type || ref.system || ref.name) return ref;
+    return actorFromRef(ref.actor ?? ref.actorId ?? ref.id ?? ref._id ?? ref.uuid);
+  }
+  const key = String(ref);
+  const byId = globalThis.game?.actors?.get?.(key);
+  if (byId) return byId;
+  const fromUuid = globalThis.fromUuidSync ?? globalThis.foundry?.utils?.fromUuidSync;
+  if (typeof fromUuid === "function") {
+    try {
+      const doc = fromUuid(key);
+      if (doc?.documentName === "Actor" || doc?.type) return doc;
+    } catch {
+      // Ignore unresolved UUIDs.
+    }
+  }
+  if (key.includes(".")) {
+    const id = key.split(".").pop();
+    return globalThis.game?.actors?.get?.(id) ?? null;
+  }
+  return null;
+}
+
+function resolveMemberActor(entry) {
+  if (!entry) return null;
+  if (typeof entry === "string") return actorFromRef(entry);
+  if (entry.documentName === "Actor" || ((entry.type === "hero" || entry.type === "adversary") && (entry.id || entry._id))) {
+    return entry;
+  }
+  return actorFromRef(entry.actor) ?? actorFromRef(entry.actorId ?? entry.id ?? entry._id ?? entry.uuid ?? entry);
+}
+
+/**
+ * Normalize a Crucible group/party actor into HUD-ready member actors.
+ * Members may be a Collection, Map, Set, object, or array of `{ actorId, quantity, actor }`, IDs, or UUIDs.
+ */
+export function adaptParty(party) {
+  if (!party || typeof party !== "object") {
+    return { id: "", name: "", members: [] };
+  }
+  const seen = new Set();
+  const members = [];
+  const sources = [
+    party.system?.members,
+    party.system?.members?.actors,
+    party.system?.actors,
+    party.members
+  ];
+  for (const source of sources) {
+    for (const entry of collectionValues(source)) {
+      const actor = resolveMemberActor(entry);
+      const id = actor?.id ?? actor?._id;
+      if (!actor || !id || seen.has(id)) continue;
+      seen.add(id);
+      members.push(actor);
+    }
+    if (members.length) break;
+  }
+  return {
+    id: party.id ?? party._id ?? "",
+    name: party.name ?? "Party",
+    members
+  };
+}

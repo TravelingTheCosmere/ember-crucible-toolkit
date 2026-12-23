@@ -119,13 +119,16 @@
       "OpenSheet": "Open Party Sheet",
       "Recover": "Recover",
       "Rest": "Rest",
+      "GroupRecover": "Group Recover",
+      "GroupRest": "Group Rest",
       "Members": "Members",
       "OpenMember": "Open member sheet",
       "PinMember": "Show this hero on the HUD",
       "NoMembers": "This party has no members.",
       "Missing": "No party actor is available.",
       "RecoverOnSheet": "Recover is available on the Party sheet.",
-      "RestOnSheet": "Rest is available on the Party sheet."
+      "RestOnSheet": "Rest is available on the Party sheet.",
+      "NeedHero": "Select or assign a hero before using Recover or Rest."
     },
     "Resource": {
       "Health": "Health",

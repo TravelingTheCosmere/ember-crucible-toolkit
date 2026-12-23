@@ -181,6 +181,8 @@ function partyContext(openPanel) {
     party: {
       name: "The Party",
       travel: { pace: "normal", land: 24, water: 12, air: 0, canCycle: true },
+      recoverLabel: "ECT.Party.GroupRecover",
+      restLabel: "ECT.Party.GroupRest",
       members: []
     }
   });
