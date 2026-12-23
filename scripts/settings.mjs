@@ -46,14 +46,6 @@ export function isImporterEnabled() {
   return getSetting(SETTINGS.importerEnabled, true) !== false;
 }
 
-export function isSpellcraftEnabled() {
-  return getSetting(SETTINGS.spellcraftEnabled, true) !== false;
-}
-
-export function isTrayEnabled() {
-  return getSetting(SETTINGS.trayEnabled, true) !== false;
-}
-
 export function dockFollowMode() {
   return getSetting(SETTINGS.dockFollow, "select");
 }
@@ -75,6 +67,19 @@ export function storedPinnedActorId() {
 
 export function storedPinnedLocked() {
   return getSetting(SETTINGS.pinnedLocked, false) === true;
+}
+
+const RETIRED_SETTINGS = ["spellcraftEnabled", "trayEnabled"];
+
+/** Leftover v0.2.0 settings stay in storage and are ignored. */
+export function ignoreRetiredSettings() {
+  for (const key of RETIRED_SETTINGS) {
+    try {
+      game.settings.get(MODULE_ID, key);
+    } catch {
+      // Unregistered leftover settings must not break load.
+    }
+  }
 }
 
 export function registerSettings({ onHudChange, onChatChange } = {}) {
@@ -135,25 +140,6 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
     config: true,
     type: Boolean,
     default: true
-  });
-
-  game.settings.register(MODULE_ID, SETTINGS.spellcraftEnabled, {
-    name: "ECT.Setting.Spellcraft.Name",
-    hint: "ECT.Setting.Spellcraft.Hint",
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: true
-  });
-
-  game.settings.register(MODULE_ID, SETTINGS.trayEnabled, {
-    name: "ECT.Setting.Tray.Name",
-    hint: "ECT.Setting.Tray.Hint",
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: true,
-    onChange: () => onHudChange?.()
   });
 
   game.settings.register(MODULE_ID, SETTINGS.dockFollow, {

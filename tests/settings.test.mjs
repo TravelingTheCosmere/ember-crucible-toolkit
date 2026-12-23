@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { dockScale, hideHotbar, isHudEnabled, normalizeDockPlacement, storedPinnedActorId, storedPinnedLocked } from "../scripts/settings.mjs";
+import { dockScale, hideHotbar, ignoreRetiredSettings, isHudEnabled, normalizeDockPlacement, storedPinnedActorId, storedPinnedLocked } from "../scripts/settings.mjs";
 
 function installSettings(values) {
   globalThis.game = {
@@ -51,4 +51,16 @@ test("dock placement maps legacy bottom/left values onto the three live modes", 
   assert.equal(normalizeDockPlacement("leftEdge"), "leftEdge");
   const source = readFileSync(new URL("../scripts/settings.mjs", import.meta.url), "utf8");
   assert.match(source, /max: 1\.5/);
+});
+
+test("leftover composer and tray settings are ignored without errors", () => {
+  globalThis.game = {
+    settings: {
+      get: (_module, key) => {
+        if (key === "spellcraftEnabled" || key === "trayEnabled") throw new Error("not registered");
+        return true;
+      }
+    }
+  };
+  assert.doesNotThrow(() => ignoreRetiredSettings());
 });

@@ -34,9 +34,7 @@ const runtimeScripts = [
   "crucible",
   "extras",
   "hud",
-  "importer",
-  "spellcraft",
-  "party"
+  "importer"
 ];
 mkdirSync(join(stage, "scripts"), { recursive: true });
 for (const entry of runtimeScripts) {
