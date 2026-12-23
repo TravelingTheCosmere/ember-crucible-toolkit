@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.4
+
+- Add an illustrated user guide at `docs/USER-GUIDE.md` covering setup, the dock, drawers, Party Panel, Macro Bar, Encounter Tray, Dice Panel, token hover, and the Ember Builder Importer.
+- Link the user guide from the README, and point the Separate tools link for the Spellcraft and Runesmith Composer to TravelingTheCosmere/emberwright.
+
 ## 0.6.3
 
 - Polish Command Dock, Command Dock: Ember, and the Encounter Tray with rounded frames, warmer obsidian surface depth, subtle beveled borders, pill-rounded Health and Morale bars, tactile resource pips, and clearer current-turn combatant hierarchy.

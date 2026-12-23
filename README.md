@@ -2,6 +2,8 @@
 
 Foundry VTT v14 (`14.371+`) HUD for the **Crucible `0.12.0`** system.
 
+**[User Guide](docs/USER-GUIDE.md)**: step-by-step instructions with screenshots.
+
 `ember-crucible-toolkit` is superseded. Install **Command Dock** for the Crucible HUD. Enable **Command Dock: Ember** as well for the Ember theme and the Ember Builder Importer.
 
 ## Install
@@ -47,7 +49,7 @@ Requires Command Dock. When enabled, the Ember theme becomes active. It also add
 
 ## Separate tools
 
-The Spellcraft and Runesmith Composer lives at [TravelingTheCosmere/ember-spellcraft-composer](https://github.com/TravelingTheCosmere/ember-spellcraft-composer).
+The Spellcraft and Runesmith Composer lives at [TravelingTheCosmere/emberwright](https://github.com/TravelingTheCosmere/emberwright).
 
 The standalone Ember Encounter Tray is superseded by the tray built into Command Dock. If that module is still active, Command Dock shows a one-time GM notice and leaves the built-in tray off so two trays do not render.
 
