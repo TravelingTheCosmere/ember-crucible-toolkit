@@ -29,12 +29,49 @@ export async function applyPortraitDrop(actor, payload, user = globalThis.game?.
   return { ok: false, reason: "unsupported" };
 }
 
+function normalizeDurationText(text) {
+  const trimmed = String(text ?? "").trim();
+  if (!trimmed || /^none$/i.test(trimmed)) return "";
+  if (/\bago\b/i.test(trimmed)) return "Expired";
+  if (/^0\s+rounds?$/i.test(trimmed)) return "This Round";
+  if (/^0\s+turns?$/i.test(trimmed)) return "This Turn";
+  return trimmed;
+}
+
+function formatUnit(count, rawUnit) {
+  const key = String(rawUnit ?? "").trim().toLowerCase();
+  if (!key) return String(count);
+  if (key === "round" || key === "rounds") return count === 1 ? "1 Round" : `${count} Rounds`;
+  if (key === "turn" || key === "turns") return count === 1 ? "1 Turn" : `${count} Turns`;
+  if (key === "second" || key === "seconds") return count === 1 ? "1 Second" : `${count} Seconds`;
+  if (key === "minute" || key === "minutes") return count === 1 ? "1 Minute" : `${count} Minutes`;
+  if (key === "hour" || key === "hours") return count === 1 ? "1 Hour" : `${count} Hours`;
+  return `${count} ${rawUnit}`;
+}
+
 export function durationLabel(effect) {
   const duration = effect?.duration ?? effect?.system?.duration;
-  if (!duration || typeof duration !== "object") return typeof duration === "string" ? duration : "";
-  if (typeof duration.label === "string" && duration.label) return duration.label;
-  const remaining = duration.remaining ?? duration.rounds ?? duration.turns ?? duration.value;
-  if (remaining == null || remaining === "") return "";
-  const units = duration.units || (duration.rounds != null ? "rounds" : duration.turns != null ? "turns" : "");
-  return units ? `${remaining} ${units}` : String(remaining);
+  if (!duration || typeof duration !== "object") {
+    return typeof duration === "string" ? normalizeDurationText(duration) : "";
+  }
+
+  const rawValue = duration.remaining ?? duration.rounds ?? duration.turns ?? duration.value;
+  if (rawValue != null && rawValue !== "") {
+    const numeric = Number(rawValue);
+    if (Number.isFinite(numeric)) {
+      const units = duration.units || (duration.rounds != null ? "rounds" : duration.turns != null ? "turns" : "");
+      const unitKey = String(units).trim().toLowerCase();
+      if (numeric < 0) return "Expired";
+      if (numeric === 0) {
+        if (unitKey === "turn" || unitKey === "turns") return "This Turn";
+        return "This Round";
+      }
+      return formatUnit(numeric, units);
+    }
+  }
+
+  if (typeof duration.label === "string" && duration.label) {
+    return normalizeDurationText(duration.label);
+  }
+  return "";
 }
