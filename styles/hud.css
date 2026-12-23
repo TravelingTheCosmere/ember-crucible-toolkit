@@ -49,6 +49,10 @@ body.ect-hud-active.ect-place-left #players {
   margin-left: 0;
 }
 
+#ui-bottom:has(#ect-dock) {
+  overflow: visible;
+}
+
 #ui-bottom #ect-dock.ect-ui-hidden {
   display: none;
 }
@@ -58,7 +62,7 @@ body.ect-hud-active.ect-place-left #players {
 .ect-dock.ect-left {
   position: fixed;
   left: 8px;
-  bottom: 8px;
+  bottom: 10px;
 }
 
 .ect-dock.ect-bottom-center {
@@ -70,7 +74,7 @@ body.ect-hud-active.ect-place-left #players {
 .ect-dock {
   position: fixed;
   left: 8px;
-  bottom: 8px;
+  bottom: 10px;
   z-index: 70;
   display: grid;
   grid-template-columns: 1.75rem 9rem 16.75rem 5.125rem minmax(19.125rem, auto);
@@ -90,18 +94,22 @@ body.ect-hud-active.ect-place-left #players {
   transform-origin: bottom center;
 }
 
+.ect-actor-controls,
 .ect-hero-picker {
   grid-column: 2 / span 4;
   grid-row: 1;
-  position: relative;
-  top: auto;
-  left: auto;
-  display: flex;
-  gap: 0.25rem;
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  display: flex !important;
   align-items: center;
-  min-height: 1.5rem;
-  padding: 0 0.25rem;
+  gap: 6px;
+  min-height: 26px !important;
+  height: 26px;
+  padding: 0 6px;
   pointer-events: auto;
+  flex-shrink: 0;
 }
 
 .ect-hero-picker select {
@@ -152,15 +160,19 @@ body.ect-hud-active.ect-place-left #players {
   object-fit: cover;
 }
 
+#ect-dock.ect-left,
+#ect-dock[data-placement="leftEdge"],
 .ect-dock.ect-left,
 .ect-dock[data-placement="leftEdge"] {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: none !important;
+  grid-template-rows: none !important;
+  gap: 8px;
   left: 10px;
   top: 56px;
   bottom: auto;
-  width: 268px;
+  width: 280px;
   height: auto;
   max-height: calc(100vh - 96px);
   overflow-x: hidden;
@@ -197,9 +209,19 @@ body.ect-hud-active.ect-place-left #players {
   width: 1.625rem;
 }
 
+#ect-dock[data-placement="leftEdge"] .ect-shortcuts,
 .ect-dock.ect-left .ect-shortcuts {
   grid-template-columns: repeat(7, 1fr);
   width: 100%;
+  margin-left: 0;
+}
+
+#ect-dock[data-placement="leftEdge"] .ect-macros,
+.ect-dock.ect-left .ect-macros {
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(2, 36px);
+  width: 100%;
+  height: auto;
   margin-left: 0;
 }
 
@@ -231,6 +253,11 @@ body.ect-hud-active.ect-place-left #players {
   min-width: 0;
   min-height: 0;
   pointer-events: auto;
+}
+
+.ect-dock > .ect-actor-controls,
+.ect-dock > .ect-hero-picker {
+  min-height: 26px !important;
 }
 
 .ect-plate {
@@ -286,15 +313,26 @@ body.ect-hud-active.ect-place-left #players {
   object-fit: contain;
 }
 
+#ect-dock .ect-panels button.ect-tab,
+.ect-dock .ect-panels button.ect-tab {
+  width: 42px !important;
+  height: 36px !important;
+  padding: 4px !important;
+}
+
+#ect-dock .ect-panels img,
+#ect-dock .ect-panels i,
 .ect-panels img,
 .ect-panels i {
-  width: 1.55rem;
-  height: 1.55rem;
-  font-size: 1.55rem;
-  line-height: 1.55rem;
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  min-height: 26px !important;
+  font-size: 26px;
+  line-height: 26px;
   object-fit: contain;
   opacity: 1;
-  filter: brightness(1.35) contrast(1.15);
+  filter: brightness(1.4) contrast(1.15);
 }
 
 .ect-portrait {
@@ -552,7 +590,7 @@ body.ect-hud-active.ect-place-left #players {
   display: flex;
   gap: 0.125rem;
   align-items: stretch;
-  height: 2.5rem;
+  height: 36px;
   margin-left: 0.5rem;
   padding: 0 var(--ect-unit);
 }
@@ -577,11 +615,13 @@ body.ect-hud-active.ect-place-left #players {
 .ect-panels button:hover img,
 .ect-panels button:focus-visible img,
 .ect-panels button[aria-expanded="true"] img,
+.ect-panels button.is-active img,
 .ect-panels button:hover i,
 .ect-panels button:focus-visible i,
-.ect-panels button[aria-expanded="true"] i {
+.ect-panels button[aria-expanded="true"] i,
+.ect-panels button.is-active i {
   opacity: 1;
-  filter: brightness(1.5) contrast(1.15);
+  filter: brightness(1.6) contrast(1.15);
 }
 
 .ect-party-tab.lit,
@@ -999,6 +1039,10 @@ body.ect-hud-active.ect-place-left #players {
 
 .skill-row:hover .skill-attr,
 .skill-row:focus-visible .skill-attr { opacity: 1; }
+
+.sb-chip.strike {
+  cursor: pointer;
+}
 
 .sb-chip {
   padding: 0 0.3rem;

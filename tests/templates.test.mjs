@@ -258,6 +258,10 @@ test("dock part is a multi-root Foundry part and hero portraits render vitals", 
   assert.doesNotMatch(render(dockSource, partyContext(null)), /class="ect-vitals"/);
 });
 
+test("attack strike chips are buttons that use the weapon item", () => {
+  assert.match(panelSource, /class="sb-chip strike" data-action="useItem"/);
+});
+
 test("panel part always renders one section, including when closed", () => {
   const cases = [
     heroContext(null),
