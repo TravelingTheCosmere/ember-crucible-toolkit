@@ -23,9 +23,6 @@
   {{#if snapshot}}
   <img src="{{snapshot.img}}" alt="">
   <div class="ect-portrait-name">{{snapshot.name}}</div>
-  {{else if partyMode}}
-  <div class="ect-portrait-name">{{party.name}}</div>
-  <i class="fa-solid fa-people-group"></i>
   <div class="ect-portrait-overlay">
     <div class="ect-vitals">
       <button type="button" class="ect-vital health" data-action="adjustResource" data-resource="health" style="--fill: {{snapshot.resources.health.pct}}%">
@@ -53,6 +50,9 @@
     </ul>
     {{/if}}
   </div>
+  {{else if partyMode}}
+  <div class="ect-portrait-name">{{party.name}}</div>
+  <i class="fa-solid fa-people-group"></i>
   {{else}}
   <i class="fa-solid fa-user"></i>
   {{/if}}
