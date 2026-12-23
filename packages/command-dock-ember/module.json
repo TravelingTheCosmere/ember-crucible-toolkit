@@ -2,7 +2,7 @@
   "id": "command-dock-ember",
   "title": "Command Dock: Ember",
   "description": "Ember theme and Ember Builder Importer for Command Dock in Crucible worlds.",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "compatibility": {
     "minimum": "14.371",
     "verified": "14"
@@ -31,16 +31,27 @@
       {
         "id": "command-dock",
         "type": "module",
+        "manifest": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/latest/download/command-dock.json",
         "compatibility": {
           "minimum": "0.7.0"
+        }
+      }
+    ],
+    "systems": [
+      {
+        "id": "crucible",
+        "type": "system",
+        "compatibility": {
+          "minimum": "0.12.0"
         }
       }
     ]
   },
   "url": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit",
-  "manifest": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.7.0/command-dock-ember.json",
-  "download": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.7.0/command-dock-ember.zip",
+  "manifest": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/latest/download/command-dock-ember.json",
+  "download": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.7.1/command-dock-ember.zip",
   "readme": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/blob/main/README.md",
+  "changelog": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/blob/main/CHANGELOG.md",
   "bugs": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/issues",
   "license": "LICENSE",
   "socket": false
