@@ -27,7 +27,7 @@ export function hideHotbar() {
 export function dockScale() {
   const value = Number(getSetting(SETTINGS.dockScale, 1));
   if (!Number.isFinite(value)) return 1;
-  return Math.min(1.25, Math.max(0.75, value));
+  return Math.min(1.5, Math.max(0.75, value));
 }
 
 export function isExtrasIconsEnabled() {
@@ -50,8 +50,15 @@ export function dockFollowMode() {
   return getSetting(SETTINGS.dockFollow, "select");
 }
 
+export function normalizeDockPlacement(value) {
+  const raw = String(value ?? "").trim();
+  if (raw === "bottomCenter" || raw === "bottom-center") return "bottomCenter";
+  if (raw === "leftEdge" || raw === "left" || raw === "left-edge") return "leftEdge";
+  return "bottomLeft";
+}
+
 export function dockPlacement() {
-  return getSetting(SETTINGS.dockPlacement, "bottom");
+  return normalizeDockPlacement(getSetting(SETTINGS.dockPlacement, "bottomLeft"));
 }
 
 export function storedPinnedActorId() {
@@ -144,10 +151,11 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
     scope: "client",
     config: true,
     type: String,
-    default: "bottom",
+    default: "bottomLeft",
     choices: {
-      bottom: "ECT.Setting.Placement.Bottom",
-      left: "ECT.Setting.Placement.Left"
+      bottomLeft: "ECT.Setting.Placement.BottomLeft",
+      bottomCenter: "ECT.Setting.Placement.BottomCenter",
+      leftEdge: "ECT.Setting.Placement.LeftEdge"
     },
     onChange: () => onHudChange?.()
   });
@@ -169,7 +177,7 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
     config: true,
     type: Number,
     default: 1,
-    range: { min: 0.75, max: 1.25, step: 0.05 },
+    range: { min: 0.75, max: 1.5, step: 0.05 },
     onChange: () => onHudChange?.()
   });
 

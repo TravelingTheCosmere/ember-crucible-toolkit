@@ -145,11 +145,16 @@ test("macro bar slots are 2.5rem with icon, key badge, and tooltip markup", () =
 });
 
 test("dock CSS keeps panel coordinates independent of a transform containing block", () => {
-  assert.match(cssSource, /\.ect-dock \{[\s\S]*zoom: var\(--ect-scale/);
-  assert.doesNotMatch(cssSource, /\.ect-dock \{[\s\S]*transform: scale/);
+  const dockRule = cssSource.match(/\.ect-dock \{\n(?:.*\n)*?\}/)?.[0] ?? "";
+  assert.match(dockRule, /zoom: var\(--ect-scale/);
+  assert.doesNotMatch(dockRule, /transform:\s*scale/);
   assert.match(cssSource, /\.ect-panel \{\s*position: absolute;/);
   assert.match(cssSource, /body\.ect-hide-hotbar #hotbar \{\s*display: none !important;/);
   assert.match(cssSource, /body\.ect-hud-active #players/);
   assert.match(cssSource, /\.ect-dock\.ect-left > \.ect-rail \{ grid-column: 1; grid-row: 1; \}/);
   assert.match(cssSource, /\.ect-dock\.ect-left > \.ect-macros \{ grid-column: 1; grid-row: 8; \}/);
+  assert.match(cssSource, /\.ect-dock\.ect-left \{[\s\S]*left: 8px;/);
+  assert.match(cssSource, /\.ect-dock\.ect-bottom-center \{/);
+  assert.match(cssSource, /\.ect-corner\.tr \{[^}]*scaleX\(-1\)/);
+  assert.match(cssSource, /\.ect-corner\.br \{[^}]*scale\(-1\)/);
 });

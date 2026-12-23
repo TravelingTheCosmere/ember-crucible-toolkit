@@ -1,4 +1,8 @@
 <section class="ect-panel ect-plate" data-panel="{{openPanel}}" data-side="top" style="--cols: {{panelCols}}; --colw: {{panelColW}};" {{#unless openPanel}}hidden{{/unless}}>
+  <span class="ect-corner tl" aria-hidden="true"></span>
+  <span class="ect-corner tr" aria-hidden="true"></span>
+  <span class="ect-corner bl" aria-hidden="true"></span>
+  <span class="ect-corner br" aria-hidden="true"></span>
   <span class="sb-tail"></span>
   <header class="sb-head">
     <h2 class="sb-title">{{localize openPanelLabel}}</h2>
@@ -60,7 +64,7 @@
       <section class="sb-sect">
         <div class="sb-group"><span>{{this.label}}</span><span class="g-tag">{{this.rows.length}}</span></div>
         {{#each this.rows}}
-        <button type="button" class="skill-row sb-row" data-skill="{{this.id}}" data-action="rollSkill" data-search="{{this.label}}">
+        <button type="button" class="skill-row sb-row" draggable="true" data-drag='{"type":"Skill","skill":"{{this.id}}"}' data-skill="{{this.id}}" data-action="rollSkill" data-search="{{this.label}}">
           <span class="ect-skill-icon"><img src="{{this.icon}}" alt=""></span>
           <span class="skill-mod">{{this.score}}</span>
           <span class="skill-name">{{this.label}}</span>
@@ -82,7 +86,7 @@
       <div class="sb-pin">
         <div class="sb-group"><span>{{localize "ECT.Dock.DefaultActions"}}</span></div>
         {{#each snapshot.defaultActions}}
-        <button type="button" class="sb-row" data-action-id="{{this.actionKey}}" data-action="useActorAction" data-search="{{this.name}}">
+        <button type="button" class="sb-row" draggable="true" data-drag='{"type":"Action","actionId":"{{this.actionKey}}"}' data-action-id="{{this.actionKey}}" data-action="useActorAction" data-search="{{this.name}}">
           <span class="sb-art"><img src="{{this.img}}" alt=""></span>
           <span class="sb-name">{{this.name}}</span>
           {{#if this.costLabel}}<span class="sb-chip">{{this.costLabel}}</span>{{/if}}
@@ -93,7 +97,7 @@
         <section class="sb-sect">
           <div class="sb-group"><span>{{localize "ECT.Dock.TalentsSpells"}}</span></div>
           {{#each snapshot.actions}}
-          <button type="button" class="sb-row" data-item-id="{{this.itemId}}" data-action-id="{{this.actionKey}}" data-action="useItem" data-search="{{this.name}}">
+          <button type="button" class="sb-row" draggable="true" data-drag='{"type":"Action","actionId":"{{this.actionKey}}","itemId":"{{this.itemId}}"}' data-item-id="{{this.itemId}}" data-action-id="{{this.actionKey}}" data-action="useItem" data-search="{{this.name}}">
             <span class="sb-art"><img src="{{this.img}}" alt=""></span>
             <span class="sb-name">{{this.name}}</span>
             {{#if this.costLabel}}<span class="sb-chip">{{this.costLabel}}</span>{{/if}}
@@ -103,7 +107,7 @@
         <section class="sb-sect">
           <div class="sb-group"><span>{{localize "ECT.Dock.Talents"}}</span></div>
           {{#each snapshot.talents}}
-          <button type="button" class="sb-row" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-action="useItem" data-search="{{this.name}}">
+          <button type="button" class="sb-row" draggable="true" data-drag='{"type":"Item","id":"{{this.id}}","uuid":"{{this.uuid}}"}' data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-action="useItem" data-search="{{this.name}}">
             <span class="sb-art"><img src="{{this.img}}" alt=""></span>
             <span class="sb-name">{{this.name}}</span>
           </button>
@@ -112,7 +116,7 @@
         <section class="sb-sect">
           <div class="sb-group"><span>{{localize "ECT.Dock.Reactions"}}</span></div>
           {{#each snapshot.reactions}}
-          <button type="button" class="sb-row" data-item-id="{{this.itemId}}" data-action-id="{{this.actionKey}}" data-action="useActorAction" data-search="{{this.name}}">
+          <button type="button" class="sb-row" draggable="true" data-drag='{"type":"Action","actionId":"{{this.actionKey}}","itemId":"{{this.itemId}}"}' data-item-id="{{this.itemId}}" data-action-id="{{this.actionKey}}" data-action="useActorAction" data-search="{{this.name}}">
             <span class="sb-name">{{this.name}}</span>
             <span class="sb-chip">R</span>
           </button>
@@ -121,7 +125,7 @@
         <section class="sb-sect">
           <div class="sb-group"><span>{{localize "ECT.Dock.Spells"}}</span></div>
           {{#each snapshot.spells}}
-          <button type="button" class="sb-row" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-action="useItem" data-search="{{this.name}}">
+          <button type="button" class="sb-row" draggable="true" data-drag='{"type":"Item","id":"{{this.id}}","uuid":"{{this.uuid}}"}' data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-action="useItem" data-search="{{this.name}}">
             <span class="sb-art"><img src="{{this.img}}" alt=""></span>
             <span class="sb-name">{{this.name}}</span>
           </button>
@@ -135,7 +139,7 @@
     <div class="attacks-cols">
       {{#each snapshot.attacks}}
       <div class="sb-item">
-        <button type="button" class="sb-row" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-action="useItem" data-search="{{this.name}}">
+        <button type="button" class="sb-row" draggable="true" data-drag='{"type":"Item","id":"{{this.id}}","uuid":"{{this.uuid}}","itemType":"weapon"}' data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-action="useItem" data-search="{{this.name}}">
           <span class="sb-art"><img src="{{this.img}}" alt=""></span>
           <span class="sb-name">{{this.name}}</span>
         </button>
@@ -153,7 +157,7 @@
     {{#if panelGear}}
     <div class="gear-cols">
       {{#each snapshot.gear}}
-      <div class="sb-row gear-row" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-search="{{this.name}}">
+      <div class="sb-row gear-row" draggable="true" data-drag='{"type":"Item","id":"{{this.id}}","uuid":"{{this.uuid}}"}' data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-search="{{this.name}}">
         <span class="sb-art"><img src="{{this.img}}" alt=""></span>
         <button type="button" class="sb-name" data-action="useItem" data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}">{{this.name}}</button>
         <span class="gear-step">

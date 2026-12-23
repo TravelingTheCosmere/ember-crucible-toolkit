@@ -1,9 +1,16 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../const.mjs";
 import { adaptActor } from "../crucible/adapter.mjs";
-import { DEFENSE_HEX, TAB_ICONS } from "../extras/icon-data.mjs";
+import { DEFENSE_HEX, HUD_TAB_ICONS, TAB_ICONS } from "../extras/icon-data.mjs";
 import { iconUrl, skillIcon } from "../extras/icons.mjs";
 import { dockPlacement, dockScale, hideHotbar, isImporterEnabled } from "../settings.mjs";
 import { abilityCheckBonus, saveCheckSpec, useActorAction, useHudItem } from "./actions.mjs";
+import {
+  executeHudDrop,
+  macroForPayload,
+  normalizeDropPayload,
+  parseDragEventData,
+  shortcutFromPayload
+} from "./dnd.mjs";
 import {
   dockActorLocked,
   ownedHeroes,
@@ -35,11 +42,11 @@ function localizeActionName(name) {
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 const PANELS = [
-  { key: "attacks", icon: "fa-khanda", img: TAB_ICONS.inventory, label: "ECT.Dock.Panels.Attacks", hint: "ECT.Dock.Panels.AttacksHint", cols: 2, colw: "21rem" },
-  { key: "actions", icon: "fa-burst", img: TAB_ICONS.actions, label: "ECT.Dock.Panels.Actions", hint: "ECT.Dock.Panels.ActionsHint", cols: 2, colw: "19rem" },
-  { key: "skills", icon: "fa-list-check", img: TAB_ICONS.skills, label: "ECT.Dock.Panels.Skills", hint: "ECT.Dock.Panels.SkillsHint", cols: 3, colw: "13rem" },
-  { key: "gear", icon: "fa-suitcase", img: TAB_ICONS.inventory, label: "ECT.Dock.Panels.Gear", hint: "ECT.Dock.Panels.GearHint", cols: 2, colw: "22rem" },
-  { key: "extras", icon: "fa-ellipsis", img: TAB_ICONS.effects, label: "ECT.Dock.Panels.Extras", hint: "ECT.Dock.Panels.ExtrasHint", cols: 2, colw: "24rem" }
+  { key: "attacks", icon: "fa-khanda", img: HUD_TAB_ICONS.attacks, label: "ECT.Dock.Panels.Attacks", hint: "ECT.Dock.Panels.AttacksHint", cols: 2, colw: "21rem" },
+  { key: "actions", icon: "fa-burst", img: HUD_TAB_ICONS.actions, label: "ECT.Dock.Panels.Actions", hint: "ECT.Dock.Panels.ActionsHint", cols: 2, colw: "19rem" },
+  { key: "skills", icon: "fa-list-check", img: HUD_TAB_ICONS.skills, label: "ECT.Dock.Panels.Skills", hint: "ECT.Dock.Panels.SkillsHint", cols: 3, colw: "13rem" },
+  { key: "gear", icon: "fa-suitcase", img: HUD_TAB_ICONS.gear, label: "ECT.Dock.Panels.Gear", hint: "ECT.Dock.Panels.GearHint", cols: 2, colw: "22rem" },
+  { key: "extras", icon: "fa-ellipsis", img: HUD_TAB_ICONS.extras, label: "ECT.Dock.Panels.Extras", hint: "ECT.Dock.Panels.ExtrasHint", cols: 2, colw: "24rem" }
 ];
 
 const PANEL_LAYOUT = Object.fromEntries(PANELS.map((panel) => [panel.key, panel]));
@@ -103,6 +110,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       pickActor: EmberDock.#onPickActor,
       adjustQty: EmberDock.#onAdjustQty,
       useMacro: EmberDock.#onUseMacro,
+      useShortcut: EmberDock.#onUseShortcut,
       cyclePace: EmberDock.#onCyclePace,
       openPartySheet: EmberDock.#onOpenPartySheet,
       partyRecover: EmberDock.#onPartyRecover,
@@ -163,8 +171,8 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     if (party) {
       panels.push({
         key: "party",
-        icon: "fa-people-group",
-        img: "",
+        icon: "fa-users",
+        img: HUD_TAB_ICONS.party,
         label: "ECT.Dock.Panels.Party",
         hint: "ECT.Dock.Panels.PartyHint",
         cols: 2,
@@ -222,8 +230,14 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onRender(context, options);
     this.#mountInUiBottom();
     this.element.dataset.actorId = context.actor?.id ?? "";
-    this.element.classList.toggle("ect-left", dockPlacement() === "left");
+    const placement = dockPlacement();
+    this.element.classList.toggle("ect-left", placement === "leftEdge");
+    this.element.classList.toggle("ect-bottom-left", placement === "bottomLeft");
+    this.element.classList.toggle("ect-bottom-center", placement === "bottomCenter");
+    document.body?.classList.toggle("ect-place-left", placement === "leftEdge");
+    document.body?.classList.toggle("ect-place-center", placement === "bottomCenter");
     this.element.style.setProperty("--ect-scale", String(dockScale()));
+    this.element.style.setProperty("--ect-dock-half", `${Math.round((this.element.offsetWidth || 0) / 2)}px`);
     this.#bindHeroPicker();
     this.element.classList.toggle("ect-party-controlled", Boolean(context.partyControlled));
     this.element.classList.toggle("ect-party-mode", Boolean(context.partyMode));
@@ -231,6 +245,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#syncChrome();
     this.#placePanel();
     this.#bindSearch();
+    this.#bindDragDrop();
   }
 
   #mountInUiBottom() {
@@ -270,7 +285,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     const tabBox = tab.getBoundingClientRect();
     const width = panel.offsetWidth;
     panel.style.position = "absolute";
-    if (dockPlacement() === "left") {
+    if (dockPlacement() === "leftEdge") {
       const top = (tabBox.top - dockBox.top) / scale;
       panel.style.left = `${this.element.offsetWidth + 8}px`;
       panel.style.top = `${Math.max(0, top)}px`;
@@ -315,6 +330,30 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
           img: route(skillIcon(ref.skill))
         };
       }
+      if (ref.kind === "macro") {
+        const macro = game.macros?.get(ref.id);
+        return {
+          index,
+          kind: "macro",
+          macroId: ref.id,
+          name: macro?.name ?? "Macro",
+          img: macro?.img ? route(macro.img) : route("icons/svg/dice-target.svg")
+        };
+      }
+      if (ref.kind === "action") {
+        const item = snapshot.items.find((row) => row.id === ref.itemId);
+        const action = snapshot.defaultActions.find((row) => row.actionKey === ref.actionId || row.id === ref.actionId)
+          ?? snapshot.actions.find((row) => row.actionKey === ref.actionId)
+          ?? snapshot.reactions.find((row) => row.actionKey === ref.actionId);
+        return {
+          index,
+          kind: "action",
+          actionId: ref.actionId,
+          itemId: ref.itemId ?? "",
+          name: action?.name ?? item?.name ?? ref.actionId,
+          img: route(action?.img || item?.img) || route("icons/svg/aura.svg")
+        };
+      }
       const item = snapshot.items.find((row) => row.id === ref.id);
       return {
         index,
@@ -333,11 +372,85 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       const macro = game.user?.getHotbarMacros?.()?.[index]?.macro;
       return {
         key,
+        slot: index + 1,
         id: macro?.id ?? "",
         name: macro?.name ?? "",
         img: macro?.img ? route(macro.img) : ""
       };
     });
+  }
+
+  #bindDragDrop() {
+    const root = this.element;
+    if (root.dataset.dndBound === "true") {
+      // Rebind after each render because the previous nodes were replaced.
+    }
+    root.dataset.dndBound = "true";
+    for (const slot of root.querySelectorAll(".ect-macro, .ect-slot")) {
+      slot.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        slot.classList.add("ect-drop-target");
+      });
+      slot.addEventListener("dragleave", () => slot.classList.remove("ect-drop-target"));
+      slot.addEventListener("drop", (event) => this.#onDrop(event, slot));
+      slot.addEventListener("contextmenu", (event) => this.#onClearSlot(event, slot));
+      if (slot.classList.contains("ect-macro") && slot.dataset.macro) {
+        slot.setAttribute("draggable", "true");
+        slot.addEventListener("dragstart", (event) => {
+          const payload = { type: "Macro", id: slot.dataset.macro, uuid: game.macros.get(slot.dataset.macro)?.uuid ?? "", fromSlot: Number(slot.dataset.slot) };
+          event.dataTransfer?.setData("text/plain", JSON.stringify(payload));
+        });
+      }
+    }
+    for (const row of root.querySelectorAll(".ect-panel [data-drag]")) {
+      row.setAttribute("draggable", "true");
+      row.addEventListener("dragstart", (event) => {
+        event.dataTransfer?.setData("text/plain", row.dataset.drag);
+      });
+    }
+  }
+
+  async #onDrop(event, slot) {
+    event.preventDefault();
+    slot.classList.remove("ect-drop-target");
+    const payload = normalizeDropPayload(parseDragEventData(event));
+    if (!payload) return;
+    if (slot.classList.contains("ect-macro")) {
+      const hotbarSlot = Number(slot.dataset.slot);
+      if (payload.fromSlot && payload.fromSlot !== hotbarSlot) {
+        const moving = game.user.getHotbarMacros?.()?.[payload.fromSlot - 1]?.macro ?? null;
+        const target = game.user.getHotbarMacros?.()?.[hotbarSlot - 1]?.macro ?? null;
+        await game.user.assignHotbarMacro(moving, hotbarSlot);
+        await game.user.assignHotbarMacro(target, payload.fromSlot);
+      } else {
+        const macro = await macroForPayload(payload);
+        if (macro) await game.user.assignHotbarMacro(macro, hotbarSlot);
+      }
+      this.render();
+      return;
+    }
+    const actor = resolveDockActor();
+    if (!actor?.isOwner) return;
+    const stored = [...(actor.getFlag(MODULE_ID, `shortcuts.${game.user.id}`) ?? [])];
+    stored[Number(slot.dataset.slot)] = shortcutFromPayload(payload);
+    await actor.setFlag(MODULE_ID, `shortcuts.${game.user.id}`, stored);
+    this.render();
+  }
+
+  async #onClearSlot(event, slot) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (slot.classList.contains("ect-macro")) {
+      await game.user.assignHotbarMacro(null, Number(slot.dataset.slot));
+      this.render();
+      return;
+    }
+    const actor = resolveDockActor();
+    if (!actor?.isOwner) return;
+    const stored = [...(actor.getFlag(MODULE_ID, `shortcuts.${game.user.id}`) ?? [])];
+    stored[Number(slot.dataset.slot)] = null;
+    await actor.setFlag(MODULE_ID, `shortcuts.${game.user.id}`, stored);
+    this.render();
   }
 
   static #onTogglePanel(_event, target) {
@@ -455,6 +568,14 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     if (macro) await macro.execute();
   }
 
+  static async #onUseShortcut(_event, target) {
+    const actor = resolveDockActor();
+    const stored = actor?.getFlag(MODULE_ID, `shortcuts.${game.user.id}`) ?? [];
+    const ref = stored[Number(target.dataset.slot)];
+    if (!ref) return;
+    await executeHudDrop(ref.kind === "skill" ? { type: "Skill", skill: ref.skill } : ref.kind === "macro" ? { type: "Macro", id: ref.id, uuid: ref.uuid } : ref.kind === "action" ? { type: "Action", actionId: ref.actionId, itemId: ref.itemId } : { type: "Item", id: ref.id, uuid: ref.uuid });
+  }
+
   static async #onCyclePace() {
     const party = resolvePartyActor();
     if (!party || !(game.user.isGM || party.isOwner)) return;
@@ -531,6 +652,8 @@ let dock = null;
 export function getDock() {
   return dock;
 }
+
+export { executeHudDrop };
 
 export function syncHotbarVisibility() {
   document.body?.classList.toggle("ect-hide-hotbar", Boolean(getDock()) && hideHotbar());
