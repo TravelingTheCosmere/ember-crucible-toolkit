@@ -54,6 +54,14 @@ export function dockPlacement() {
   return getSetting(SETTINGS.dockPlacement, "bottom");
 }
 
+export function storedPinnedActorId() {
+  return getSetting(SETTINGS.pinnedActorId, "") || "";
+}
+
+export function storedPinnedLocked() {
+  return getSetting(SETTINGS.pinnedLocked, false) === true;
+}
+
 export function registerSettings({ onHudChange, onChatChange } = {}) {
   game.settings.register(MODULE_ID, SETTINGS.hudEnabled, {
     name: "ECT.Setting.Hud.Name",
@@ -163,5 +171,23 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
     default: 1,
     range: { min: 0.75, max: 1.25, step: 0.05 },
     onChange: () => onHudChange?.()
+  });
+
+  game.settings.register(MODULE_ID, SETTINGS.pinnedActorId, {
+    name: "ECT.Setting.PinnedActor.Name",
+    hint: "ECT.Setting.PinnedActor.Hint",
+    scope: "client",
+    config: false,
+    type: String,
+    default: ""
+  });
+
+  game.settings.register(MODULE_ID, SETTINGS.pinnedLocked, {
+    name: "ECT.Setting.PinnedLocked.Name",
+    hint: "ECT.Setting.PinnedLocked.Hint",
+    scope: "client",
+    config: false,
+    type: Boolean,
+    default: false
   });
 }

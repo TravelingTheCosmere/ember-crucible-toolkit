@@ -2,8 +2,19 @@ import { MODULE_ID, TEMPLATE_ROOT } from "../const.mjs";
 import { adaptActor } from "../crucible/adapter.mjs";
 import { DEFENSE_HEX, TAB_ICONS } from "../extras/icon-data.mjs";
 import { iconUrl, skillIcon } from "../extras/icons.mjs";
-import { dockScale, hideHotbar, isImporterEnabled } from "../settings.mjs";
-import { ownedHeroes, partyTokenControlled, pinDockActor, pinnedDockActorId, resolveDockActor, resolvePartyActor } from "./actor.mjs";
+import { dockPlacement, dockScale, hideHotbar, isImporterEnabled } from "../settings.mjs";
+import { abilityCheckBonus, saveCheckSpec, useActorAction, useHudItem } from "./actions.mjs";
+import {
+  dockActorLocked,
+  ownedHeroes,
+  partyTokenControlled,
+  pinDockActor,
+  pinnedDockActorId,
+  resolveDockActor,
+  resolvePartyActor,
+  setDockLocked
+} from "./actor.mjs";
+import { nextTravelPace, partyMemberRows, partyTravel } from "./model.mjs";
 
 function pickerHeroes() {
   if (game.user?.isGM) {
@@ -13,7 +24,13 @@ function pickerHeroes() {
   }
   return ownedHeroes();
 }
-import { nextTravelPace, partyMemberRows, partyTravel } from "./model.mjs";
+
+function localizeActionName(name) {
+  if (!name || typeof name !== "string") return name ?? "";
+  if (!name.includes(".")) return name;
+  const localized = game.i18n?.localize?.(name);
+  return localized && localized !== name ? localized : name;
+}
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -27,7 +44,7 @@ const PANELS = [
 
 const PANEL_LAYOUT = Object.fromEntries(PANELS.map((panel) => [panel.key, panel]));
 
-async function rollStandardCheck(actor, type, bonus, flavor) {
+async function rollStandardCheck(actor, type, bonus, flavor, dc = null) {
   const Check = globalThis.crucible?.api?.dice?.StandardCheck;
   if (!Check) {
     actor.sheet?.render(true);
@@ -38,7 +55,7 @@ async function rollStandardCheck(actor, type, bonus, flavor) {
     ability: Number(bonus) || 0,
     skill: 0,
     type,
-    dc: game.user?.isGM ? 15 : null
+    dc: dc ?? (game.user?.isGM ? 15 : null)
   });
   if (typeof check.dialog === "function") {
     const chosen = await check.dialog({ flavor, configurable: true });
@@ -78,6 +95,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       rollAbility: EmberDock.#onRollAbility,
       rollSave: EmberDock.#onRollSave,
       useItem: EmberDock.#onUseItem,
+      useActorAction: EmberDock.#onUseActorAction,
       adjustResource: EmberDock.#onAdjustResource,
       rollDie: EmberDock.#onRollDie,
       openImporter: EmberDock.#onOpenImporter,
@@ -90,7 +108,8 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       partyRecover: EmberDock.#onPartyRecover,
       partyRest: EmberDock.#onPartyRest,
       openMemberSheet: EmberDock.#onOpenMemberSheet,
-      pinMember: EmberDock.#onPinMember
+      pinMember: EmberDock.#onPinMember,
+      toggleLock: EmberDock.#onToggleLock
     }
   };
 
@@ -123,8 +142,11 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
         group.rows = group.rows.map((row) => ({ ...row, icon: route(skillIcon(row.id)) }));
       }
       for (const item of snapshot.items) item.img = route(item.img) || item.img;
-      for (const list of [snapshot.attacks, snapshot.talents, snapshot.spells, snapshot.gear, snapshot.actions, snapshot.reactions]) {
-        for (const row of list) row.img = route(row.img) || row.img;
+      for (const list of [snapshot.attacks, snapshot.talents, snapshot.spells, snapshot.gear, snapshot.actions, snapshot.reactions, snapshot.defaultActions]) {
+        for (const row of list) {
+          row.img = route(row.img) || row.img;
+          if (row.name) row.name = localizeActionName(row.name);
+        }
       }
       for (const condition of snapshot.conditions) {
         const status = CONFIG.statusEffects?.find?.((entry) => entry.id === condition.id);
@@ -185,7 +207,10 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       defenseHex: Object.fromEntries(Object.entries(DEFENSE_HEX).map(([key, path]) => [key, route(path)])),
       importerEnabled: isImporterEnabled(),
       heroes: pickerHeroes().map((hero) => ({ id: hero.id, name: hero.name, selected: hero.id === actor?.id })),
+      ownedStrip: !snapshot ? ownedHeroes().map((hero) => ({ id: hero.id, name: hero.name, img: route(hero.img) || hero.img || "" })) : [],
       showHeroPicker: !snapshot || pickerHeroes().length > 1 || Boolean(game.user?.isGM),
+      actorLocked: dockActorLocked(),
+      canLock: Boolean(actor && actor.type !== "group"),
       shortcuts: this.#shortcuts(actor, snapshot),
       macros: this.#macros()
     };
@@ -193,14 +218,44 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _onRender(context, options) {
     super._onRender(context, options);
+    this.#mountInUiBottom();
     this.element.dataset.actorId = context.actor?.id ?? "";
-    this.element.classList.toggle("ect-left", game.settings.get(MODULE_ID, "dockPlacement") === "left");
+    this.element.classList.toggle("ect-left", dockPlacement() === "left");
     this.element.style.setProperty("--ect-scale", String(dockScale()));
     this.#bindHeroPicker();
     this.element.classList.toggle("ect-party-controlled", Boolean(context.partyControlled));
     this.element.classList.toggle("ect-party-mode", Boolean(context.partyMode));
+    this.element.classList.toggle("ect-locked", Boolean(context.actorLocked));
+    this.#syncChrome();
     this.#placePanel();
     this.#bindSearch();
+  }
+
+  #mountInUiBottom() {
+    const host = document.getElementById("ui-bottom");
+    if (host && this.element.parentElement !== host) host.append(this.element);
+    this.#syncUiBottomVisibility();
+  }
+
+  #syncUiBottomVisibility() {
+    const host = document.getElementById("ui-bottom");
+    if (!host) {
+      this.element.hidden = false;
+      return;
+    }
+    const style = getComputedStyle(host);
+    const hidden = host.hidden || style.display === "none" || style.visibility === "hidden" || host.getAttribute("aria-hidden") === "true";
+    this.element.classList.toggle("ect-ui-hidden", hidden);
+  }
+
+  #syncChrome() {
+    const scale = dockScale();
+    document.body?.classList.toggle("ect-hud-active", true);
+    document.body?.classList.toggle("ect-hide-hotbar", hideHotbar());
+    document.body?.style.setProperty("--ect-scale", String(scale));
+    const box = this.element.getBoundingClientRect();
+    const clearance = Math.ceil((box.height || 0) + 12);
+    document.body?.style.setProperty("--ect-players-offset", `${clearance}px`);
   }
 
   #placePanel() {
@@ -208,13 +263,25 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!panel || !this.openPanel || panel.hidden) return;
     const tab = this.element.querySelector(`.ect-panels [data-panel="${this.openPanel}"]`);
     if (!tab) return;
+    const scale = dockScale() || 1;
     const dockBox = this.element.getBoundingClientRect();
     const tabBox = tab.getBoundingClientRect();
     const width = panel.offsetWidth;
-    const center = tabBox.left + tabBox.width / 2;
-    const left = Math.max(8, Math.min(window.innerWidth - width - 8, center - width / 2));
+    panel.style.position = "absolute";
+    if (dockPlacement() === "left") {
+      const top = (tabBox.top - dockBox.top) / scale;
+      panel.style.left = `${this.element.offsetWidth + 8}px`;
+      panel.style.top = `${Math.max(0, top)}px`;
+      panel.style.bottom = "auto";
+      panel.style.setProperty("--tail", `${tabBox.height / scale / 2}px`);
+      return;
+    }
+    const center = (tabBox.left + tabBox.width / 2 - dockBox.left) / scale;
+    const maxLeft = Math.max(0, (window.innerWidth - dockBox.left) / scale - width - 8);
+    const left = Math.max(8 - dockBox.left / scale, Math.min(maxLeft, center - width / 2));
     panel.style.left = `${left}px`;
-    panel.style.bottom = `${window.innerHeight - dockBox.top + 8}px`;
+    panel.style.top = "auto";
+    panel.style.bottom = "calc(100% + 8px)";
     panel.style.setProperty("--tail", `${center - left}px`);
   }
 
@@ -285,7 +352,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       await actor.rollAbility(ability, { dialog: true, chatMessage: true });
       return;
     }
-    const bonus = actor.system?.abilities?.[ability]?.value ?? 0;
+    const bonus = abilityCheckBonus(actor, ability);
     await rollStandardCheck(actor, ability, bonus, ability);
   }
 
@@ -297,8 +364,8 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       await actor.rollDefense(defense, { dialog: true, chatMessage: true });
       return;
     }
-    const bonus = actor.system?.defenses?.[defense]?.total ?? 0;
-    await rollStandardCheck(actor, defense, bonus, defense);
+    const spec = saveCheckSpec(actor, defense);
+    await rollStandardCheck(actor, defense, spec.bonus, defense, spec.dc);
   }
 
   static async #onRollSkill(_event, target) {
@@ -312,9 +379,18 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     const actor = resolveDockActor();
     const item = actor?.items.get(target.dataset.itemId);
     if (!item) return;
-    const action = item.system?.actions?.[0] ?? Object.values(item.system?.actions ?? {})[0];
-    if (action?.id && actor.useAction) await actor.useAction(action.id);
-    else item.sheet?.render(true);
+    await useHudItem(actor, item);
+  }
+
+  static async #onUseActorAction(_event, target) {
+    const actor = resolveDockActor();
+    const actionId = target.dataset.actionId;
+    if (!actor || !actionId) return;
+    const used = await useActorAction(actor, actionId, { dialog: true });
+    if (used) return;
+    const item = target.dataset.itemId ? actor.items?.get(target.dataset.itemId) : null;
+    if (item) item.sheet?.render(true);
+    else ui.notifications?.warn(game.i18n.localize("ECT.Dock.NoAction"));
   }
 
   static async #onAdjustResource(event, target) {
@@ -322,8 +398,14 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!actor?.isOwner) return;
     const resource = target.dataset.resource;
     const delta = event.button === 2 || target.dataset.delta === "-1" ? -1 : 1;
-    const current = actor.system.resources?.[resource]?.value ?? 0;
-    await actor.update({ [`system.resources.${resource}.value`]: current + delta });
+    if (typeof actor.alterResources === "function") {
+      await actor.alterResources({ [resource]: delta });
+      return;
+    }
+    const pool = actor.system.resources?.[resource] ?? {};
+    const max = pool.max == null ? Number.POSITIVE_INFINITY : Number(pool.max);
+    const next = Math.max(0, Math.min(max, (pool.value ?? 0) + delta));
+    await actor.update({ [`system.resources.${resource}.value`]: next });
   }
 
   static async #onRollDie(_event, target) {
@@ -355,7 +437,6 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
     pinDockActor(actor.id);
-    if (!game.user.isGM && actor.isOwner) await game.user.update({ character: actor.id });
     this.render();
   }
 
@@ -417,6 +498,16 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     pinDockActor(actor.id);
     this.render();
   }
+
+  static #onToggleLock() {
+    const actor = resolveDockActor();
+    if (dockActorLocked()) {
+      setDockLocked(false);
+    } else if (actor?.id) {
+      pinDockActor(actor.id, { locked: true });
+    }
+    this.render();
+  }
 }
 
 let dock = null;
@@ -425,16 +516,23 @@ export function getDock() {
   return dock;
 }
 
+export function syncHotbarVisibility() {
+  document.body?.classList.toggle("ect-hide-hotbar", Boolean(getDock()) && hideHotbar());
+  document.getElementById("hotbar")?.classList.toggle("ect-hotbar-hidden", Boolean(getDock()) && hideHotbar());
+}
+
 export async function renderDock() {
   if (!dock) dock = new EmberDock();
   await dock.render({ force: true });
-  document.getElementById("hotbar")?.classList.toggle("ect-hotbar-hidden", hideHotbar());
+  syncHotbarVisibility();
   return dock;
 }
 
 export async function closeDock() {
   if (!dock) return;
   await dock.close();
+  document.body?.classList.remove("ect-hide-hotbar", "ect-hud-active");
+  document.body?.style.removeProperty("--ect-players-offset");
   document.getElementById("hotbar")?.classList.remove("ect-hotbar-hidden");
   dock = null;
 }

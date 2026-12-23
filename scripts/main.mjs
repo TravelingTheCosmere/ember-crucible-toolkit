@@ -1,10 +1,13 @@
 import { FEATURES, MODULE_ID, TEMPLATE_ROOT } from "./const.mjs";
 import { watchMessage } from "./extras/chat.mjs";
 import { decorateOpenSheets, unwatchRoot, watchRoot } from "./extras/decorate.mjs";
-import { closeDock, getDock, renderDock } from "./hud/dock.mjs";
+import { restoreDockPin } from "./hud/actor.mjs";
+import { closeDock, getDock, renderDock, syncHotbarVisibility } from "./hud/dock.mjs";
 import { openImporter } from "./importer/app.mjs";
 import { registerFeature } from "./registry.mjs";
 import { isHudEnabled, registerSettings } from "./settings.mjs";
+
+let refreshTimer = null;
 
 async function syncHud() {
   if (game.system.id !== "crucible") return;
@@ -14,6 +17,15 @@ async function syncHud() {
   } catch (error) {
     console.error(`${MODULE_ID} | HUD render failed:`, error);
   }
+}
+
+function refreshDock() {
+  if (!isHudEnabled()) return;
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(() => {
+    getDock()?.render();
+    syncHotbarVisibility();
+  }, 50);
 }
 
 function addDirectoryButton(app, element) {
@@ -68,6 +80,7 @@ Hooks.once("ready", async () => {
     console.warn(`${MODULE_ID} | Requires the Crucible system.`);
     return;
   }
+  restoreDockPin();
   await syncHud();
   decorateOpenSheets();
 });
@@ -86,20 +99,30 @@ Hooks.on("closeApplicationV2", (app) => {
   if (app?.element instanceof HTMLElement) unwatchRoot(app.element);
 });
 
-Hooks.on("controlToken", () => {
-  if (isHudEnabled()) getDock()?.render();
-});
+const REFRESH_HOOKS = [
+  "controlToken",
+  "updateActor",
+  "createItem",
+  "updateItem",
+  "deleteItem",
+  "createActiveEffect",
+  "updateActiveEffect",
+  "deleteActiveEffect",
+  "updateUser",
+  "deleteActor",
+  "deleteToken",
+  "updateCombat",
+  "combatTurnChange",
+  "deleteCombat",
+  "canvasReady"
+];
 
-Hooks.on("updateActor", () => {
-  if (isHudEnabled()) getDock()?.render();
-});
+for (const hook of REFRESH_HOOKS) {
+  Hooks.on(hook, () => refreshDock());
+}
 
-Hooks.on("updateCombat", () => {
-  if (isHudEnabled()) getDock()?.render();
-});
-
-Hooks.on("canvasReady", () => {
-  if (isHudEnabled()) getDock()?.render();
+Hooks.on("renderHotbar", () => {
+  syncHotbarVisibility();
 });
 
 Hooks.on("ectOpenImporter", () => openImporter());

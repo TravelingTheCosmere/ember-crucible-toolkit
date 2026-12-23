@@ -86,7 +86,23 @@
     <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
     {{/each}}
   </select>
+  {{#if canLock}}
+  <button type="button" class="ect-lock{{#if actorLocked}} locked{{/if}}" data-action="toggleLock" aria-pressed="{{#if actorLocked}}true{{else}}false{{/if}}" title="{{localize 'ECT.Dock.LockActor'}}">
+    <i class="fa-solid {{#if actorLocked}}fa-lock{{else}}fa-lock-open{{/if}}"></i>
+  </button>
+  {{/if}}
 </label>
+{{/if}}
+
+{{#if ownedStrip.length}}
+<div class="ect-owned-strip" aria-label="{{localize 'ECT.Dock.OwnedHeroes'}}">
+  {{#each ownedStrip}}
+  <button type="button" data-action="pinMember" data-actor-id="{{this.id}}" title="{{this.name}}">
+    {{#if this.img}}<img src="{{this.img}}" alt="">{{/if}}
+    <span>{{this.name}}</span>
+  </button>
+  {{/each}}
+</div>
 {{/if}}
 
 <div class="ect-crest ect-plate">

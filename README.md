@@ -25,7 +25,7 @@ Manual install: unzip `ember-crucible-toolkit.zip` into `Data/modules/ember-cruc
 - Health, Wounds, Focus, and Action Points, plus active conditions
 - Five panels: Skills, Attacks, Actions, Gear, Extras
 - Shortcut slots, compact combat tracker, and a quick dice bar
-- Skill rolls call Crucible `actor.rollSkill`; item rows call `actor.useAction` when an action exists
+- Skill rolls call Crucible `actor.rollSkill`; weapon rows call the actor Strike action, and item rows call the live `actor.useAction` key
 
 ### Built-in extras
 

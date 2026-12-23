@@ -164,8 +164,9 @@ function heroContext(openPanel) {
     skillGroups: [],
     attacks: [],
     actions: [],
+    defaultActions: [{ actionKey: "strike", name: "Strike", img: "", costLabel: "" }],
     talents: [],
-    reactions: [],
+    reactions: [{ itemId: "t1", actionKey: "qd", name: "Quick Draw" }],
     spells: [],
     gear: []
   };

@@ -19,7 +19,7 @@ export function travelPaces() {
     .slice()
     .sort((a, b) => (a?.order ?? 0) - (b?.order ?? 0))
     .map((pace) => pace?.id ?? pace)
-    .filter((pace) => typeof pace === "string");
+    .filter((pace) => typeof pace === "string" && pace !== "hidden");
 }
 
 export function nextTravelPace(current) {
