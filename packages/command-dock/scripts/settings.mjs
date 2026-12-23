@@ -56,6 +56,38 @@ export function macroKeysEnabled() {
   return getSetting(SETTINGS.macroKeys, false) === true;
 }
 
+export function isHoverEnabled() {
+  return componentOn(SETTINGS.componentHover, SETTINGS.clientHover);
+}
+
+export function isDiceEnabled() {
+  return componentOn(SETTINGS.componentDice, SETTINGS.clientDice);
+}
+
+export function richTooltipsEnabled() {
+  return getSetting(SETTINGS.richTooltips, true) !== false;
+}
+
+export function dimUnaffordableEnabled() {
+  return getSetting(SETTINGS.dimUnaffordable, true) !== false;
+}
+
+export function hoverLineEnabled() {
+  return getSetting(SETTINGS.hoverLine, true) !== false;
+}
+
+export function hoverEnemiesWords() {
+  return getSetting(SETTINGS.hoverEnemiesWords, true) !== false;
+}
+
+export function healthWordSetting() {
+  return getSetting(SETTINGS.healthWords, "");
+}
+
+export function moraleWordSetting() {
+  return getSetting(SETTINGS.moraleWords, "");
+}
+
 export function isHudEnabled() {
   return isWorldHudEnabled() && isClientHudEnabled() && isDockComponentEnabled();
 }
@@ -234,7 +266,9 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
     [SETTINGS.componentDock, SETTINGS.clientDock, "ECT.Setting.Component.Dock", "ECT.Setting.Component.DockClient"],
     [SETTINGS.componentParty, SETTINGS.clientParty, "ECT.Setting.Component.Party", "ECT.Setting.Component.PartyClient"],
     [SETTINGS.componentTray, SETTINGS.clientTray, "ECT.Setting.Component.Tray", "ECT.Setting.Component.TrayClient"],
-    [SETTINGS.componentMacros, SETTINGS.clientMacros, "ECT.Setting.Component.Macros", "ECT.Setting.Component.MacrosClient"]
+    [SETTINGS.componentMacros, SETTINGS.clientMacros, "ECT.Setting.Component.Macros", "ECT.Setting.Component.MacrosClient"],
+    [SETTINGS.componentHover, SETTINGS.clientHover, "ECT.Setting.Component.Hover", "ECT.Setting.Component.HoverClient"],
+    [SETTINGS.componentDice, SETTINGS.clientDice, "ECT.Setting.Component.Dice", "ECT.Setting.Component.DiceClient"]
   ];
   for (const [worldKey, clientKey, worldName, clientName] of components) {
     game.settings.register(MODULE_ID, worldKey, {
@@ -279,5 +313,55 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
     config: false,
     type: Boolean,
     default: false
+  });
+  game.settings.register(MODULE_ID, SETTINGS.richTooltips, {
+    name: "ECT.Setting.RichTooltips.Name",
+    hint: "ECT.Setting.RichTooltips.Hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => onHudChange?.()
+  });
+  game.settings.register(MODULE_ID, SETTINGS.dimUnaffordable, {
+    name: "ECT.Setting.DimUnaffordable.Name",
+    hint: "ECT.Setting.DimUnaffordable.Hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => onHudChange?.()
+  });
+  game.settings.register(MODULE_ID, SETTINGS.hoverLine, {
+    name: "ECT.Setting.HoverLine.Name",
+    hint: "ECT.Setting.HoverLine.Hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true
+  });
+  game.settings.register(MODULE_ID, SETTINGS.hoverEnemiesWords, {
+    name: "ECT.Setting.HoverEnemies.Name",
+    hint: "ECT.Setting.HoverEnemies.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
+  });
+  game.settings.register(MODULE_ID, SETTINGS.healthWords, {
+    name: "ECT.Setting.HealthWords.Name",
+    hint: "ECT.Setting.HealthWords.Hint",
+    scope: "world",
+    config: true,
+    type: String,
+    default: ""
+  });
+  game.settings.register(MODULE_ID, SETTINGS.moraleWords, {
+    name: "ECT.Setting.MoraleWords.Name",
+    hint: "ECT.Setting.MoraleWords.Hint",
+    scope: "world",
+    config: true,
+    type: String,
+    default: ""
   });
 }

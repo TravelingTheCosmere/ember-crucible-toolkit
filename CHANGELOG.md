@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Add Encounter Tray initiative mode with round, Delay, Action Points, Heroism, Escalation, and GM turn buttons.
+- Make Action, Focus, and Heroism pips clickable, and add Delay when Crucible exposes it.
+- Add rich tooltips, unaffordable dimming, token hover, health status words, portrait drops, condition durations, and a dice panel.
+- Hide hidden combatants from players.
+
 ## 0.5.0
 
 - Fold the Ember Encounter Tray into Command Dock as a toggleable component, including Shift+T, the scene-control toggle, and the actorId fallback when no canvas is available.

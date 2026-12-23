@@ -74,7 +74,11 @@
         "Tray": "Components: Encounter Tray",
         "TrayClient": "Components: Show Encounter Tray",
         "Macros": "Components: Macro bar",
-        "MacrosClient": "Components: Show Macro bar"
+        "MacrosClient": "Components: Show Macro bar",
+        "Hover": "Components: Token Hover",
+        "HoverClient": "Components: Show Token Hover",
+        "Dice": "Components: Dice Panel",
+        "DiceClient": "Components: Show Dice Panel"
       },
       "TrayVisible": {
         "Name": "Show Encounter Tray",
@@ -83,6 +87,30 @@
       "MacroKeys": {
         "Name": "Macro Bar Number Keys",
         "Hint": "Let keys 1-0 trigger macro bar slots while the dock is shown. Off by default so it does not clash with the Foundry hotbar."
+      },
+      "RichTooltips": {
+        "Name": "Rich Dock Tooltips",
+        "Hint": "Show description, cost, range, reaction, and why an action cannot be used."
+      },
+      "DimUnaffordable": {
+        "Name": "Dim Unaffordable Actions",
+        "Hint": "Dim actions and shortcuts the actor cannot afford."
+      },
+      "HoverLine": {
+        "Name": "Hover Distance Line",
+        "Hint": "Draw a line from the selected token to the hovered token."
+      },
+      "HoverEnemies": {
+        "Name": "Enemy Hover As Words",
+        "Hint": "Show enemy Health and Morale as status words."
+      },
+      "HealthWords": {
+        "Name": "Health Status Words",
+        "Hint": "JSON list of min percent and label. Leave blank for the defaults."
+      },
+      "MoraleWords": {
+        "Name": "Morale Status Words",
+        "Hint": "JSON list of min percent and label. Leave blank for the defaults."
       }
     },
     "Dock": {
@@ -157,7 +185,15 @@
         "gear": "Gear",
         "extras": "Extras",
         "party": "Party"
-      }
+      },
+      "Delay": "Delay",
+      "CannotAfford": "Cannot use this right now.",
+      "ReactionOwnTurn": "A reaction cannot be used on your own turn.",
+      "NeedAction": "Not enough Action Points.",
+      "NeedFocus": "Not enough Focus.",
+      "NeedHeroism": "Not enough Heroism.",
+      "NotEquipped": "Not equipped.",
+      "NoUses": "Out of uses."
     },
     "Party": {
       "Pace": "Pace",
@@ -227,7 +263,17 @@
         "Name": "Toggle Encounter Tray",
         "Hint": "Show or hide the Encounter Tray."
       },
-      "StandaloneNotice": "The Encounter Tray is now built into Command Dock. Disable the standalone Ember Encounter Tray module. The built-in tray stays off while that module is active."
+      "StandaloneNotice": "The Encounter Tray is now built into Command Dock. Disable the standalone Ember Encounter Tray module. The built-in tray stays off while that module is active.",
+      "Round": "Round",
+      "Escalation": "Escalation",
+      "Heroism": "Heroism",
+      "Previous": "Previous turn",
+      "Next": "Next turn",
+      "Initiative": "Init",
+      "Delayed": "Delayed",
+      "Action": "AP",
+      "Current": "Current",
+      "NextTurn": "Next"
     }
   },
   "EET": {

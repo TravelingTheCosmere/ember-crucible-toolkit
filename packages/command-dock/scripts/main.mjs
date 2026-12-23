@@ -17,8 +17,16 @@ import {
   isTrayVisible,
   macroKeysEnabled,
   registerSettings,
-  standaloneTrayActive
+  standaloneTrayActive,
+  isHoverEnabled,
+  isDiceEnabled,
+  hoverLineEnabled,
+  hoverEnemiesWords,
+  healthWordSetting
 } from "./settings.mjs";
+import { bindHover } from "./hud/hover.mjs";
+import { parseHealthWords } from "./hud/health-words.mjs";
+import { closeDicePanel, renderDicePanel } from "./hud/dice.mjs";
 
 let refreshTimer = null;
 
@@ -110,7 +118,7 @@ function bindTrayHooks() {
     const root = html instanceof HTMLElement ? html : html?.[0];
     bindGroupPrompts(root);
   });
-  for (const hook of ["updateCombat", "combatStart", "createCombatant", "combatTurnChange", "deleteCombat", "updateCombatant", "deleteCombatant", "canvasTearDown"]) {
+  for (const hook of ["updateCombat", "combatRound", "combatStart", "createCombatant", "combatTurnChange", "deleteCombat", "updateCombatant", "deleteCombatant", "canvasTearDown"]) {
     Hooks.on(hook, () => refreshTraySoon());
   }
 }
@@ -165,6 +173,8 @@ Hooks.once("init", () => {
       syncHud();
       bindTrayHooks();
       syncTray();
+      syncHover();
+      syncDice();
     },
     onChatChange: () => ui.chat?.render()
   });
@@ -174,7 +184,8 @@ Hooks.once("init", () => {
   foundry.applications.handlebars.loadTemplates([
     `${TEMPLATE_ROOT}/hud/dock.hbs`,
     `${TEMPLATE_ROOT}/hud/panel.hbs`,
-    `${TEMPLATE_ROOT}/tray/tray.hbs`
+    `${TEMPLATE_ROOT}/tray/tray.hbs`,
+    `${TEMPLATE_ROOT}/hud/dice.hbs`
   ]);
   registerMacroKeys();
   registerApi();
@@ -194,8 +205,25 @@ Hooks.once("ready", async () => {
   bindTrayHooks();
   await syncTray();
   await noticeStandaloneTray();
+  await syncHover();
+  await syncDice();
   decorateOpenSheets();
 });
+
+async function syncHover() {
+  if (!isHoverEnabled()) return;
+  bindHover({
+    enabled: true,
+    showLine: hoverLineEnabled(),
+    enemiesAsWords: hoverEnemiesWords(),
+    words: parseHealthWords(healthWordSetting())
+  });
+}
+
+async function syncDice() {
+  if (isDiceEnabled()) await renderDicePanel();
+  else await closeDicePanel();
+}
 
 Hooks.on("renderChatMessageHTML", (message, html) => watchMessage(message, html));
 Hooks.on("renderApplicationV2", (app, element) => {
