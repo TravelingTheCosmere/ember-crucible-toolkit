@@ -8,8 +8,12 @@ import { isHudEnabled, registerSettings } from "./settings.mjs";
 
 async function syncHud() {
   if (game.system.id !== "crucible") return;
-  if (isHudEnabled()) await renderDock();
-  else await closeDock();
+  try {
+    if (isHudEnabled()) await renderDock();
+    else await closeDock();
+  } catch (error) {
+    console.error(`${MODULE_ID} | HUD render failed:`, error);
+  }
 }
 
 function addDirectoryButton(app, element) {

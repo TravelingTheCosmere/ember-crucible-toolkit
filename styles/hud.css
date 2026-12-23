@@ -534,6 +534,10 @@
   content: attr(data-key);
 }
 
+.ect-panel[hidden] {
+  display: none;
+}
+
 .ect-panel {
   position: fixed;
   z-index: 72;

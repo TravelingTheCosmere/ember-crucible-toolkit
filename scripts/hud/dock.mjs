@@ -87,7 +87,8 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static PARTS = {
     dock: {
-      template: `${TEMPLATE_ROOT}/hud/dock.hbs`
+      template: `${TEMPLATE_ROOT}/hud/dock.hbs`,
+      root: true
     },
     panel: {
       template: `${TEMPLATE_ROOT}/hud/panel.hbs`
@@ -192,7 +193,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
 
   #placePanel() {
     const panel = this.element.querySelector(".ect-panel");
-    if (!panel || !this.openPanel) return;
+    if (!panel || !this.openPanel || panel.hidden) return;
     const tab = this.element.querySelector(`.ect-panels [data-panel="${this.openPanel}"]`);
     if (!tab) return;
     const dockBox = this.element.getBoundingClientRect();

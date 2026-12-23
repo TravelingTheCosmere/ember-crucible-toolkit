@@ -1,5 +1,4 @@
-{{#if openPanel}}
-<section class="ect-panel ect-plate" data-panel="{{openPanel}}" data-side="top" style="--cols: {{panelCols}}; --colw: {{panelColW}};">
+<section class="ect-panel ect-plate" data-panel="{{openPanel}}" data-side="top" style="--cols: {{panelCols}}; --colw: {{panelColW}};" {{#unless openPanel}}hidden{{/unless}}>
   <span class="sb-tail"></span>
   <header class="sb-head">
     <h2 class="sb-title">{{localize openPanelLabel}}</h2>
@@ -12,6 +11,7 @@
     </button>
   </header>
   <div class="ect-panel-body">
+    {{#if openPanel}}
     {{#if panelParty}}
     {{#if party}}
     <div class="ect-party-drawer">
@@ -180,6 +180,6 @@
     {{else}}
     <p class="ect-empty">{{localize "ECT.Dock.NoActor"}}</p>
     {{/if}}
+    {{/if}}
   </div>
 </section>
-{{/if}}
