@@ -39,7 +39,7 @@ test("players see a read-only party strip", () => {
     userOwnsParty: true
   });
   assert.equal(model.readOnly, true);
-  assert.equal(model.rows.length, 1);
+  assert.deepEqual(model.rows.map((row) => row.id), ["hero-1", "foe-1"]);
   assert.equal(model.rows[0].canControl, false);
 });
 

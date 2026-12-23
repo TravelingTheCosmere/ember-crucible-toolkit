@@ -103,3 +103,10 @@
   color: var(--eet-ink-dim);
   font-size: 0.75rem;
 }
+
+.ect-tray-fallback {
+  position: fixed;
+  top: 12px;
+  z-index: 69;
+  padding: 0.25rem 0.5rem;
+}
