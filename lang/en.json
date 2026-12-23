@@ -90,6 +90,8 @@
       "NoScene": "No scene is being viewed - ask the GM to pull you to the scene",
       "RemoveCondition": "Remove this condition",
       "CannotToggleCondition": "Only the GM or an owner can remove that condition.",
+      "ConditionRemoved": "Condition removed.",
+      "ConditionRemoveFailed": "That condition could not be removed.",
       "ChooseTarget": "Choose target",
       "NoQuantity": "That item has no quantity to change.",
       "CannotAdjust": "That item count cannot be changed.",
