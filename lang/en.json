@@ -2,8 +2,12 @@
   "ECT": {
     "Setting": {
       "Hud": {
-        "Name": "Persistent Dock HUD",
-        "Hint": "Show the Crucible dock, panels, combat tracker, and dice bar."
+        "Name": "Allow Persistent Dock HUD in World",
+        "Hint": "GM switch for the Crucible dock. Players can still hide the dock for themselves."
+      },
+      "HudClient": {
+        "Name": "Show Persistent Dock HUD",
+        "Hint": "Show or hide the dock for this user. Applies immediately."
       },
       "Icons": {
         "Name": "Skill and Attribute Icons",
@@ -24,15 +28,24 @@
       "Follow": {
         "Name": "Dock Follows",
         "Hint": "Which actor the dock shows.",
-        "Select": "The token you control",
-        "Combat": "The current combatant",
-        "Character": "Your assigned character"
+        "Select": "Controlled token, then assigned character",
+        "Character": "Always my assigned character",
+        "Combat": "Active combatant, otherwise controlled token or assigned character",
+        "SelectOnly": "Controlled token only"
       },
       "Placement": {
         "Name": "Dock Placement",
         "Hint": "Where the dock sits on screen.",
         "Bottom": "Bottom",
         "Left": "Left edge"
+      },
+      "HideHotbar": {
+        "Name": "Hide Macro Hotbar",
+        "Hint": "Hide the Foundry macro hotbar while the dock is shown."
+      },
+      "Scale": {
+        "Name": "Dock Scale",
+        "Hint": "Scale the dock for this user."
       }
     },
     "Dock": {
