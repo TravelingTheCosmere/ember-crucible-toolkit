@@ -30,6 +30,10 @@ Existing `ember-crucible-toolkit` settings and actor flags are copied once into 
 - Persistent dock that follows the controlled token, current combatant, or assigned character
 - Crucible abilities, defenses, resources, actions, gear, and conditions
 - Party panel, shortcut slots, and macro bar
+- Encounter Tray for party members and the active or unstarted encounter, with a read-only player strip
+- Components settings so the GM can enable the Dock HUD, Party panel, Encounter Tray, and Macro bar, and each user can hide the ones the GM enabled
+- Shift+T and a scene-control toggle for the tray
+- Optional 1-0 keys for macro bar slots, off by default and active only while the dock is shown
 - Neutral Crucible theme by default
 - Adapter and theme registration API for a future system module
 
@@ -41,7 +45,7 @@ Requires Command Dock. When enabled, the Ember theme becomes active. It also add
 
 The Spellcraft and Runesmith Composer lives at [TravelingTheCosmere/ember-spellcraft-composer](https://github.com/TravelingTheCosmere/ember-spellcraft-composer).
 
-The Party and Encounter Tray lives at [TravelingTheCosmere/ember-encounter-tray](https://github.com/TravelingTheCosmere/ember-encounter-tray).
+The standalone Ember Encounter Tray is superseded by the tray built into Command Dock. If that module is still active, Command Dock shows a one-time GM notice and leaves the built-in tray off so two trays do not render.
 
 ## Development
 
