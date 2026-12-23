@@ -61,6 +61,9 @@ export async function removeCondition(actor, ids, user = globalThis.game?.user) 
   }
 
   const effect = findConditionEffect(actor, { conditionId, effectId });
+  if (effect && actor.effects?.get && !actor.effects.get(effect.id)) {
+    return true;
+  }
   try {
     if (effect?.delete) {
       await effect.delete();

@@ -31,10 +31,10 @@ export async function applyPortraitDrop(actor, payload, user = globalThis.game?.
 
 export function durationLabel(effect) {
   const duration = effect?.duration ?? effect?.system?.duration;
-  if (!duration) return "";
-  if (duration.label) return duration.label;
-  const remaining = duration.remaining ?? duration.value;
+  if (!duration || typeof duration !== "object") return typeof duration === "string" ? duration : "";
+  if (typeof duration.label === "string" && duration.label) return duration.label;
+  const remaining = duration.remaining ?? duration.rounds ?? duration.turns ?? duration.value;
   if (remaining == null || remaining === "") return "";
-  const units = duration.units ?? "";
+  const units = duration.units || (duration.rounds != null ? "rounds" : duration.turns != null ? "turns" : "");
   return units ? `${remaining} ${units}` : String(remaining);
 }

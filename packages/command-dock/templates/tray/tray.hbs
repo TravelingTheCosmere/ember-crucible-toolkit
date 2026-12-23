@@ -16,17 +16,30 @@
     <button type="button" data-action="nextTurn">{{localize "ECT.Tray.Next"}}</button>
     {{/if}}
   </div>
+  {{#if empty}}
+  <p class="eet-tray-empty">{{localize "ECT.Tray.NoCombatants"}}</p>
+  {{/if}}
   <ul class="eet-tray-rows">
     {{#each rows}}
-    <li class="eet-tray-row{{#if this.current}} is-current{{/if}}{{#if this.next}} is-next{{/if}}">
+    <li class="eet-tray-row{{#if this.current}} is-current{{/if}}{{#if this.next}} is-next{{/if}}{{#if this.hidden}} is-hidden{{/if}}">
+      <img src="{{this.img}}" alt="" data-fallback="{{this.imgFallback}}" onerror="this.onerror=null;this.src=this.dataset.fallback;">
       <div class="eet-tray-meta">
         <strong>{{this.name}}</strong>
+        {{#if this.hidden}}<span class="eet-tray-hidden">{{localize "ECT.Tray.Hidden"}}</span>{{/if}}
         <span>{{localize "ECT.Tray.Initiative"}} {{this.initiative}}</span>
         {{#if this.delayed}}<span>{{localize "ECT.Tray.Delayed"}}</span>{{/if}}
         <span>{{localize "ECT.Tray.Action"}} {{this.action}}</span>
+        <span class="eet-tray-bar health" style="--fill: {{this.health.pct}}%">{{localize "EET.Resource.Health"}} {{#if this.healthLabel}}{{this.healthLabel}}{{else}}{{this.health.value}}/{{this.health.max}}{{/if}}</span>
         {{#if this.current}}<span>{{localize "ECT.Tray.Current"}}</span>{{/if}}
         {{#if this.next}}<span>{{localize "ECT.Tray.NextTurn"}}</span>{{/if}}
       </div>
+      {{#if this.canControl}}
+      <div class="eet-tray-actions">
+        <button type="button" data-action="targetActor" data-actor-id="{{this.id}}" data-tooltip="{{localize 'EET.Tray.Target'}}" title="{{localize 'EET.Tray.Target'}}"><i class="fa-solid fa-crosshairs"></i></button>
+        <button type="button" data-action="pingActor" data-actor-id="{{this.id}}" data-tooltip="{{localize 'EET.Tray.Ping'}}" title="{{localize 'EET.Tray.Ping'}}"><i class="fa-solid fa-bullseye"></i></button>
+        <button type="button" data-action="openActor" data-actor-id="{{this.id}}" data-tooltip="{{localize 'EET.Tray.OpenSheet'}}" title="{{localize 'EET.Tray.OpenSheet'}}"><i class="fa-solid fa-address-card"></i></button>
+      </div>
+      {{/if}}
     </li>
     {{/each}}
   </ul>

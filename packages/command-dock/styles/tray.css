@@ -98,6 +98,9 @@
   display: none;
 }
 
+.eet-tray-hidden { font-size: 0.65rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.eet-tray-row.is-hidden { opacity: 0.72; }
+
 .eet-tray-empty {
   margin: 0.5rem 0 0;
   color: var(--eet-ink-dim);
