@@ -85,7 +85,7 @@ body.ect-hud-active.ect-place-left #players {
   bottom: 10px;
   z-index: 70;
   display: grid;
-  grid-template-columns: 1.75rem 9rem 16.75rem 5.125rem minmax(19.125rem, auto);
+  grid-template-columns: 48px 9rem 16.75rem 5.125rem minmax(19.125rem, auto);
   grid-template-rows: 1.5rem 2.5rem 5.75rem var(--ect-macro);
   column-gap: var(--ect-unit);
   row-gap: var(--ect-unit);
@@ -237,7 +237,8 @@ body.ect-hud-active.ect-place-left #players {
 }
 
 .ect-dock.ect-left .ect-rail button {
-  width: 1.625rem;
+  width: 42px;
+  height: 36px;
 }
 
 #ect-dock[data-placement="leftEdge"] .ect-shortcuts,
@@ -336,11 +337,13 @@ body.ect-hud-active.ect-place-left #players {
   cursor: pointer;
 }
 
+/* Left-rail buttons match the drawer tabs (.ect-panels .ect-tab: 42x36, 26px icons). */
 .ect-rail button {
   display: grid;
   place-items: center;
-  width: 100%;
-  height: 1.625rem;
+  width: 42px;
+  height: 36px;
+  margin-inline: auto;
   border-radius: var(--ect-radius-sm);
   transition: background-color 140ms ease, color 140ms ease;
 }
@@ -350,10 +353,18 @@ body.ect-hud-active.ect-place-left #players {
   background: var(--ect-lift);
 }
 
-.ect-rail img {
-  width: 0.85rem;
-  height: 0.85rem;
+.ect-rail img,
+.ect-rail i {
+  width: 26px;
+  height: 26px;
+  font-size: 22px;
+  line-height: 26px;
+  text-align: center;
   object-fit: contain;
+}
+
+.ect-rail img {
+  filter: brightness(1.35) contrast(1.12);
 }
 
 #ect-dock .ect-panels button.ect-tab,
@@ -1364,9 +1375,14 @@ body.ect-hud-active.ect-place-left #players {
 
 .ect-unaffordable { opacity: 0.45; }
 
+/* Foundry v14 sets pointer-events: none on #sidebar-content.active-chat and only
+   re-enables it inside .chat-form. The panel is mounted inside .chat-form, and
+   pointer-events: auto keeps its buttons clickable wherever it ends up. */
 .ect-dice {
   position: relative;
   display: flex;
+  flex: none;
+  pointer-events: auto;
   align-items: center;
   gap: 0.3rem;
   padding: 0.35rem 0.45rem;
@@ -1399,6 +1415,10 @@ body.ect-hud-active.ect-place-left #players {
 .ect-dice-body button:hover {
   background: var(--ect-live-soft);
   border-color: var(--ect-live);
+}
+
+.ect-dice.ect-dice-away {
+  display: none !important;
 }
 
 .ect-dice-formula {
