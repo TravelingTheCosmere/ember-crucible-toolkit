@@ -2,7 +2,7 @@
   "id": "ember-crucible-toolkit",
   "title": "Ember & Crucible Toolkit",
   "description": "Persistent-dock HUD, built-in icon and chat-band extras, and Ember Character Builder importer for Crucible 0.12.0 and Ember 0.6.5.",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "compatibility": {
     "minimum": "14.371",
     "verified": "14"
