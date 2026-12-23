@@ -63,6 +63,26 @@
         "Hint": "Ember is the default look. Neutral uses a plain Crucible palette.",
         "Ember": "Ember",
         "Neutral": "Neutral Crucible"
+      },
+      "Component": {
+        "WorldHint": "GM switch for this Command Dock component.",
+        "ClientHint": "Hide this component for this user when the GM has enabled it.",
+        "Dock": "Components: Dock HUD",
+        "DockClient": "Components: Show Dock HUD",
+        "Party": "Components: Party panel",
+        "PartyClient": "Components: Show Party panel",
+        "Tray": "Components: Encounter Tray",
+        "TrayClient": "Components: Show Encounter Tray",
+        "Macros": "Components: Macro bar",
+        "MacrosClient": "Components: Show Macro bar"
+      },
+      "TrayVisible": {
+        "Name": "Show Encounter Tray",
+        "Hint": "Show or hide the tray for this user. The scene control and Shift+T also toggle it."
+      },
+      "MacroKeys": {
+        "Name": "Macro Bar Number Keys",
+        "Hint": "Let keys 1-0 trigger macro bar slots while the dock is shown. Off by default so it does not clash with the Foundry hotbar."
       }
     },
     "Dock": {
@@ -200,6 +220,65 @@
       "Equipment": "Equipment",
       "Runes": "Runes",
       "Disabled": "The Ember Builder Importer is turned off in module settings."
+    },
+    "Tray": {
+      "Control": "Toggle Encounter Tray",
+      "Keybinding": {
+        "Name": "Toggle Encounter Tray",
+        "Hint": "Show or hide the Encounter Tray."
+      },
+      "StandaloneNotice": "The Encounter Tray is now built into Command Dock. Disable the standalone Ember Encounter Tray module. The built-in tray stays off while that module is active."
+    }
+  },
+  "EET": {
+    "Setting": {
+      "Tray": {
+        "Name": "Party and Encounter Tray",
+        "Hint": "Show the party strip for players and the encounter tray for the GM."
+      },
+      "Visible": {
+        "Name": "Show Encounter Tray",
+        "Hint": "Show or hide the tray for this user. The scene control and Shift+T also toggle it."
+      }
+    },
+    "Control": {
+      "Toggle": "Toggle Encounter Tray"
+    },
+    "Keybinding": {
+      "Toggle": {
+        "Name": "Toggle Encounter Tray",
+        "Hint": "Show or hide the Party and Encounter Tray."
+      }
+    },
+    "Party": {
+      "GroupRecover": "Group Recover",
+      "GroupRest": "Group Rest"
+    },
+    "Tray": {
+      "Title": "Encounter Tray",
+      "Party": "Party",
+      "Toggle": "Collapse or expand the tray",
+      "Skill": "Skill",
+      "Save": "Save",
+      "DC": "DC",
+      "RequestSkill": "Request skill",
+      "RequestSave": "Request save",
+      "Target": "Target",
+      "Ping": "Ping",
+      "OpenSheet": "Open actor sheet",
+      "DefenseShort": "DEF",
+      "NeedOwner": "You cannot roll for that actor.",
+      "EmptyGM": "No party members or encounter yet: add heroes to the Party actor or create an encounter",
+      "EmptyPlayer": "No party members to show yet."
+    },
+    "Resource": {
+      "Health": "Health",
+      "Morale": "Morale"
+    },
+    "Defense": {
+      "Fortitude": "Fortitude",
+      "Reflex": "Reflex",
+      "Willpower": "Willpower"
     }
   }
 }

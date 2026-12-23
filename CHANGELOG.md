@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- Fold the Ember Encounter Tray into Command Dock as a toggleable component, including Shift+T, the scene-control toggle, and the actorId fallback when no canvas is available.
+- Add Components settings for the Dock HUD, Party panel, Encounter Tray, and Macro bar, with a client hide switch for each.
+- Show a one-time GM notice when the standalone ember-encounter-tray module is active, and skip the built-in tray while that module stays enabled.
+- Add optional 1-0 macro bar keybindings, off by default and active only while the dock is shown.
+- Wrap every ApplicationV2 part in a single root element.
+
 ## 0.4.0
 
 - Replace Ember & Crucible Toolkit with Command Dock and Command Dock: Ember.

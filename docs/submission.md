@@ -4,13 +4,13 @@
 
 **Title:** Command Dock
 
-**Short description:** Crucible dock HUD with party panel, macros, and a neutral theme.
+**Short description:** Crucible dock HUD with party panel, encounter tray, and macros.
 
 **Tags:** hud, crucible, interface, combat
 
 **Full description:**
 
-Command Dock is a persistent dock for Foundry VTT v14 and the Crucible system. It follows the controlled token, combatant, or assigned character and shows abilities, defenses, resources, actions, gear, and conditions. The Party panel covers travel pace, recover, rest, and members. Shortcut slots and a macro bar stay with the current actor.
+Command Dock is a persistent dock for Foundry VTT v14 and the Crucible system. It follows the controlled token, combatant, or assigned character and shows abilities, defenses, resources, actions, gear, and conditions. The Party panel covers travel pace, recover, rest, and members. The Encounter Tray lists party members and encounter combatants, with target, ping, and sheet actions for the GM and a read-only strip for players. Shortcut slots and a macro bar stay with the current actor. Each component can be turned off in settings.
 
 The default look is a neutral Crucible theme. Add-ons can register another theme through the Command Dock API. Command Dock: Ember uses that API for the Ember theme and the Ember Builder Importer.
 
@@ -23,6 +23,8 @@ No Crucible, Ember, or Foundry art is bundled.
 3. Party panel with members and travel pace.
 4. Left-edge dock placement.
 5. Macro bar with one bound slot and one empty slot.
+6. Encounter Tray with party members and encounter combatants.
+7. Components settings for the dock, party panel, tray, and macro bar.
 
 ## Command Dock: Ember
 

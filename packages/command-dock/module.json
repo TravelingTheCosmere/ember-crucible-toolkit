@@ -1,8 +1,8 @@
 {
   "id": "command-dock",
   "title": "Command Dock",
-  "description": "Crucible persistent dock HUD with party panel, neutral theme, and adapter hooks.",
-  "version": "0.4.0",
+  "description": "Crucible dock HUD with party panel, encounter tray, macros, and a neutral theme.",
+  "version": "0.5.0",
   "compatibility": {
     "minimum": "14.371",
     "verified": "14"
@@ -19,7 +19,8 @@
   "styles": [
     "styles/hud.css",
     "styles/extras.css",
-    "styles/neutral.css"
+    "styles/neutral.css",
+    "styles/tray.css"
   ],
   "languages": [
     {
@@ -40,8 +41,8 @@
     ]
   },
   "url": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit",
-  "manifest": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.4.0/command-dock.json",
-  "download": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.4.0/command-dock.zip",
+  "manifest": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.5.0/command-dock.json",
+  "download": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.5.0/command-dock.zip",
   "readme": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/blob/main/README.md",
   "bugs": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/issues",
   "license": "LICENSE",
