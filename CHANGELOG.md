@@ -7,6 +7,9 @@
 - Add a GM encounter tray and a read-only player party strip with portraits, Health, Morale, defenses, and conditions.
 - GM tray actions request group skill checks and saves, and run party Recover and Rest through Crucible.
 - Credit the published module to Greywolf Games.
+- Gear steppers change stack quantity or consumable uses, and they notify when an item has no count to change.
+- Macro slots 1-0 are stored on the current actor and show empty when a bound macro was deleted.
+- Strike asks for a target and can pick one from the combat or scene list when the canvas is unavailable.
 
 ## 0.1.11
 

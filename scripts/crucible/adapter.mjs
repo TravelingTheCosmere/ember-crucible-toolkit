@@ -218,9 +218,11 @@ function summarizeItem(item) {
     name: item.name ?? "Unnamed",
     type: item.type ?? "loot",
     img: item.img ?? "",
-    quantity: num(item.system?.quantity, 1),
+    quantity: item.type === "consumable" && Number(item.system?.uses?.max) > 1
+      ? num(item.system?.uses?.value)
+      : num(item.system?.quantity, 1),
     equipped: Boolean(item.system?.equipped),
-    stackable: isStackableItem(item),
+    stackable: isStackableItem(item) || (item.type === "consumable" && Number(item.system?.uses?.max) > 1) || (item.type === "tool" && (num(item.system?.quantity, 1) > 1 || Number(item.system?.uses?.max) > 0)),
     equippable: isEquippableItem(item),
     category: item.system?.category ?? "",
     spellcraft: item.system?.spellcraft ?? "",
