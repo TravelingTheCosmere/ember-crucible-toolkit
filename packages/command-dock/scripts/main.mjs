@@ -7,7 +7,8 @@ import { restoreDockPin, setPartyResolver } from "./hud/actor.mjs";
 import { closeDock, executeHudDrop, getDock, renderDock, syncHotbarVisibility } from "./hud/dock.mjs";
 import { migrateFromToolkit } from "./migrate.mjs";
 import { bindGroupPrompts } from "./tray/actions.mjs";
-import { closeTray, refreshTray, renderTray, setTrayShown, toggleTrayVisibility } from "./tray/tray.mjs";
+import { closeTray, refreshTray, renderTray, repositionTray, setTrayShown, syncTrayFallback, toggleTrayVisibility } from "./tray/tray.mjs";
+import { addTraySceneControl } from "./tray/controls.mjs";
 import { macroSlots } from "./hud/macros.mjs";
 import { resolveDockActor } from "./hud/actor.mjs";
 import {
@@ -61,59 +62,39 @@ async function syncTray() {
   try {
     if (isTrayEnabled()) await renderTray();
     else await closeTray();
+    syncTrayFallback();
   } catch (error) {
     console.error(`${MODULE_ID} | Tray render failed:`, error);
   }
 }
 
-function sceneToolOrder(tools) {
-  if (!tools) return 0;
-  if (Array.isArray(tools)) return tools.length;
-  return Object.keys(tools).length;
-}
-
 function addSceneControl(controls) {
-  if (!isTrayEnabled()) return;
-  const group = Array.isArray(controls)
-    ? controls.find((entry) => entry.name === "token" || entry.name === "tokens")
-    : (controls?.tokens ?? controls?.token);
-  if (!group) return;
-  group.tools = group.tools ?? (Array.isArray(controls) ? [] : {});
-  const tool = {
-    name: MODULE_ID,
-    title: "ECT.Tray.Control",
-    icon: "fa-solid fa-users",
-    order: sceneToolOrder(group.tools),
-    toggle: true,
-    active: isTrayVisible(),
-    visible: true,
-    onChange: (_event, active) => {
+  addTraySceneControl(controls, {
+    enabled: isTrayEnabled(),
+    visible: isTrayVisible(),
+    onToggle: (active) => {
       setTrayShown(active);
     }
-  };
-  if (Array.isArray(group.tools)) {
-    const index = group.tools.findIndex((entry) => entry.name === MODULE_ID);
-    if (index >= 0) group.tools[index] = tool;
-    else group.tools.push(tool);
-    return;
-  }
-  group.tools[MODULE_ID] = tool;
+  });
 }
 
-function bindTrayHooks() {
-  if (trayHooksBound || !isTrayEnabled()) return;
-  trayHooksBound = true;
+function registerTrayKeybinding() {
   game.keybindings.register(MODULE_ID, "toggleTray", {
     name: "ECT.Tray.Keybinding.Name",
     hint: "ECT.Tray.Keybinding.Hint",
     editable: [{ key: "KeyT", modifiers: ["Shift"] }],
+    restricted: false,
     onDown: () => {
       if (!isTrayEnabled()) return false;
       toggleTrayVisibility();
       return true;
     }
   });
-  Hooks.on("getSceneControlButtons", (controls) => addSceneControl(controls));
+}
+
+function bindTrayHooks() {
+  if (trayHooksBound) return;
+  trayHooksBound = true;
   Hooks.on("renderChatMessageHTML", (_message, html) => {
     const root = html instanceof HTMLElement ? html : html?.[0];
     bindGroupPrompts(root);
@@ -121,6 +102,12 @@ function bindTrayHooks() {
   for (const hook of ["updateCombat", "combatRound", "combatStart", "createCombatant", "combatTurnChange", "deleteCombat", "updateCombatant", "deleteCombatant", "canvasTearDown"]) {
     Hooks.on(hook, () => refreshTraySoon());
   }
+  Hooks.on("collapseSidebar", () => {
+    repositionTray();
+    const sidebar = document.getElementById("sidebar");
+    sidebar?.addEventListener?.("transitionend", () => repositionTray(), { once: true });
+  });
+  globalThis.window?.addEventListener?.("resize", () => repositionTray());
 }
 
 async function noticeStandaloneTray() {
@@ -188,6 +175,8 @@ Hooks.once("init", () => {
     `${TEMPLATE_ROOT}/hud/dice.hbs`
   ]);
   registerMacroKeys();
+  registerTrayKeybinding();
+  Hooks.on("getSceneControlButtons", (controls) => addSceneControl(controls));
   registerApi();
 });
 
