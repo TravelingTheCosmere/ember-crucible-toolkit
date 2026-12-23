@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2
+
+- Place the Encounter Tray from the sidebar and tab-bar bounding boxes, including when the canvas is disabled.
+- Show health, GM tray actions, and a hidden marker on initiative rows, and show No combatants for an empty started combat.
+- Format Crucible action range objects in rich tooltips, and show ActiveEffect durations in rounds or turns.
+
 ## 0.6.1
 
 - Keep the Encounter Tray left of the sidebar and its tab bar, including collapsed and expanded widths.

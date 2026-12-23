@@ -6,6 +6,7 @@ import {
   SKILL_GROUPS,
   SKILLS
 } from "./catalog.mjs";
+import { durationLabel } from "../hud/portrait-drop.mjs";
 
 function asArray(items) {
   if (!items) return [];
@@ -261,8 +262,7 @@ function conditionsOf(actor) {
       effectId: effect.id ?? effect._id ?? "",
       name: effect.name ?? effectStatuses[0] ?? "Effect",
       img: effect.img ?? "",
-      duration: effect.duration?.label
-        ?? (effect.duration?.remaining != null ? `${effect.duration.remaining}${effect.duration.units ? ` ${effect.duration.units}` : ""}` : "")
+      duration: durationLabel(effect)
     };
     if (remember([row.id, row.name, ...effectStatuses])) rows.push(row);
   }
