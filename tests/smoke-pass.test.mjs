@@ -7,19 +7,60 @@ import { buildActorPayload } from "../scripts/importer/payload.mjs";
 import { parseImport } from "../scripts/importer/parse.mjs";
 
 test("clicking a condition removes it for an owner and notifies otherwise", async () => {
-  const calls = [];
+  const notes = [];
+  globalThis.ui = { notifications: { warn: (message) => notes.push(message), info: (message) => notes.push(message) } };
+  const effect = {
+    id: "prone-effect",
+    name: "Prone",
+    statuses: new Set(["prone"]),
+    deleted: false,
+    async delete() { this.deleted = true; actor.effects = []; }
+  };
   const actor = {
     isOwner: true,
-    async toggleStatusEffect(id, options) { calls.push({ id, options }); }
+    effects: [effect],
+    async toggleStatusEffect() { throw new Error("status toggle should not be required"); }
   };
   globalThis.game = { user: { isGM: false }, i18n: { localize: (key) => key } };
-  assert.equal(await removeCondition(actor, "defend"), true);
-  assert.deepEqual(calls, [{ id: "defend", options: { active: false } }]);
+  assert.equal(await removeCondition(actor, { conditionId: "prone", effectId: "prone-effect" }), true);
+  assert.equal(effect.deleted, true);
+  assert.equal(notes.includes("ECT.Dock.ConditionRemoved"), true);
 
+  assert.equal(await removeCondition({ isOwner: false }, "prone"), false);
+  assert.equal(notes.includes("ECT.Dock.CannotToggleCondition"), true);
+});
+
+test("action-granted defend effects are deleted by status or fixed effect id", async () => {
   const notes = [];
-  globalThis.ui = { notifications: { warn: (message) => notes.push(message) } };
-  assert.equal(await removeCondition({ isOwner: false }, "defend"), false);
-  assert.equal(notes.length, 1);
+  globalThis.ui = { notifications: { warn: (message) => notes.push(message), info: (message) => notes.push(message) } };
+  globalThis.game = { user: { isGM: false }, i18n: { localize: (key) => key } };
+  const effect = {
+    id: "defend0000000000",
+    _id: "defend0000000000",
+    name: "Defend",
+    statuses: new Set(["guarded"]),
+    deleted: false,
+    async delete() {
+      this.deleted = true;
+      actor.effects = [];
+      actor.statuses = new Set();
+    }
+  };
+  const actor = {
+    isOwner: true,
+    effects: {
+      contents: [effect],
+      get: (id) => (id === effect.id && !effect.deleted ? effect : undefined),
+      [Symbol.iterator]: function* () { yield* this.contents; }
+    },
+    statuses: new Set(["guarded"]),
+    async toggleStatusEffect() {
+      // A no-op status toggle must not be treated as success.
+    }
+  };
+  assert.equal(await removeCondition(actor, { conditionId: "guarded", effectId: "" }), true);
+  assert.equal(effect.deleted, true);
+  assert.equal(notes.includes("ECT.Dock.ConditionRemoved"), true);
 });
 
 test("strike stops before the dialog when no scene is viewed", async () => {

@@ -686,7 +686,11 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onToggleCondition(_event, target) {
     const actor = resolveDockActor();
-    await removeCondition(actor, target.dataset.conditionId || target.dataset.effectId);
+    await removeCondition(actor, {
+      conditionId: target?.dataset?.conditionId ?? "",
+      effectId: target?.dataset?.effectId ?? ""
+    });
+    this.render();
   }
 
   static #onToggleLock() {
