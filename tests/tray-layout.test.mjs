@@ -45,15 +45,17 @@ test("saved tray positions are clamped left of the sidebar and inside the viewpo
 
 test("sidebar reserve uses the live sidebar box and falls back to the tab bar", () => {
   const expanded = sidebarReserve({
-    sidebar: { getBoundingClientRect: () => ({ width: 340 }), classList: { contains: () => false } },
-    tabs: { getBoundingClientRect: () => ({ width: 32 }) },
-    expanded: true
+    sidebar: { getBoundingClientRect: () => ({ width: 340, left: 940 }), classList: { contains: () => false } },
+    tabs: { getBoundingClientRect: () => ({ width: 32, left: 1248 }) },
+    expanded: true,
+    viewportWidth: 1280
   });
   assert.equal(expanded, 340);
   const collapsed = sidebarReserve({
-    sidebar: { getBoundingClientRect: () => ({ width: 0 }), classList: { contains: () => true } },
-    tabs: { getBoundingClientRect: () => ({ width: 32 }) },
-    expanded: false
+    sidebar: { getBoundingClientRect: () => ({ width: 0, left: 1280 }), classList: { contains: () => true } },
+    tabs: { getBoundingClientRect: () => ({ width: 32, left: 1248 }) },
+    expanded: false,
+    viewportWidth: 1280
   });
   assert.equal(collapsed, 32);
 });
@@ -97,5 +99,17 @@ test("tray keybinding and scene control register during init, independent of the
   assert.match(init, /registerTrayKeybinding/);
   assert.match(init, /getSceneControlButtons/);
   assert.match(source, /collapseSidebar/);
+  assert.match(source, /renderSidebar/);
   assert.match(source, /syncTrayFallback/);
+  assert.doesNotMatch(source, /canvasReady[\s\S]{0,80}repositionTray/);
+});
+
+test("collapsed tab bar reserve uses the tab bounding rect, not the canvas", () => {
+  const reserve = sidebarReserve({
+    sidebar: { getBoundingClientRect: () => ({ width: 0, left: 1248 }), classList: { contains: () => true } },
+    tabs: { getBoundingClientRect: () => ({ width: 36, left: 1244 }) },
+    expanded: false,
+    viewportWidth: 1280
+  });
+  assert.equal(reserve, 36);
 });

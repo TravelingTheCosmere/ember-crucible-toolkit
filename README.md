@@ -35,7 +35,7 @@ Existing `ember-crucible-toolkit` settings and actor flags are copied once into 
 - Shift+T and a scene-control toggle for the tray
 - Optional 1-0 keys for macro bar slots, off by default and active only while the dock is shown
 - Neutral Crucible theme by default
-- Initiative mode in the Encounter Tray while combat is running
+- Initiative mode in the Encounter Tray while combat is running, including health, hidden markers, and an empty-combat message
 - Clickable Action, Focus, and Heroism pips, plus Delay when Crucible provides it
 - Rich tooltips and unaffordable dimming, both dock settings
 - Token hover, health status words, portrait drops, and a dice panel above chat

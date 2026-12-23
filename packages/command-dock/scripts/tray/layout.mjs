@@ -65,18 +65,32 @@ export function readToolkitDock({
 /**
  * Keep the tray on the right and clear of the toolkit dock at every placement and scale.
  */
+function rectOf(element) {
+  if (typeof element?.getBoundingClientRect !== "function") return null;
+  const rect = element.getBoundingClientRect();
+  if (!rect || !(Number(rect.width) > 0) || !Number.isFinite(Number(rect.left))) return null;
+  return rect;
+}
+
 export function sidebarReserve({
   sidebar = null,
   tabs = null,
   expanded = true,
-  sidebarWidth = null
+  sidebarWidth = null,
+  viewportWidth = null
 } = {}) {
   const measured = Number(sidebarWidth);
   if (Number.isFinite(measured) && measured > 0) return Math.ceil(measured);
-  const box = typeof sidebar?.getBoundingClientRect === "function" ? sidebar.getBoundingClientRect() : null;
-  if (box && Number(box.width) > 0) return Math.ceil(box.width);
-  const tabBox = typeof tabs?.getBoundingClientRect === "function" ? tabs.getBoundingClientRect() : null;
-  const tabWidth = tabBox && Number(tabBox.width) > 0 ? Math.ceil(tabBox.width) : TAB_FALLBACK;
+  const viewW = Number(viewportWidth ?? globalThis.window?.innerWidth);
+  const rects = [rectOf(sidebar), rectOf(tabs)].filter(Boolean);
+  if (rects.length && Number.isFinite(viewW) && viewW > 0) {
+    const left = Math.min(...rects.map((rect) => Number(rect.left)));
+    if (left > 0 && left < viewW) return Math.ceil(viewW - left);
+  }
+  const box = rectOf(sidebar);
+  if (box) return Math.ceil(box.width);
+  const tabBox = rectOf(tabs);
+  const tabWidth = tabBox ? Math.ceil(tabBox.width) : TAB_FALLBACK;
   const collapsed = expanded === false || sidebar?.classList?.contains?.("collapsed");
   if (collapsed) return tabWidth;
   return SIDEBAR_FALLBACK + tabWidth;
@@ -174,7 +188,8 @@ export function readSidebarReserve(doc = globalThis.document) {
   return sidebarReserve({
     sidebar: doc?.getElementById?.("sidebar") ?? null,
     tabs: doc?.getElementById?.("sidebar-tabs") ?? null,
-    expanded: globalThis.ui?.sidebar?.expanded
+    expanded: globalThis.ui?.sidebar?.expanded,
+    viewportWidth: globalThis.window?.innerWidth
   });
 }
 

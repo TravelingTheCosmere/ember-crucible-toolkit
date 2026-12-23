@@ -55,6 +55,15 @@ export function heroismMeter(combat) {
   return { actions, required, pct };
 }
 
+function pool(resource) {
+  const value = Number(resource?.value);
+  const max = Number(resource?.max);
+  const safeValue = Number.isFinite(value) ? value : 0;
+  const safeMax = Number.isFinite(max) && max > 0 ? max : 0;
+  const pct = safeMax ? Math.max(0, Math.min(100, Math.round((safeValue / safeMax) * 100))) : 0;
+  return { value: safeValue, max: safeMax, pct };
+}
+
 export function buildInitiativeModel(combat, { isGM = false } = {}) {
   if (!combat?.started) return null;
   const ordered = sortCombatants(combat);
@@ -70,21 +79,29 @@ export function buildInitiativeModel(combat, { isGM = false } = {}) {
     heroism: heroismMeter(combat),
     currentId: current?.id ?? "",
     nextId: next?.id ?? "",
+    empty: visible.length === 0,
+    emptyKey: "ECT.Tray.NoCombatants",
     rows: visible.map((combatant) => {
       const actor = combatant.actor;
       const delay = delayFlag(combatant, round);
+      const resources = actor?.system?.resources ?? {};
       return {
         id: actor?.id ?? combatant.actorId ?? "",
         combatantId: combatant.id,
         name: combatant.name ?? actor?.name ?? "Combatant",
+        img: actor?.img ?? "",
+        imgFallback: "icons/svg/mystery-man.svg",
         initiative: combatant.initiative,
         delayed: Boolean(delay),
         delayFrom: delay?.from ?? null,
-        action: Number(actor?.system?.resources?.action?.value ?? actor?.resources?.action?.value ?? 0) || 0,
+        action: Number(resources.action?.value ?? actor?.resources?.action?.value ?? 0) || 0,
+        health: pool(resources.health),
+        morale: pool(resources.morale),
         current: combatant.id === current?.id,
         next: combatant.id === next?.id,
         hidden: Boolean(combatant.hidden),
-        owned: Boolean(actor?.isOwner)
+        owned: Boolean(actor?.isOwner),
+        canControl: Boolean(isGM)
       };
     })
   };

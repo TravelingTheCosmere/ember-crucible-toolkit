@@ -102,12 +102,14 @@ function bindTrayHooks() {
   for (const hook of ["updateCombat", "combatRound", "combatStart", "createCombatant", "combatTurnChange", "deleteCombat", "updateCombatant", "deleteCombatant", "canvasTearDown"]) {
     Hooks.on(hook, () => refreshTraySoon());
   }
+  const reposition = () => repositionTray();
   Hooks.on("collapseSidebar", () => {
-    repositionTray();
+    reposition();
     const sidebar = document.getElementById("sidebar");
-    sidebar?.addEventListener?.("transitionend", () => repositionTray(), { once: true });
+    sidebar?.addEventListener?.("transitionend", reposition, { once: true });
   });
-  globalThis.window?.addEventListener?.("resize", () => repositionTray());
+  Hooks.on("renderSidebar", reposition);
+  globalThis.window?.addEventListener?.("resize", reposition);
 }
 
 async function noticeStandaloneTray() {

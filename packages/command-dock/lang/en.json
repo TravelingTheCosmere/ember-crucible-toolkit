@@ -273,7 +273,9 @@
       "Delayed": "Delayed",
       "Action": "AP",
       "Current": "Current",
-      "NextTurn": "Next"
+      "NextTurn": "Next",
+      "NoCombatants": "No combatants",
+      "Hidden": "Hidden"
     }
   },
   "EET": {
