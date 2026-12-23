@@ -2,7 +2,7 @@ import { MODULE_ID, TEMPLATE_ROOT } from "../const.mjs";
 import { adaptActor } from "../crucible/adapter.mjs";
 import { DEFENSE_HEX, HUD_TAB_ICONS, TAB_ICONS } from "../extras/icon-data.mjs";
 import { iconUrl, skillIcon } from "../extras/icons.mjs";
-import { dockPlacement, dockScale, hideHotbar } from "../settings.mjs";
+import { dockPlacement, dockScale, hideHotbar, isMacroBarEnabled, isPartyPanelEnabled } from "../settings.mjs";
 import { abilityCheckBonus, saveCheckSpec, useActorAction, useHudItem } from "./actions.mjs";
 import { removeCondition } from "./conditions.mjs";
 import { clearMissingMacros, macroSlots, writeMacroBinding } from "./macros.mjs";
@@ -166,7 +166,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       }
     }
     const panels = PANELS.map((panel) => ({ ...panel, img: route(panel.img), active: panel.key === this.openPanel }));
-    if (party) {
+    if (party && isPartyPanelEnabled()) {
       panels.push({
         key: "party",
         icon: "fa-users",
@@ -214,6 +214,8 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       tabIcons: Object.fromEntries(Object.entries(TAB_ICONS).map(([key, path]) => [key, route(path)])),
       defenseHex: Object.fromEntries(Object.entries(DEFENSE_HEX).map(([key, path]) => [key, route(path)])),
       importerEnabled: false,
+      showParty: isPartyPanelEnabled(),
+      showMacros: isMacroBarEnabled(),
       heroes: pickerHeroes().map((hero) => ({ id: hero.id, name: hero.name, selected: hero.id === actor?.id })),
       pickerGroups: pickerActorGroups().map((group) => ({
         label: group.label,

@@ -251,6 +251,8 @@ body.ect-hud-active.ect-place-left #players {
 .ect-dock.ect-left > .ect-hero-picker,
 .ect-dock.ect-left > .ect-owned-strip { grid-column: 1; }
 
+.ect-dock-shell { display: contents; }
+
 .ect-dock > *:not(.ect-panel) {
   min-width: 0;
   min-height: 0;

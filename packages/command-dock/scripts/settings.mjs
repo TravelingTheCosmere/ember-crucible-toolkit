@@ -16,8 +16,48 @@ export function isClientHudEnabled() {
   return getSetting(SETTINGS.hudClientEnabled, true) !== false;
 }
 
+function componentOn(worldKey, clientKey) {
+  return getSetting(worldKey, true) !== false && getSetting(clientKey, true) !== false;
+}
+
+export function isDockComponentEnabled() {
+  return componentOn(SETTINGS.componentDock, SETTINGS.clientDock);
+}
+
+export function isPartyPanelEnabled() {
+  return isHudEnabled() && componentOn(SETTINGS.componentParty, SETTINGS.clientParty);
+}
+
+export function isMacroBarEnabled() {
+  return isHudEnabled() && componentOn(SETTINGS.componentMacros, SETTINGS.clientMacros);
+}
+
+export function standaloneTrayActive() {
+  return Boolean(globalThis.game?.modules?.get?.("ember-encounter-tray")?.active);
+}
+
+export function isTrayEnabled() {
+  if (standaloneTrayActive()) return false;
+  return componentOn(SETTINGS.componentTray, SETTINGS.clientTray);
+}
+
+export function isTrayVisible() {
+  return getSetting(SETTINGS.trayVisible, true) !== false;
+}
+
+export async function setTrayVisible(visible) {
+  const settings = globalThis.game?.settings;
+  if (typeof settings?.set !== "function") return Boolean(visible);
+  await settings.set(MODULE_ID, SETTINGS.trayVisible, Boolean(visible));
+  return Boolean(visible);
+}
+
+export function macroKeysEnabled() {
+  return getSetting(SETTINGS.macroKeys, false) === true;
+}
+
 export function isHudEnabled() {
-  return isWorldHudEnabled() && isClientHudEnabled();
+  return isWorldHudEnabled() && isClientHudEnabled() && isDockComponentEnabled();
 }
 
 export function hideHotbar() {
@@ -184,6 +224,57 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
     default: false
   });
   game.settings.register(MODULE_ID, SETTINGS.migratedFromToolkit, {
+    scope: "world",
+    config: false,
+    type: Boolean,
+    default: false
+  });
+
+  const components = [
+    [SETTINGS.componentDock, SETTINGS.clientDock, "ECT.Setting.Component.Dock", "ECT.Setting.Component.DockClient"],
+    [SETTINGS.componentParty, SETTINGS.clientParty, "ECT.Setting.Component.Party", "ECT.Setting.Component.PartyClient"],
+    [SETTINGS.componentTray, SETTINGS.clientTray, "ECT.Setting.Component.Tray", "ECT.Setting.Component.TrayClient"],
+    [SETTINGS.componentMacros, SETTINGS.clientMacros, "ECT.Setting.Component.Macros", "ECT.Setting.Component.MacrosClient"]
+  ];
+  for (const [worldKey, clientKey, worldName, clientName] of components) {
+    game.settings.register(MODULE_ID, worldKey, {
+      name: worldName,
+      hint: "ECT.Setting.Component.WorldHint",
+      scope: "world",
+      config: true,
+      type: Boolean,
+      default: true,
+      onChange: () => onHudChange?.()
+    });
+    game.settings.register(MODULE_ID, clientKey, {
+      name: clientName,
+      hint: "ECT.Setting.Component.ClientHint",
+      scope: "client",
+      config: true,
+      type: Boolean,
+      default: true,
+      onChange: () => onHudChange?.()
+    });
+  }
+
+  game.settings.register(MODULE_ID, SETTINGS.trayVisible, {
+    name: "ECT.Setting.TrayVisible.Name",
+    hint: "ECT.Setting.TrayVisible.Hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => onHudChange?.()
+  });
+  game.settings.register(MODULE_ID, SETTINGS.macroKeys, {
+    name: "ECT.Setting.MacroKeys.Name",
+    hint: "ECT.Setting.MacroKeys.Hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: false
+  });
+  game.settings.register(MODULE_ID, SETTINGS.trayNoticeShown, {
     scope: "world",
     config: false,
     type: Boolean,
