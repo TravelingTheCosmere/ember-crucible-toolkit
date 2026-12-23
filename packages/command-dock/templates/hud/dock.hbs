@@ -68,7 +68,7 @@
     {{#if snapshot.conditions.length}}
     <ul class="ect-conditions">
       {{#each snapshot.conditions}}
-      <li><button type="button" data-action="toggleCondition" data-condition-id="{{this.id}}" data-effect-id="{{this.effectId}}" data-tooltip="{{localize 'ECT.Dock.RemoveCondition'}}" title="{{localize 'ECT.Dock.RemoveCondition'}}">{{#if this.img}}<img src="{{this.img}}" alt="">{{else}}{{this.name}}{{/if}}</button></li>
+      <li><button type="button" data-action="toggleCondition" data-condition-id="{{this.id}}" data-effect-id="{{this.effectId}}" data-tooltip="{{localize 'ECT.Dock.RemoveCondition'}}" title="{{localize 'ECT.Dock.RemoveCondition'}}">{{#if this.img}}<img src="{{this.img}}" alt="">{{else}}{{this.name}}{{/if}}{{#if this.duration}}<span class="ect-duration">{{this.duration}}</span>{{/if}}</button></li>
       {{/each}}
     </ul>
     {{/if}}
@@ -168,18 +168,21 @@
 
 <div class="ect-resources ect-plate">
   {{#if snapshot}}
-  <div class="ect-pip-row" data-resource="action" style="--pip: #ff9900">
+  <button type="button" class="ect-pip-row" data-action="adjustResource" data-resource="action" style="--pip: #ff9900">
     <span>{{localize "ECT.Resource.Action"}}</span>
     <span class="ect-pips">{{#each snapshot.resources.action.pips}}<i class="ect-pip{{#if this}} full{{/if}}"></i>{{/each}}</span>
-  </div>
-  <div class="ect-pip-row" data-resource="focus" style="--pip: #3385ff">
+  </button>
+  <button type="button" class="ect-pip-row" data-action="adjustResource" data-resource="focus" style="--pip: #3385ff">
     <span>{{localize "ECT.Resource.Focus"}}</span>
     <span class="ect-pips">{{#each snapshot.resources.focus.pips}}<i class="ect-pip{{#if this}} full{{/if}}"></i>{{/each}}</span>
-  </div>
-  <div class="ect-pip-row" data-resource="heroism" style="--pip: #ff0059">
+  </button>
+  <button type="button" class="ect-pip-row" data-action="adjustResource" data-resource="heroism" style="--pip: #ff0059">
     <span>{{localize "ECT.Resource.Heroism"}}</span>
     <span class="ect-pips">{{#each snapshot.resources.heroism.pips}}<i class="ect-pip{{#if this}} full{{/if}}"></i>{{/each}}</span>
-  </div>
+  </button>
+  {{#if canDelay}}
+  <button type="button" class="ect-delay" data-action="useActorAction" data-action-id="delay">{{localize "ECT.Dock.Delay"}}</button>
+  {{/if}}
   {{/if}}
 </div>
 

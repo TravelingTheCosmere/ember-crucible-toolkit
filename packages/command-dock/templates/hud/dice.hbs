@@ -1,0 +1,6 @@
+<div class="ect-dice-body">
+  {{#each dice}}
+  <button type="button" data-action="rollDie" data-formula="{{this}}">{{this}}</button>
+  {{/each}}
+  {{#if formula}}<span class="ect-dice-formula">{{formula}}</span>{{/if}}
+</div>

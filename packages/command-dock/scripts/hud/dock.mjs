@@ -2,7 +2,9 @@ import { MODULE_ID, TEMPLATE_ROOT } from "../const.mjs";
 import { adaptActor } from "../crucible/adapter.mjs";
 import { DEFENSE_HEX, HUD_TAB_ICONS, TAB_ICONS } from "../extras/icon-data.mjs";
 import { iconUrl, skillIcon } from "../extras/icons.mjs";
-import { dockPlacement, dockScale, hideHotbar, isMacroBarEnabled, isPartyPanelEnabled } from "../settings.mjs";
+import { dimUnaffordableEnabled, dockPlacement, dockScale, hideHotbar, isMacroBarEnabled, isPartyPanelEnabled, richTooltipsEnabled } from "../settings.mjs";
+import { affordability, tooltipLines } from "./afford.mjs";
+import { applyPortraitDrop } from "./portrait-drop.mjs";
 import { abilityCheckBonus, saveCheckSpec, useActorAction, useHudItem } from "./actions.mjs";
 import { removeCondition } from "./conditions.mjs";
 import { clearMissingMacros, macroSlots, writeMacroBinding } from "./macros.mjs";
@@ -216,6 +218,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       importerEnabled: false,
       showParty: isPartyPanelEnabled(),
       showMacros: isMacroBarEnabled(),
+      canDelay: Boolean(actor?.actions?.delay || snapshot?.defaultActions?.some?.((row) => row.actionKey === "delay" || row.id === "delay")),
       heroes: pickerHeroes().map((hero) => ({ id: hero.id, name: hero.name, selected: hero.id === actor?.id })),
       pickerGroups: pickerActorGroups().map((group) => ({
         label: group.label,
@@ -258,6 +261,44 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#placePanel();
     this.#bindSearch();
     this.#bindDragDrop();
+    this.#bindPortraitDrop();
+    this.#bindRichTooltips();
+  }
+
+  #bindPortraitDrop() {
+    const portrait = this.element.querySelector(".ect-portrait");
+    if (!portrait) return;
+    portrait.addEventListener("dragover", (event) => event.preventDefault());
+    portrait.addEventListener("drop", async (event) => {
+      event.preventDefault();
+      const actor = resolveDockActor();
+      const payload = parseDragEventData(event);
+      await applyPortraitDrop(actor, payload);
+      this.render();
+    });
+  }
+
+  #bindRichTooltips() {
+    if (!richTooltipsEnabled() && !dimUnaffordableEnabled()) return;
+    const actor = resolveDockActor();
+    const combat = game.combat;
+    const ownTurn = Boolean(combat?.started && combat.combatant?.actor?.id === actor?.id);
+    for (const row of this.element.querySelectorAll("[data-action-id], .ect-slot")) {
+      const actionId = row.dataset.actionId;
+      const live = actionId ? actor?.actions?.[actionId] : null;
+      const action = live ?? { cost: {}, description: row.dataset.tooltip || row.title || "" };
+      const result = affordability(actor, action, { inCombat: Boolean(combat?.started), ownTurn });
+      if (dimUnaffordableEnabled() && !result.ok) row.classList.add("ect-unaffordable");
+      if (!richTooltipsEnabled()) continue;
+      const lines = tooltipLines({ ...action, description: action.description || action.name }, actor, { inCombat: Boolean(combat?.started), ownTurn });
+      const text = lines.filter(Boolean).join(" · ");
+      if (!text) continue;
+      row.dataset.tooltip = text;
+      row.addEventListener("mouseenter", () => {
+        const manager = game.tooltip ?? foundry?.applications?.ux?.TooltipManager?.implementation;
+        manager?.activate?.(row, { text, html: text });
+      });
+    }
   }
 
   #mountInUiBottom() {

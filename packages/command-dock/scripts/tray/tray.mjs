@@ -13,6 +13,9 @@ import {
 import { trayLayoutFromEnvironment } from "./layout.mjs";
 import { resolvePartyActor, userOwnsParty } from "./party.mjs";
 import { buildTrayModel, resolveActiveCombat } from "./tray-data.mjs";
+import { buildInitiativeModel } from "../hud/initiative.mjs";
+import { parseHealthWords, statusForViewer } from "../hud/health-words.mjs";
+import { healthWordSetting, moraleWordSetting } from "../settings.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -30,7 +33,9 @@ export class EncounterTray extends HandlebarsApplicationMixin(ApplicationV2) {
       groupRecover: EncounterTray.#onRecover,
       groupRest: EncounterTray.#onRest,
       groupSkill: EncounterTray.#onSkill,
-      groupSave: EncounterTray.#onSave
+      groupSave: EncounterTray.#onSave,
+      nextTurn: EncounterTray.#onNextTurn,
+      previousTurn: EncounterTray.#onPreviousTurn
     }
   };
 
@@ -43,14 +48,37 @@ export class EncounterTray extends HandlebarsApplicationMixin(ApplicationV2) {
   async _prepareContext() {
     const party = resolvePartyActor();
     const skills = liveSkillChoices(party);
+    const combat = resolveActiveCombat(game);
     const model = buildTrayModel({
       party,
-      combat: resolveActiveCombat(game),
+      combat,
       isGM: Boolean(game.user?.isGM),
       userOwnsParty: userOwnsParty(party)
     });
+    const initiative = buildInitiativeModel(combat, { isGM: Boolean(game.user?.isGM) });
+    const words = parseHealthWords(healthWordSetting());
+    const moraleWords = parseHealthWords(moraleWordSetting());
+    const rows = (initiative?.rows ?? model.rows).map((row) => {
+      const actor = game.actors?.get?.(row.id);
+      if (!actor || game.user?.isGM || actor.isOwner) return row;
+      return {
+        ...row,
+        healthLabel: statusForViewer({ value: row.health?.value, max: row.health?.max, owned: false, words }),
+        moraleLabel: statusForViewer({ value: row.morale?.value, max: row.morale?.max, owned: false, words: moraleWords })
+      };
+    });
     return {
       ...model,
+      ...(initiative ?? {}),
+      rows: initiative ? rows : model.rows.map((row) => {
+        const actor = game.actors?.get?.(row.id);
+        if (!actor || game.user?.isGM || actor.isOwner || !row.health) return row;
+        return {
+          ...row,
+          healthLabel: statusForViewer({ value: row.health.value, max: row.health.max, owned: false, words }),
+          moraleLabel: statusForViewer({ value: row.morale.value, max: row.morale.max, owned: false, words: moraleWords })
+        };
+      }),
       collapsed: this.collapsed,
       skills,
       defaultSkill: skills[0]?.id ?? "",
@@ -115,6 +143,16 @@ export class EncounterTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const dc = this.element.querySelector("[name=trayDc]")?.value || 15;
     if (!skill) return;
     await requestGroupSkill(resolvePartyActor(), skill, dc);
+  }
+
+  static async #onNextTurn() {
+    if (!game.user?.isGM) return;
+    await game.combat?.nextTurn?.();
+  }
+
+  static async #onPreviousTurn() {
+    if (!game.user?.isGM) return;
+    await game.combat?.previousTurn?.();
   }
 
   static async #onSave() {

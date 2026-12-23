@@ -28,7 +28,8 @@ test("every ApplicationV2 part template has exactly one root element", () => {
     "packages/command-dock/templates/hud/dock.hbs",
     "packages/command-dock/templates/hud/panel.hbs",
     "packages/command-dock/templates/tray/tray.hbs",
-    "packages/command-dock-ember/templates/importer/dialog.hbs"
+    "packages/command-dock-ember/templates/importer/dialog.hbs",
+    "packages/command-dock/templates/hud/dice.hbs"
   ];
   for (const file of parts) {
     const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");

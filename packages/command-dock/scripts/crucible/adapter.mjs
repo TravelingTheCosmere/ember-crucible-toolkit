@@ -260,7 +260,9 @@ function conditionsOf(actor) {
       id: effectStatuses[0] ?? effect.id ?? effect._id ?? effect.name,
       effectId: effect.id ?? effect._id ?? "",
       name: effect.name ?? effectStatuses[0] ?? "Effect",
-      img: effect.img ?? ""
+      img: effect.img ?? "",
+      duration: effect.duration?.label
+        ?? (effect.duration?.remaining != null ? `${effect.duration.remaining}${effect.duration.units ? ` ${effect.duration.units}` : ""}` : "")
     };
     if (remember([row.id, row.name, ...effectStatuses])) rows.push(row);
   }
