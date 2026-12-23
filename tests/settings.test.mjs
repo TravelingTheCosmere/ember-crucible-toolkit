@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { dockScale, hideHotbar, isHudEnabled, storedPinnedActorId, storedPinnedLocked } from "../scripts/settings.mjs";
+import { dockScale, hideHotbar, isHudEnabled, normalizeDockPlacement, storedPinnedActorId, storedPinnedLocked } from "../scripts/settings.mjs";
 
 function installSettings(values) {
   globalThis.game = {
@@ -26,7 +26,9 @@ test("hideHotbar and dockScale read client settings with safe defaults", () => {
   assert.equal(dockScale(), 1.1);
   installSettings({ hideHotbar: true, dockScale: 4 });
   assert.equal(hideHotbar(), true);
-  assert.equal(dockScale(), 1.25);
+  assert.equal(dockScale(), 1.5);
+  installSettings({ dockScale: 1.4 });
+  assert.equal(dockScale(), 1.4);
   installSettings({});
   assert.equal(hideHotbar(), true);
   assert.equal(dockScale(), 1);
@@ -39,4 +41,14 @@ test("pinned actor settings persist for the client", () => {
   const source = readFileSync(new URL("../scripts/settings.mjs", import.meta.url), "utf8");
   assert.match(source, /SETTINGS\.pinnedActorId/);
   assert.match(source, /scope: "client"/);
+});
+
+test("dock placement maps legacy bottom/left values onto the three live modes", () => {
+  assert.equal(normalizeDockPlacement("bottom"), "bottomLeft");
+  assert.equal(normalizeDockPlacement("bottomLeft"), "bottomLeft");
+  assert.equal(normalizeDockPlacement("bottomCenter"), "bottomCenter");
+  assert.equal(normalizeDockPlacement("left"), "leftEdge");
+  assert.equal(normalizeDockPlacement("leftEdge"), "leftEdge");
+  const source = readFileSync(new URL("../scripts/settings.mjs", import.meta.url), "utf8");
+  assert.match(source, /max: 1\.5/);
 });

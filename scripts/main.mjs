@@ -3,6 +3,7 @@ import { watchMessage } from "./extras/chat.mjs";
 import { decorateOpenSheets, unwatchRoot, watchRoot } from "./extras/decorate.mjs";
 import { restoreDockPin } from "./hud/actor.mjs";
 import { closeDock, getDock, renderDock, syncHotbarVisibility } from "./hud/dock.mjs";
+import { executeHudDrop } from "./hud/dnd.mjs";
 import { openImporter } from "./importer/app.mjs";
 import { registerFeature } from "./registry.mjs";
 import { isHudEnabled, registerSettings } from "./settings.mjs";
@@ -71,7 +72,8 @@ Hooks.once("init", () => {
   game.modules.get(MODULE_ID).api = {
     openImporter,
     renderDock,
-    registerFeature
+    registerFeature,
+    executeHudDrop
   };
 });
 

@@ -37,7 +37,10 @@
         "Name": "Dock Placement",
         "Hint": "Where the dock sits on screen.",
         "Bottom": "Bottom",
-        "Left": "Left edge"
+        "Left": "Left edge",
+        "BottomLeft": "Bottom Left",
+        "BottomCenter": "Bottom Center",
+        "LeftEdge": "Left Edge (Vertical)"
       },
       "HideHotbar": {
         "Name": "Hide Macro Hotbar",
