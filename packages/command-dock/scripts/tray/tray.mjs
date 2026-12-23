@@ -10,7 +10,7 @@ import {
   runGroupRest,
   targetActor
 } from "./actions.mjs";
-import { trayLayoutFromEnvironment } from "./layout.mjs";
+import { clampTrayPosition, readSidebarReserve, trayLayoutFromEnvironment } from "./layout.mjs";
 import { resolvePartyActor, userOwnsParty } from "./party.mjs";
 import { buildTrayModel, resolveActiveCombat } from "./tray-data.mjs";
 import { buildInitiativeModel } from "../hud/initiative.mjs";
@@ -53,7 +53,8 @@ export class EncounterTray extends HandlebarsApplicationMixin(ApplicationV2) {
       party,
       combat,
       isGM: Boolean(game.user?.isGM),
-      userOwnsParty: userOwnsParty(party)
+      userOwnsParty: userOwnsParty(party),
+      ownedActors: ownedTrayActors()
     });
     const initiative = buildInitiativeModel(combat, { isGM: Boolean(game.user?.isGM) });
     const words = parseHealthWords(healthWordSetting());
@@ -94,11 +95,7 @@ export class EncounterTray extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onRender(context, options);
     const host = document.getElementById("interface") ?? document.body;
     if (host && this.element.parentElement !== host) host.append(this.element);
-    const box = trayLayoutFromEnvironment();
-    this.element.style.top = `${box.top}px`;
-    this.element.style.right = `${box.right}px`;
-    this.element.style.maxHeight = `${box.maxHeight}px`;
-    this.element.style.left = box.leftReserve ? `${box.leftReserve}px` : "";
+    applyTrayLayout(this.element);
     this.element.hidden = !isTrayVisible();
     this.element.classList.toggle("is-collapsed", Boolean(context.collapsed));
     this.element.classList.toggle("is-readonly", Boolean(context.readOnly));
@@ -163,6 +160,41 @@ export class EncounterTray extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 }
 
+function ownedTrayActors() {
+  const list = game.actors;
+  const actors = Array.isArray(list) ? list : (list?.contents ?? (typeof list?.[Symbol.iterator] === "function" ? [...list] : []));
+  return actors.filter((actor) => actor?.isOwner && actor.type !== "group");
+}
+
+export function applyTrayLayout(element) {
+  if (!element) return;
+  const box = trayLayoutFromEnvironment();
+  const sidebarWidth = readSidebarReserve();
+  const rect = typeof element.getBoundingClientRect === "function" ? element.getBoundingClientRect() : null;
+  const savedLeft = Number.parseFloat(element.style.left);
+  const savedTop = Number.parseFloat(element.style.top);
+  const hasSaved = Number.isFinite(savedLeft) && element.style.left !== "" && !box.leftReserve;
+  element.style.maxHeight = `${box.maxHeight}px`;
+  element.style.left = box.leftReserve ? `${box.leftReserve}px` : "";
+  if (hasSaved && rect) {
+    const clamped = clampTrayPosition({
+      left: savedLeft,
+      top: Number.isFinite(savedTop) ? savedTop : box.top,
+      width: rect.width || 280,
+      height: rect.height || 200,
+      viewportWidth: globalThis.window?.innerWidth ?? 1280,
+      viewportHeight: globalThis.window?.innerHeight ?? 800,
+      sidebarWidth
+    });
+    element.style.left = `${clamped.left}px`;
+    element.style.top = `${clamped.top}px`;
+    element.style.right = "auto";
+    return;
+  }
+  element.style.top = `${box.top}px`;
+  element.style.right = `${box.right}px`;
+}
+
 let tray = null;
 
 export function getTray() {
@@ -208,3 +240,45 @@ export async function toggleTrayVisibility() {
 export function trayShouldStayMounted() {
   return true;
 }
+
+export function repositionTray() {
+  if (tray?.element) applyTrayLayout(tray.element);
+  positionTrayFallback();
+}
+
+let fallbackButton = null;
+
+export function syncTrayFallback() {
+  const enabled = isTrayEnabled();
+  const controlsMissing = !document.getElementById("controls");
+  let noCanvas = false;
+  try {
+    noCanvas = game.settings.get("core", "noCanvas") === true;
+  } catch {
+    noCanvas = false;
+  }
+  if (!enabled || (!controlsMissing && !noCanvas)) {
+    fallbackButton?.remove();
+    fallbackButton = null;
+    return;
+  }
+  if (!fallbackButton) {
+    fallbackButton = document.createElement("button");
+    fallbackButton.type = "button";
+    fallbackButton.id = "ect-tray-fallback";
+    fallbackButton.className = "ect-tray-fallback";
+    fallbackButton.textContent = game.i18n?.localize?.("ECT.Tray.Control") ?? "Toggle Encounter Tray";
+    fallbackButton.addEventListener("click", () => {
+      toggleTrayVisibility();
+    });
+    (document.getElementById("interface") ?? document.body).append(fallbackButton);
+  }
+  positionTrayFallback();
+}
+
+function positionTrayFallback() {
+  if (!fallbackButton) return;
+  const sidebarWidth = readSidebarReserve();
+  fallbackButton.style.right = `${sidebarWidth + 12}px`;
+}
+

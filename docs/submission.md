@@ -10,7 +10,7 @@
 
 **Full description:**
 
-Command Dock is a persistent dock for Foundry VTT v14 and the Crucible system. It follows the controlled token, combatant, or assigned character and shows abilities, defenses, resources, actions, gear, and conditions. The Party panel covers travel pace, recover, rest, and members. The Encounter Tray lists party members and encounter combatants, with target, ping, and sheet actions for the GM and a read-only strip for players. Shortcut slots and a macro bar stay with the current actor. Each component can be turned off in settings. During combat the tray switches to initiative order, and the dock can show rich tooltips, unaffordable actions, token hover, and a dice panel.
+Command Dock is a persistent dock for Foundry VTT v14 and the Crucible system. It follows the controlled token, combatant, or assigned character and shows abilities, defenses, resources, actions, gear, and conditions. The Party panel covers travel pace, recover, rest, and members. The Encounter Tray lists party members and encounter combatants, with target, ping, and sheet actions for the GM and a read-only strip for players. The tray stays left of the sidebar tabs. Shortcut slots and a macro bar stay with the current actor. Each component can be turned off in settings. During combat the tray switches to initiative order, and the dock can show rich tooltips, unaffordable actions, token hover, and a dice panel.
 
 The default look is a neutral Crucible theme. Add-ons can register another theme through the Command Dock API. Command Dock: Ember uses that API for the Ember theme and the Ember Builder Importer.
 

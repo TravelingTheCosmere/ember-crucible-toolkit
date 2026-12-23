@@ -30,7 +30,7 @@ Existing `ember-crucible-toolkit` settings and actor flags are copied once into 
 - Persistent dock that follows the controlled token, current combatant, or assigned character
 - Crucible abilities, defenses, resources, actions, gear, and conditions
 - Party panel, shortcut slots, and macro bar
-- Encounter Tray for party members and the active or unstarted encounter, with a read-only player strip
+- Encounter Tray for party members and the active or unstarted encounter, with a read-only player strip that stays left of the sidebar
 - Components settings so the GM can enable the Dock HUD, Party panel, Encounter Tray, and Macro bar, and each user can hide the ones the GM enabled
 - Shift+T and a scene-control toggle for the tray
 - Optional 1-0 keys for macro bar slots, off by default and active only while the dock is shown
