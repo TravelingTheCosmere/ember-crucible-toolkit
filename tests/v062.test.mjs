@@ -65,7 +65,7 @@ test("tooltip range formats Crucible range objects", () => {
 });
 
 test("Defend duration reads rounds from the ActiveEffect", () => {
-  assert.equal(durationLabel({ duration: { value: 1, units: "rounds", expiry: "turnStart" } }), "1 rounds");
+  assert.equal(durationLabel({ duration: { value: 1, units: "rounds", expiry: "turnStart" } }), "1 Round");
   const snapshot = adaptActor({
     id: "hero",
     name: "Hero",
@@ -73,7 +73,7 @@ test("Defend duration reads rounds from the ActiveEffect", () => {
     system: { resources: {}, abilities: {} },
     effects: [{ id: "defend0000000000", name: "Defend", statuses: ["guarded"], duration: { value: 1, units: "rounds", remaining: 1 } }]
   });
-  assert.equal(snapshot.conditions[0].duration, "1 rounds");
+  assert.equal(snapshot.conditions[0].duration, "1 Round");
 });
 
 test("condition refresh does not delete effects", () => {

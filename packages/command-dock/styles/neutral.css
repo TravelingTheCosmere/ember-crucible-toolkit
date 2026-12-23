@@ -1,14 +1,32 @@
 /* Plain Crucible theme. Layout stays in Command Dock. */
+body.cd-theme-neutral .eet-tray {
+  --eet-plate: #1b1d23;
+  --eet-plate-2: #242731;
+  --eet-plate-image: linear-gradient(180deg, rgb(255 255 255 / 6%) 0%, rgb(255 255 255 / 1.5%) 38%, rgb(0 0 0 / 26%) 100%);
+  --eet-edge: rgb(146 156 174 / 48%);
+  --eet-edge-soft: rgb(255 255 255 / 10%);
+  --eet-ink: #f4f6f8;
+  --eet-ink-dim: #b0b7c3;
+  --eet-well: #13151b;
+  --eet-live: #9bb7d4;
+  --eet-live-soft: rgb(155 183 212 / 18%);
+  --eet-shadow: 0 10px 26px rgb(0 0 0 / 48%), 0 2px 6px rgb(0 0 0 / 35%), inset 0 1px 0 rgb(255 255 255 / 9%);
+}
+
 body.cd-theme-neutral .ect-dock,
 body.cd-theme-neutral .ect-panel,
 body.cd-theme-neutral .ect-importer {
-  --ect-plate: #1c1d22;
-  --ect-plate-2: #262830;
-  --ect-edge: #7d8694;
+  --ect-plate: #1b1d23;
+  --ect-plate-2: #242731;
+  --ect-plate-image: linear-gradient(180deg, rgb(255 255 255 / 6%) 0%, rgb(255 255 255 / 1.5%) 38%, rgb(0 0 0 / 26%) 100%);
+  --ect-edge: rgb(146 156 174 / 48%);
+  --ect-edge-soft: rgb(255 255 255 / 10%);
   --ect-ink: #f4f6f8;
   --ect-ink-dim: #b0b7c3;
-  --ect-well: #14151a;
+  --ect-well: #13151b;
   --ect-lift: rgb(255 255 255 / 8%);
   --ect-live: #9bb7d4;
+  --ect-live-soft: rgb(155 183 212 / 18%);
   --ect-ember: #c45c5c;
+  --ect-shadow: 0 10px 26px rgb(0 0 0 / 48%), 0 2px 6px rgb(0 0 0 / 35%), inset 0 1px 0 rgb(255 255 255 / 9%);
 }

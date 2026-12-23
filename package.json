@@ -1,6 +1,6 @@
 {
   "name": "command-dock",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "private": true,
   "type": "module",
   "description": "Command Dock core and Crucible add-on for Foundry VTT v14",
