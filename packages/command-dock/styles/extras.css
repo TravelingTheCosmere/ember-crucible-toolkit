@@ -6,7 +6,7 @@
   height: 1.25rem;
   overflow: hidden;
   background-color: var(--ect-well, rgba(0, 0, 0, 0.35));
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 .ect-skill-icon > img {
@@ -25,9 +25,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  height: 16px;
+  height: 18px;
   margin: 0.35rem 0 0;
-  padding: 0 0.4rem;
+  padding: 0 0.45rem;
   font-family: var(--font-sans, "Signika", sans-serif);
   font-size: 10px;
   font-weight: 600;
@@ -35,7 +35,7 @@
   line-height: 1;
   text-transform: uppercase;
   color: #fff;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 .ect-result-band.hit,

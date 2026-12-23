@@ -71,5 +71,5 @@ test("portrait drops require an owner or the GM", async () => {
   const denied = await applyPortraitDrop(actor, { type: "Item", id: "x" }, { isGM: false });
   assert.equal(denied.reason, "permission");
   assert.equal(canApplyPortraitDrop({ ...actor, isOwner: true }, { isGM: false }), true);
-  assert.equal(durationLabel({ duration: { remaining: 2, units: "rounds" } }), "2 rounds");
+  assert.equal(durationLabel({ duration: { remaining: 2, units: "rounds" } }), "2 Rounds");
 });

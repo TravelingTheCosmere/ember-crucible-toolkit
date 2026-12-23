@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.3
+
+- Polish Command Dock, Command Dock: Ember, and the Encounter Tray with rounded frames, warmer obsidian surface depth, subtle beveled borders, pill-rounded Health and Morale bars, tactile resource pips, and clearer current-turn combatant hierarchy.
+- Clean up ActiveEffect duration wording so zero remaining rounds displays as "This Round" (or "This Turn"), negative/past-expiry durations display as "Expired", and positive durations use clean singular/plural labels ("1 Round", "2 Rounds").
+
 ## 0.6.2
 
 - Place the Encounter Tray from the sidebar and tab-bar bounding boxes, including when the canvas is disabled.
