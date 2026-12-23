@@ -149,6 +149,26 @@ test("adapter exposes Crucible default actions separately from item actions", ()
   assert.equal(snapshot.abilities.strength.value, 4);
 });
 
+test("adapter marks stackable and equippable gear for the flyout", () => {
+  const snapshot = adaptActor({
+    name: "Test Hero",
+    type: "adversary",
+    system: {
+      abilities: { strength: { value: 3 }, dexterity: { value: 2 } },
+      resources: { health: { value: 8, max: 8 }, morale: { value: 6, max: 6 } }
+    },
+    items: [
+      { id: "w1", name: "Club", type: "weapon", system: { quantity: 1, equipped: true, properties: new Set() } },
+      { id: "c1", name: "Arrows", type: "consumable", system: { quantity: 6, properties: ["stackable"] } }
+    ]
+  });
+  assert.equal(snapshot.type, "adversary");
+  assert.equal(snapshot.gear.find((item) => item.id === "w1").equippable, true);
+  assert.equal(snapshot.gear.find((item) => item.id === "w1").stackable, false);
+  assert.equal(snapshot.gear.find((item) => item.id === "c1").stackable, true);
+  assert.equal(Number.isFinite(snapshot.abilities.strength.value), true);
+});
+
 test("adapter reads Crucible physical defense and wound threshold totals", () => {
   const snapshot = adaptActor({
     name: "Test Hero",

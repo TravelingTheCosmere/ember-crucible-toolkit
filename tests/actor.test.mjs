@@ -6,6 +6,7 @@ import {
   pinDockActor,
   pinnedDockActorId,
   resolveDockActor,
+  pickerActorGroups,
   resolvePartyActor,
   restoreDockPin
 } from "../scripts/hud/actor.mjs";
@@ -154,6 +155,18 @@ test("reload restores the persisted pin and falls back to a single owned hero", 
 
   installWorld({ character: null, controlled: [], actors: [hero] });
   assert.equal(resolveDockActor(), hero);
+});
+
+test("GM picker includes scene actors, heroes, and adversaries", () => {
+  const hero = actor("hero-1", "hero");
+  const npc = actor("npc-1", "adversary", { isOwner: true });
+  installWorld({ character: hero, isGM: true, actors: [hero, npc] });
+  globalThis.canvas = { tokens: { controlled: [], placeables: [{ actor: npc }] } };
+  const groups = pickerActorGroups();
+  assert.equal(groups.some((group) => group.id === "scene" && group.actors[0] === npc), true);
+  assert.equal(groups.some((group) => group.id === "heroes" && group.actors[0] === hero), true);
+  installWorld({ character: hero, controlled: [npc], actors: [hero, npc], follow: "select" });
+  assert.equal(resolveDockActor(), npc);
 });
 
 test("fallback uses the first owned party member when no hero is assigned", () => {

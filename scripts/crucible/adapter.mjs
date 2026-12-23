@@ -194,6 +194,23 @@ function isReaction(action) {
   return list.includes("reaction") || num(cost.reaction) > 0 || action?.actionType === "reaction";
 }
 
+function itemHasProperty(item, key) {
+  const properties = item?.system?.properties;
+  if (!properties) return false;
+  if (typeof properties.has === "function") return properties.has(key);
+  if (Array.isArray(properties)) return properties.includes(key);
+  if (typeof properties === "object") return Boolean(properties[key]);
+  return false;
+}
+
+export function isStackableItem(item) {
+  return itemHasProperty(item, "stackable");
+}
+
+export function isEquippableItem(item) {
+  return ["weapon", "armor", "accessory", "equipment"].includes(item?.type) || item?.system?.equipped != null;
+}
+
 function summarizeItem(item) {
   return {
     id: item.id ?? item._id ?? "",
@@ -203,6 +220,8 @@ function summarizeItem(item) {
     img: item.img ?? "",
     quantity: num(item.system?.quantity, 1),
     equipped: Boolean(item.system?.equipped),
+    stackable: isStackableItem(item),
+    equippable: isEquippableItem(item),
     category: item.system?.category ?? "",
     spellcraft: item.system?.spellcraft ?? "",
     training: item.system?.training ?? "",
