@@ -12,7 +12,9 @@ export const SETTINGS = {
   extrasHitMiss: "extrasHitMiss",
   importerEnabled: "importerEnabled",
   dockFollow: "dockFollow",
-  dockPlacement: "dockPlacement"
+  dockPlacement: "dockPlacement",
+  pinnedActorId: "pinnedActorId",
+  pinnedLocked: "pinnedLocked"
 };
 
 export const FEATURES = {

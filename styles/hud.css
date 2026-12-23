@@ -19,7 +19,7 @@
   --ect-morale: #7550ff;
   --ect-radius: 0;
   --ect-tile: 2.5rem;
-  --ect-macro: 3.3125rem;
+  --ect-macro: 2.5rem;
   --ect-corners: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M2 18V6l4-4h12' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3Cpath d='M6 18V8l2-2h10' fill='none' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M10 10l3 3-3 3-3-3z' fill='%23fff'/%3E%3C/svg%3E");
   box-sizing: border-box;
   font-family: var(--font-sans, "Signika", sans-serif);
@@ -35,7 +35,16 @@
   box-sizing: border-box;
 }
 
-#hotbar.ect-hotbar-hidden {
+#hotbar.ect-hotbar-hidden,
+body.ect-hide-hotbar #hotbar {
+  display: none !important;
+}
+
+body.ect-hud-active #players {
+  margin-bottom: var(--ect-players-offset, 10rem);
+}
+
+#ui-bottom #ect-dock.ect-ui-hidden {
   display: none;
 }
 
@@ -54,14 +63,16 @@
   height: calc(1.75rem + 5.75rem + var(--ect-macro) + 0.5rem);
   pointer-events: none;
   overflow: visible;
-  transform: scale(var(--ect-scale, 1));
-  transform-origin: bottom left;
+  zoom: var(--ect-scale, 1);
 }
 
 .ect-hero-picker {
   position: absolute;
   top: -1.4rem;
   left: 2.25rem;
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
   pointer-events: auto;
 }
 
@@ -72,12 +83,64 @@
   border: 1px solid var(--ect-edge);
 }
 
+.ect-lock {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--ect-ink-dim);
+  background: var(--ect-plate);
+  border: 1px solid var(--ect-edge);
+  cursor: pointer;
+}
+
+.ect-lock.locked {
+  color: var(--ect-live);
+}
+
+.ect-owned-strip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.35rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  max-width: 22rem;
+  pointer-events: auto;
+}
+
+.ect-owned-strip button {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  padding: 0.15rem 0.35rem;
+  color: var(--ect-ink);
+  background: var(--ect-plate);
+  border: 1px solid var(--ect-edge);
+  cursor: pointer;
+}
+
+.ect-owned-strip img {
+  width: 1.1rem;
+  height: 1.1rem;
+  object-fit: cover;
+}
+
 .ect-dock.ect-left {
   grid-template-columns: 15.5rem;
   grid-template-rows: auto;
   width: 15.5rem;
   height: auto;
 }
+
+.ect-dock.ect-left > .ect-rail { grid-column: 1; grid-row: 1; }
+.ect-dock.ect-left > .ect-portrait { grid-column: 1; grid-row: 2; }
+.ect-dock.ect-left > .ect-details { grid-column: 1; grid-row: 3; }
+.ect-dock.ect-left > .ect-crest { grid-column: 1; grid-row: 4; }
+.ect-dock.ect-left > .ect-resources { grid-column: 1; grid-row: 5; }
+.ect-dock.ect-left > .ect-panels { grid-column: 1; grid-row: 6; }
+.ect-dock.ect-left > .ect-shortcuts { grid-column: 1; grid-row: 7; }
+.ect-dock.ect-left > .ect-macros { grid-column: 1; grid-row: 8; }
+.ect-dock.ect-left > .ect-hero-picker,
+.ect-dock.ect-left > .ect-owned-strip { grid-column: 1; }
 
 .ect-dock > *:not(.ect-panel) {
   min-width: 0;
@@ -528,26 +591,43 @@
 
 .ect-macro {
   position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 100%;
+  min-height: var(--ect-macro);
   overflow: hidden;
   background: var(--ect-well);
   border: 1px solid var(--ect-edge);
   border-radius: 3px;
 }
 
+.ect-macro:hover,
+.ect-macro:focus-visible {
+  background: var(--ect-lift);
+  border-color: var(--ect-live);
+}
+
 .ect-macro img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  opacity: 0.85;
+  object-fit: contain;
+  object-position: center;
 }
 
-.ect-macro::after {
+.ect-macro-key {
   position: absolute;
-  right: 3px;
+  right: 2px;
   bottom: 1px;
-  font-size: 0.75rem;
-  color: var(--ect-ink-dim);
-  content: attr(data-key);
+  min-width: 0.7rem;
+  padding: 0 0.1rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ect-ink);
+  text-align: center;
+  background: rgb(0 0 0 / 55%);
+  border-radius: 2px;
 }
 
 .ect-panel[hidden] {
@@ -555,7 +635,7 @@
 }
 
 .ect-panel {
-  position: fixed;
+  position: absolute;
   z-index: 72;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);

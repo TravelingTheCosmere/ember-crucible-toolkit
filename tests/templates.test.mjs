@@ -164,8 +164,9 @@ function heroContext(openPanel) {
     skillGroups: [],
     attacks: [],
     actions: [],
+    defaultActions: [{ actionKey: "strike", name: "Strike", img: "", costLabel: "" }],
     talents: [],
-    reactions: [],
+    reactions: [{ itemId: "t1", actionKey: "qd", name: "Quick Draw" }],
     spells: [],
     gear: []
   };
@@ -180,6 +181,8 @@ function partyContext(openPanel) {
     party: {
       name: "The Party",
       travel: { pace: "normal", land: 24, water: 12, air: 0, canCycle: true },
+      recoverLabel: "ECT.Party.GroupRecover",
+      restLabel: "ECT.Party.GroupRest",
       members: []
     }
   });

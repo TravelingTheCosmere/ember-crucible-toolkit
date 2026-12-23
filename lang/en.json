@@ -46,6 +46,14 @@
       "Scale": {
         "Name": "Dock Scale",
         "Hint": "Scale the dock for this user."
+      },
+      "PinnedActor": {
+        "Name": "Pinned HUD Actor",
+        "Hint": "Last actor chosen on the dock for this user."
+      },
+      "PinnedLocked": {
+        "Name": "Lock HUD Actor",
+        "Hint": "Keep the pinned actor on the dock even when another token is selected."
       }
     },
     "Dock": {
@@ -66,6 +74,11 @@
       "OpenSheet": "Open actor sheet",
       "NoActor": "Select a token or assign a character to use the dock.",
       "PickActor": "Choose a hero",
+      "LockActor": "Lock this actor on the dock",
+      "OwnedHeroes": "Owned heroes",
+      "NoStrike": "Strike is not available for this hero.",
+      "NoAction": "That action is not available.",
+      "TalentsSpells": "Talents & Spells",
       "Close": "Close",
       "Shortcuts": "Shortcut slots",
       "Talents": "Talents",
@@ -106,13 +119,16 @@
       "OpenSheet": "Open Party Sheet",
       "Recover": "Recover",
       "Rest": "Rest",
+      "GroupRecover": "Group Recover",
+      "GroupRest": "Group Rest",
       "Members": "Members",
       "OpenMember": "Open member sheet",
       "PinMember": "Show this hero on the HUD",
       "NoMembers": "This party has no members.",
       "Missing": "No party actor is available.",
       "RecoverOnSheet": "Recover is available on the Party sheet.",
-      "RestOnSheet": "Rest is available on the Party sheet."
+      "RestOnSheet": "Rest is available on the Party sheet.",
+      "NeedHero": "Select or assign a hero before using Recover or Rest."
     },
     "Resource": {
       "Health": "Health",

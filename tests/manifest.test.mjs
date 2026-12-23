@@ -8,7 +8,7 @@ const lang = JSON.parse(readFileSync(new URL("../lang/en.json", import.meta.url)
 test("module.json has the required Foundry v14 identity", () => {
   assert.equal(manifest.id, "ember-crucible-toolkit");
   assert.equal(manifest.title, "Ember & Crucible Toolkit");
-  assert.equal(manifest.version, "0.1.6");
+  assert.equal(manifest.version, "0.1.7");
   assert.equal(manifest.compatibility.minimum, "14.371");
   assert.equal(manifest.compatibility.verified, "14");
   assert.equal(manifest.relationships.systems[0].id, "crucible");

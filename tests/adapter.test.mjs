@@ -116,8 +116,37 @@ test("adapter reads statuses, items, and effects from Foundry collections", () =
     statuses: new Set(["guarded"])
   });
   assert.equal(snapshot.attacks[0].name, "Shortbow");
-  assert.equal(snapshot.conditions.some((row) => row.id === "guarded"), true);
-  assert.equal(snapshot.conditions.some((row) => row.name === "Guarded"), true);
+  assert.equal(snapshot.conditions.length, 1);
+  assert.equal(snapshot.conditions[0].id, "guarded");
+  assert.equal(snapshot.conditions[0].name, "Guarded");
+});
+
+test("adapter exposes Crucible default actions separately from item actions", () => {
+  const weapon = { id: "w1", name: "Shortbow", type: "weapon", system: { equipped: true, actions: [] } };
+  const snapshot = adaptActor({
+    name: "Kagura",
+    type: "hero",
+    system: {
+      abilities: { strength: { value: 4 } }
+    },
+    items: [
+      weapon,
+      { id: "c1", name: "Healing Draught", type: "consumable", system: { actions: [{ id: "drink", name: "Drink" }] } },
+      { id: "t1", name: "Quick Draw", type: "talent", system: { actions: [{ id: "qd", name: "Quick Draw", tags: ["reaction"] }] } }
+    ],
+    actions: {
+      strike: { id: "strike", name: "Strike", img: "strike.webp" },
+      move: { id: "move", name: "Move" },
+      recover: { id: "recover", name: "Recover" },
+      "drink.c1": { id: "drink", name: "Drink", item: { id: "c1" } },
+      qd: { id: "qd", name: "Quick Draw", item: { id: "t1" } }
+    }
+  });
+  assert.deepEqual(snapshot.defaultActions.map((row) => row.id), ["strike", "move", "recover"]);
+  assert.equal(snapshot.attacks[0].actions.length, 0);
+  assert.equal(snapshot.actions[0].actionKey, "drink.c1");
+  assert.equal(snapshot.reactions[0].id, "qd");
+  assert.equal(snapshot.abilities.strength.value, 4);
 });
 
 test("adapter reads Crucible physical defense and wound threshold totals", () => {

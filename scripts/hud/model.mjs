@@ -1,14 +1,6 @@
-const FALLBACK_PACES = ["slow", "normal", "fast"];
+import { adaptParty } from "../crucible/adapter.mjs";
 
-function asArray(value) {
-  if (!value) return [];
-  if (Array.isArray(value)) return value;
-  if (Array.isArray(value.contents)) return value.contents;
-  if (value instanceof Map) return [...value.values()];
-  if (typeof value[Symbol.iterator] === "function") return [...value];
-  if (typeof value === "object") return Object.values(value);
-  return [];
-}
+const FALLBACK_PACES = ["slow", "normal", "fast"];
 
 export function travelPaces() {
   const config = globalThis.CONFIG?.CRUCIBLE?.ACTOR?.TRAVEL_PACES;
@@ -19,7 +11,7 @@ export function travelPaces() {
     .slice()
     .sort((a, b) => (a?.order ?? 0) - (b?.order ?? 0))
     .map((pace) => pace?.id ?? pace)
-    .filter((pace) => typeof pace === "string");
+    .filter((pace) => typeof pace === "string" && pace !== "hidden");
 }
 
 export function nextTravelPace(current) {
@@ -30,12 +22,7 @@ export function nextTravelPace(current) {
 }
 
 export function partyMembers(party) {
-  const members = asArray(party?.system?.members);
-  const resolved = members
-    .map((member) => member?.actor ?? globalThis.game?.actors?.get?.(member?.actorId) ?? null)
-    .filter(Boolean);
-  if (resolved.length) return resolved;
-  return asArray(party?.system?.actors).filter((actor) => actor?.type === "hero" || actor?.id);
+  return adaptParty(party).members;
 }
 
 function pool(resource) {
@@ -64,6 +51,6 @@ export function partyTravel(party) {
     land: movement.land ?? 0,
     water: movement.water ?? 0,
     air: movement.air ?? 0,
-    canCycle: Boolean(party?.isOwner || globalThis.game?.user?.isGM)
+    canCycle: Boolean(globalThis.game?.user?.isGM || party?.isOwner)
   };
 }

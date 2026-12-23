@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dockScale, hideHotbar, isHudEnabled } from "../scripts/settings.mjs";
+import { readFileSync } from "node:fs";
+import { dockScale, hideHotbar, isHudEnabled, storedPinnedActorId, storedPinnedLocked } from "../scripts/settings.mjs";
 
 function installSettings(values) {
   globalThis.game = {
@@ -29,4 +30,13 @@ test("hideHotbar and dockScale read client settings with safe defaults", () => {
   installSettings({});
   assert.equal(hideHotbar(), true);
   assert.equal(dockScale(), 1);
+});
+
+test("pinned actor settings persist for the client", () => {
+  installSettings({ pinnedActorId: "hero-1", pinnedLocked: true });
+  assert.equal(storedPinnedActorId(), "hero-1");
+  assert.equal(storedPinnedLocked(), true);
+  const source = readFileSync(new URL("../scripts/settings.mjs", import.meta.url), "utf8");
+  assert.match(source, /SETTINGS\.pinnedActorId/);
+  assert.match(source, /scope: "client"/);
 });
