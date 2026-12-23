@@ -2,7 +2,8 @@ import { MODULE_ID, TEMPLATE_ROOT } from "../const.mjs";
 import { adaptActor } from "../crucible/adapter.mjs";
 import { DEFENSE_HEX, HUD_TAB_ICONS, TAB_ICONS } from "../extras/icon-data.mjs";
 import { iconUrl, skillIcon } from "../extras/icons.mjs";
-import { dockPlacement, dockScale, hideHotbar, isImporterEnabled } from "../settings.mjs";
+import { dockPlacement, dockScale, hideHotbar, isImporterEnabled, isSpellcraftEnabled } from "../settings.mjs";
+import { openComposer } from "../spellcraft/app.mjs";
 import { abilityCheckBonus, saveCheckSpec, useActorAction, useHudItem } from "./actions.mjs";
 import {
   executeHudDrop,
@@ -99,6 +100,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       adjustResource: EmberDock.#onAdjustResource,
       rollDie: EmberDock.#onRollDie,
       openImporter: EmberDock.#onOpenImporter,
+      openComposer: EmberDock.#onOpenComposer,
       openSheet: EmberDock.#onOpenSheet,
       pickActor: EmberDock.#onPickActor,
       adjustQty: EmberDock.#onAdjustQty,
@@ -210,6 +212,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       tabIcons: Object.fromEntries(Object.entries(TAB_ICONS).map(([key, path]) => [key, route(path)])),
       defenseHex: Object.fromEntries(Object.entries(DEFENSE_HEX).map(([key, path]) => [key, route(path)])),
       importerEnabled: isImporterEnabled() && Boolean(game.user?.isGM),
+      spellcraftEnabled: isSpellcraftEnabled(),
       heroes: pickerHeroes().map((hero) => ({ id: hero.id, name: hero.name, selected: hero.id === actor?.id })),
       pickerGroups: pickerActorGroups().map((group) => ({
         label: group.label,
@@ -567,6 +570,10 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     Hooks.callAll("ectOpenImporter");
   }
 
+  static #onOpenComposer() {
+    openComposer();
+  }
+
   static #onOpenSheet() {
     resolveDockActor()?.sheet?.render(true);
   }
@@ -616,7 +623,7 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
     const stored = actor?.getFlag(MODULE_ID, `shortcuts.${game.user.id}`) ?? [];
     const ref = stored[Number(target.dataset.slot)];
     if (!ref) return;
-    await executeHudDrop(ref.kind === "skill" ? { type: "Skill", skill: ref.skill } : ref.kind === "macro" ? { type: "Macro", id: ref.id, uuid: ref.uuid } : ref.kind === "action" ? { type: "Action", actionId: ref.actionId, itemId: ref.itemId } : { type: "Item", id: ref.id, uuid: ref.uuid });
+    await executeHudDrop(ref.kind === "skill" ? { type: "Skill", skill: ref.skill } : ref.kind === "macro" ? { type: "Macro", id: ref.id, uuid: ref.uuid } : ref.kind === "action" ? { type: "Action", actionId: ref.actionId, itemId: ref.itemId } : ref.kind === "spell" ? { type: "Spell", spellId: ref.spellId, actorId: ref.actorId } : { type: "Item", id: ref.id, uuid: ref.uuid });
   }
 
   static async #onCyclePace() {

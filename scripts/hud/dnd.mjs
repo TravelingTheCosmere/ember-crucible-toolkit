@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../const.mjs";
+import { castComposedSpell } from "../spellcraft/cast.mjs";
 import { useActorAction, useHudItem } from "./actions.mjs";
 import { resolveDockActor } from "./actor.mjs";
 
@@ -27,6 +28,9 @@ export function normalizeDropPayload(data) {
   if (type === "Macro" || type === "macro" || uuid.includes(".Macro.")) {
     return { kind: "macro", id: data.id ?? data.macroId ?? "", uuid, fromSlot: data.fromSlot ?? null };
   }
+  if (type === "Spell" || type === "spell" || data.spellId) {
+    return { kind: "spell", spellId: data.spellId ?? data.id ?? "", actorId: data.actorId ?? "" };
+  }
   if (type === "Skill" || type === "skill" || data.skill) {
     return { kind: "skill", skill: data.skill ?? data.id ?? "" };
   }
@@ -54,7 +58,7 @@ export function hudMacroCommand(payload) {
 }
 
 function dropKey(payload) {
-  return [payload.kind, payload.id, payload.uuid, payload.skill, payload.actionId, payload.itemId].filter(Boolean).join(":");
+  return [payload.kind, payload.id, payload.uuid, payload.skill, payload.actionId, payload.itemId, payload.spellId].filter(Boolean).join(":");
 }
 
 async function documentFromPayload(payload) {
@@ -85,7 +89,7 @@ export async function macroForPayload(payload) {
   const actor = resolveDockActor();
   const item = payload.kind === "item" ? await documentFromPayload(payload) : null;
   const name = item?.name
-    ?? (payload.kind === "skill" ? payload.skill : payload.actionId)
+    ?? (payload.kind === "skill" ? payload.skill : payload.kind === "spell" ? payload.spellId : payload.actionId)
     ?? "HUD Macro";
   const img = item?.img ?? "icons/svg/dice-target.svg";
   return globalThis.Macro?.create?.({
@@ -123,6 +127,10 @@ export async function executeHudDrop(payload) {
   if (data.kind === "item") {
     const item = actor.items?.get?.(data.id) ?? await documentFromPayload(data);
     if (item) await useHudItem(actor, item);
+    return;
+  }
+  if (data.kind === "spell") {
+    await castComposedSpell(actor, { id: data.spellId }, { dialog: true });
   }
 }
 
@@ -132,6 +140,7 @@ export function shortcutFromPayload(payload) {
   if (payload.kind === "macro") return { kind: "macro", id: payload.id, uuid: payload.uuid };
   if (payload.kind === "action") return { kind: "action", actionId: payload.actionId, itemId: payload.itemId };
   if (payload.kind === "item") return { kind: "item", id: payload.id, uuid: payload.uuid };
+  if (payload.kind === "spell") return { kind: "spell", spellId: payload.spellId, actorId: payload.actorId };
   return null;
 }
 

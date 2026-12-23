@@ -11,6 +11,8 @@ export const SETTINGS = {
   extrasPlaceholders: "extrasPlaceholders",
   extrasHitMiss: "extrasHitMiss",
   importerEnabled: "importerEnabled",
+  spellcraftEnabled: "spellcraftEnabled",
+  trayEnabled: "trayEnabled",
   dockFollow: "dockFollow",
   dockPlacement: "dockPlacement",
   pinnedActorId: "pinnedActorId",

@@ -25,6 +25,14 @@
         "Name": "Ember Builder Importer",
         "Hint": "Allow importing Ember Character Builder JSON into Crucible hero actors."
       },
+      "Spellcraft": {
+        "Name": "Spellcraft Composer",
+        "Hint": "Show the spellcraft composer on the dock."
+      },
+      "Tray": {
+        "Name": "Party and Encounter Tray",
+        "Hint": "Show the party strip for players and the encounter tray for the GM."
+      },
       "Follow": {
         "Name": "Dock Follows",
         "Hint": "Which actor the dock shows.",
@@ -137,6 +145,33 @@
       "RecoverOnSheet": "Recover is available on the Party sheet.",
       "RestOnSheet": "Rest is available on the Party sheet.",
       "NeedHero": "Select or assign a hero before using Recover or Rest."
+    },
+    "Spellcraft": {
+      "Title": "Spellcraft Composer",
+      "Runes": "Runes",
+      "Gestures": "Gestures",
+      "Inflections": "Inflections",
+      "NoInflection": "Cast without an inflection",
+      "None": "None",
+      "Cost": "Cost",
+      "Range": "Range",
+      "DC": "DC",
+      "Cast": "Cast",
+      "Favorite": "Save favorite",
+      "Forget": "Remove favorite",
+      "NoCast": "Spellcasting is not available."
+    },
+    "Tray": {
+      "Title": "Encounter Tray",
+      "Party": "Party",
+      "Toggle": "Collapse or expand the tray",
+      "Skill": "Skill",
+      "Save": "Save",
+      "RequestSkill": "Request skill",
+      "RequestSave": "Request save",
+      "Target": "Target",
+      "Ping": "Ping",
+      "NeedOwner": "You cannot roll for that actor."
     },
     "Resource": {
       "Health": "Health",
