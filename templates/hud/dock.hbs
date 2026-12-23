@@ -75,15 +75,19 @@
     <span class="ect-stat-key">{{localize "ECT.Dock.HealShort"}}</span>
     <b>{{snapshot.woundThreshold}}</b>
   </span>
-  {{else}}
-  <select data-action="pickActor">
-    <option value="">{{localize "ECT.Dock.PickActor"}}</option>
-    {{#each heroes}}
-    <option value="{{this.id}}">{{this.name}}</option>
-    {{/each}}
-  </select>
   {{/if}}
 </div>
+
+{{#if showHeroPicker}}
+<label class="ect-hero-picker">
+  <select data-hero-picker aria-label="{{localize 'ECT.Dock.PickActor'}}">
+    <option value="">{{localize "ECT.Dock.PickActor"}}</option>
+    {{#each heroes}}
+    <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+    {{/each}}
+  </select>
+</label>
+{{/if}}
 
 <div class="ect-crest ect-plate">
   {{#if snapshot}}

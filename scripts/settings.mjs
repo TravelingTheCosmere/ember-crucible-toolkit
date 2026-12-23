@@ -8,8 +8,26 @@ function getSetting(key, fallback) {
   }
 }
 
-export function isHudEnabled() {
+export function isWorldHudEnabled() {
   return getSetting(SETTINGS.hudEnabled, true) !== false;
+}
+
+export function isClientHudEnabled() {
+  return getSetting(SETTINGS.hudClientEnabled, true) !== false;
+}
+
+export function isHudEnabled() {
+  return isWorldHudEnabled() && isClientHudEnabled();
+}
+
+export function hideHotbar() {
+  return getSetting(SETTINGS.hideHotbar, true) !== false;
+}
+
+export function dockScale() {
+  const value = Number(getSetting(SETTINGS.dockScale, 1));
+  if (!Number.isFinite(value)) return 1;
+  return Math.min(1.25, Math.max(0.75, value));
 }
 
 export function isExtrasIconsEnabled() {
@@ -41,6 +59,16 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
     name: "ECT.Setting.Hud.Name",
     hint: "ECT.Setting.Hud.Hint",
     scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => onHudChange?.()
+  });
+
+  game.settings.register(MODULE_ID, SETTINGS.hudClientEnabled, {
+    name: "ECT.Setting.HudClient.Name",
+    hint: "ECT.Setting.HudClient.Hint",
+    scope: "client",
     config: true,
     type: Boolean,
     default: true,
@@ -95,8 +123,9 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
     default: "select",
     choices: {
       select: "ECT.Setting.Follow.Select",
+      character: "ECT.Setting.Follow.Character",
       combat: "ECT.Setting.Follow.Combat",
-      character: "ECT.Setting.Follow.Character"
+      selectOnly: "ECT.Setting.Follow.SelectOnly"
     },
     onChange: () => onHudChange?.()
   });
@@ -112,6 +141,27 @@ export function registerSettings({ onHudChange, onChatChange } = {}) {
       bottom: "ECT.Setting.Placement.Bottom",
       left: "ECT.Setting.Placement.Left"
     },
+    onChange: () => onHudChange?.()
+  });
+
+  game.settings.register(MODULE_ID, SETTINGS.hideHotbar, {
+    name: "ECT.Setting.HideHotbar.Name",
+    hint: "ECT.Setting.HideHotbar.Hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => onHudChange?.()
+  });
+
+  game.settings.register(MODULE_ID, SETTINGS.dockScale, {
+    name: "ECT.Setting.Scale.Name",
+    hint: "ECT.Setting.Scale.Hint",
+    scope: "client",
+    config: true,
+    type: Number,
+    default: 1,
+    range: { min: 0.75, max: 1.25, step: 0.05 },
     onChange: () => onHudChange?.()
   });
 }

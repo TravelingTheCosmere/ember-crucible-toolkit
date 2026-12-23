@@ -79,6 +79,16 @@ export function resolveDockActor() {
   const character = globalThis.game?.user?.character ?? null;
   const selected = selectedActor();
 
+  if (mode === "character") return character;
+
+  if (mode === "selectOnly") {
+    if (selected && selected.type !== "group") {
+      rememberHero(selected);
+      return selected;
+    }
+    return null;
+  }
+
   if (mode === "combat") {
     const combatant = globalThis.game?.combat?.combatant?.actor;
     if (combatant && combatant.type !== "group") {

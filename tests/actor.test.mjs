@@ -11,7 +11,7 @@ function actor(id, type, extra = {}) {
   return { id, type, name: id, isOwner: true, ...extra };
 }
 
-function installWorld({ character = null, isGM = false, controlled = [], party = null, actors = [] } = {}) {
+function installWorld({ character = null, isGM = false, controlled = [], party = null, actors = [], follow = "select", combatant = null } = {}) {
   const byId = new Map(actors.map((entry) => [entry.id, entry]));
   globalThis.game = {
     user: { character, isGM },
@@ -20,8 +20,8 @@ function installWorld({ character = null, isGM = false, controlled = [], party =
       find: (predicate) => actors.find(predicate) ?? null,
       [Symbol.iterator]: () => actors[Symbol.iterator]()
     },
-    settings: { get: () => "select" },
-    combat: null
+    settings: { get: (_module, key) => (key === "dockFollow" ? follow : "select") },
+    combat: combatant ? { combatant: { actor: combatant } } : null
   };
   globalThis.canvas = { tokens: { controlled: controlled.map((entry) => ({ actor: entry })) } };
   globalThis.crucible = party ? { party } : {};
@@ -63,6 +63,31 @@ test("resolvePartyActor follows Ember, Crucible, controlled group, then world gr
 
   installWorld({ controlled: [], actors: [worldParty] });
   assert.equal(resolvePartyActor(), worldParty);
+});
+
+test("dockFollow character ignores the controlled token", () => {
+  const hero = actor("hero-1", "hero");
+  const other = actor("hero-2", "hero");
+  installWorld({ character: hero, controlled: [other], actors: [hero, other], follow: "character" });
+  assert.equal(resolveDockActor(), hero);
+});
+
+test("dockFollow combat prefers the active combatant", () => {
+  const hero = actor("hero-1", "hero");
+  const foe = actor("foe-1", "adversary");
+  installWorld({ character: hero, controlled: [hero], actors: [hero, foe], follow: "combat", combatant: foe });
+  assert.equal(resolveDockActor(), foe);
+});
+
+test("dockFollow selectOnly hides the hero when no hero token is controlled", () => {
+  const hero = actor("hero-1", "hero");
+  const group = actor("party-1", "group");
+  installWorld({ character: hero, controlled: [], actors: [hero, group], follow: "selectOnly" });
+  assert.equal(resolveDockActor(), null);
+  installWorld({ character: hero, controlled: [group], actors: [hero, group], follow: "selectOnly", party: group });
+  assert.equal(resolveDockActor(), null);
+  installWorld({ character: hero, controlled: [hero], actors: [hero], follow: "selectOnly" });
+  assert.equal(resolveDockActor(), hero);
 });
 
 test("GM controlling a group token does not resolve the dock to the party actor", () => {

@@ -54,6 +54,22 @@
   height: calc(1.75rem + 5.75rem + var(--ect-macro) + 0.5rem);
   pointer-events: none;
   overflow: visible;
+  transform: scale(var(--ect-scale, 1));
+  transform-origin: bottom left;
+}
+
+.ect-hero-picker {
+  position: absolute;
+  top: -1.4rem;
+  left: 2.25rem;
+  pointer-events: auto;
+}
+
+.ect-hero-picker select {
+  max-width: 9rem;
+  color: var(--ect-ink);
+  background: var(--ect-plate);
+  border: 1px solid var(--ect-edge);
 }
 
 .ect-dock.ect-left {
