@@ -2,8 +2,7 @@ import { MODULE_ID, TEMPLATE_ROOT } from "../const.mjs";
 import { adaptActor } from "../crucible/adapter.mjs";
 import { DEFENSE_HEX, HUD_TAB_ICONS, TAB_ICONS } from "../extras/icon-data.mjs";
 import { iconUrl, skillIcon } from "../extras/icons.mjs";
-import { dockPlacement, dockScale, hideHotbar, isImporterEnabled, isSpellcraftEnabled } from "../settings.mjs";
-import { openComposer } from "../spellcraft/app.mjs";
+import { dockPlacement, dockScale, hideHotbar, isImporterEnabled } from "../settings.mjs";
 import { abilityCheckBonus, saveCheckSpec, useActorAction, useHudItem } from "./actions.mjs";
 import { removeCondition } from "./conditions.mjs";
 import { clearMissingMacros, macroSlots, writeMacroBinding } from "./macros.mjs";
@@ -103,7 +102,6 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       adjustResource: EmberDock.#onAdjustResource,
       rollDie: EmberDock.#onRollDie,
       openImporter: EmberDock.#onOpenImporter,
-      openComposer: EmberDock.#onOpenComposer,
       openSheet: EmberDock.#onOpenSheet,
       pickActor: EmberDock.#onPickActor,
       adjustQty: EmberDock.#onAdjustQty,
@@ -216,7 +214,6 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
       tabIcons: Object.fromEntries(Object.entries(TAB_ICONS).map(([key, path]) => [key, route(path)])),
       defenseHex: Object.fromEntries(Object.entries(DEFENSE_HEX).map(([key, path]) => [key, route(path)])),
       importerEnabled: isImporterEnabled() && Boolean(game.user?.isGM),
-      spellcraftEnabled: isSpellcraftEnabled(),
       heroes: pickerHeroes().map((hero) => ({ id: hero.id, name: hero.name, selected: hero.id === actor?.id })),
       pickerGroups: pickerActorGroups().map((group) => ({
         label: group.label,
@@ -571,10 +568,6 @@ export class EmberDock extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static #onOpenImporter() {
     Hooks.callAll("ectOpenImporter");
-  }
-
-  static #onOpenComposer() {
-    openComposer();
   }
 
   static #onOpenSheet() {

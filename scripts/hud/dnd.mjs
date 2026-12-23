@@ -1,5 +1,4 @@
 import { MODULE_ID } from "../const.mjs";
-import { castComposedSpell } from "../spellcraft/cast.mjs";
 import { useActorAction, useHudItem } from "./actions.mjs";
 import { resolveDockActor } from "./actor.mjs";
 
@@ -130,7 +129,10 @@ export async function executeHudDrop(payload) {
     return;
   }
   if (data.kind === "spell") {
-    await castComposedSpell(actor, { id: data.spellId }, { dialog: true });
+    globalThis.ui?.notifications?.warn?.(
+      globalThis.game?.i18n?.localize?.("ECT.Dock.ComposerMoved")
+        ?? "Composed spells now live in the Ember Spellcraft Composer."
+    );
   }
 }
 

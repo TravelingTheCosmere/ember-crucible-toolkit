@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Remove the Spellcraft and Runesmith Composer and the Party and Encounter Tray from this module. The HUD, extras, and Ember Builder Importer stay.
+- The Composer now lives at TravelingTheCosmere/ember-spellcraft-composer as a web tool plus a Foundry importer.
+- The Tray now lives at TravelingTheCosmere/ember-encounter-tray as a Foundry module.
+- Leftover v0.2.0 composer and tray settings or flags are ignored and are not deleted.
+
 ## 0.2.0
 
 - Add the Spellcraft and Runesmith Composer. It reads known runes, gestures, and inflections, previews cost, range, damage, and DC, and casts through Crucible's spell action.
