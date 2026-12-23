@@ -32,7 +32,17 @@ export const SETTINGS = {
   clientMacros: "clientMacros",
   trayVisible: "trayVisible",
   macroKeys: "macroKeys",
-  trayNoticeShown: "trayNoticeShown"
+  trayNoticeShown: "trayNoticeShown",
+  componentHover: "componentHover",
+  componentDice: "componentDice",
+  clientHover: "clientHover",
+  clientDice: "clientDice",
+  richTooltips: "richTooltips",
+  dimUnaffordable: "dimUnaffordable",
+  hoverLine: "hoverLine",
+  hoverEnemiesWords: "hoverEnemiesWords",
+  healthWords: "healthWords",
+  moraleWords: "moraleWords"
 };
 
 export const FEATURES = {

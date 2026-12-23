@@ -6,6 +6,31 @@
     </button>
   </header>
   {{#unless collapsed}}
+  {{#if initiativeMode}}
+  <div class="eet-tray-initiative">
+    <span>{{localize "ECT.Tray.Round"}} {{round}}</span>
+    {{#if escalation}}<strong class="eet-escalation">{{localize "ECT.Tray.Escalation"}}</strong>{{/if}}
+    <span class="eet-heroism" style="--fill: {{heroism.pct}}%">{{localize "ECT.Tray.Heroism"}} {{heroism.pct}}%</span>
+    {{#if gm}}
+    <button type="button" data-action="previousTurn">{{localize "ECT.Tray.Previous"}}</button>
+    <button type="button" data-action="nextTurn">{{localize "ECT.Tray.Next"}}</button>
+    {{/if}}
+  </div>
+  <ul class="eet-tray-rows">
+    {{#each rows}}
+    <li class="eet-tray-row{{#if this.current}} is-current{{/if}}{{#if this.next}} is-next{{/if}}">
+      <div class="eet-tray-meta">
+        <strong>{{this.name}}</strong>
+        <span>{{localize "ECT.Tray.Initiative"}} {{this.initiative}}</span>
+        {{#if this.delayed}}<span>{{localize "ECT.Tray.Delayed"}}</span>{{/if}}
+        <span>{{localize "ECT.Tray.Action"}} {{this.action}}</span>
+        {{#if this.current}}<span>{{localize "ECT.Tray.Current"}}</span>{{/if}}
+        {{#if this.next}}<span>{{localize "ECT.Tray.NextTurn"}}</span>{{/if}}
+      </div>
+    </li>
+    {{/each}}
+  </ul>
+  {{else}}
   {{#if gm}}
   <div class="eet-tray-gm">
     <button type="button" data-action="groupRecover" data-tooltip="{{localize 'EET.Party.GroupRecover'}}" title="{{localize 'EET.Party.GroupRecover'}}">{{localize "EET.Party.GroupRecover"}}</button>
@@ -38,8 +63,8 @@
       <img src="{{this.img}}" alt="" data-fallback="{{this.imgFallback}}" onerror="this.onerror=null;this.src=this.dataset.fallback;">
       <div class="eet-tray-meta">
         <strong>{{this.name}}</strong>
-        <span class="eet-tray-bar health" style="--fill: {{this.health.pct}}%">{{localize "EET.Resource.Health"}} {{this.health.value}}/{{this.health.max}}</span>
-        <span class="eet-tray-bar morale" style="--fill: {{this.morale.pct}}%">{{localize "EET.Resource.Morale"}} {{this.morale.value}}/{{this.morale.max}}</span>
+        <span class="eet-tray-bar health" style="--fill: {{this.health.pct}}%">{{localize "EET.Resource.Health"}} {{#if this.healthLabel}}{{this.healthLabel}}{{else}}{{this.health.value}}/{{this.health.max}}{{/if}}</span>
+        <span class="eet-tray-bar morale" style="--fill: {{this.morale.pct}}%">{{localize "EET.Resource.Morale"}} {{#if this.moraleLabel}}{{this.moraleLabel}}{{else}}{{this.morale.value}}/{{this.morale.max}}{{/if}}</span>
         <span>{{localize "EET.Tray.DefenseShort"}} {{this.defense}}</span>
         <span>{{this.saves.fortitude}} / {{this.saves.reflex}} / {{this.saves.willpower}}</span>
         {{#if this.conditions.length}}
@@ -56,5 +81,6 @@
     </li>
     {{/each}}
   </ul>
+  {{/if}}
   {{/unless}}
 </div>
