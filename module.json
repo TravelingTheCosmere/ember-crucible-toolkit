@@ -2,7 +2,7 @@
   "id": "ember-crucible-toolkit",
   "title": "Ember & Crucible Toolkit",
   "description": "Persistent-dock HUD, built-in icon and chat-band extras, and Ember Character Builder importer for Crucible 0.12.0 and Ember 0.6.5.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "compatibility": {
     "minimum": "14.371",
     "verified": "14"
@@ -39,8 +39,8 @@
     ]
   },
   "url": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit",
-  "manifest": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.3.0/module.json",
-  "download": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.3.0/ember-crucible-toolkit.zip",
+  "manifest": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.3.1/module.json",
+  "download": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.3.1/ember-crucible-toolkit.zip",
   "readme": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/blob/main/README.md",
   "bugs": "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/issues",
   "license": "LICENSE",

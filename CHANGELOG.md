@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Clicking a condition chip deletes the ActiveEffect behind it, including Crucible action stances such as Defend, and reports success or failure.
+
 ## 0.3.0
 
 - Remove the Spellcraft and Runesmith Composer and the Party and Encounter Tray from this module. The HUD, extras, and Ember Builder Importer stay.
