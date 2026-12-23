@@ -190,8 +190,11 @@
 <div class="ect-shortcuts ect-plate" aria-label="{{localize 'ECT.Dock.Shortcuts'}}">
   {{#each shortcuts}}
   <button type="button" class="ect-slot{{#if this.empty}} empty{{/if}}" data-slot="{{this.index}}"
-          {{#if this.skill}}data-skill="{{this.skill}}" data-action="rollSkill"{{/if}}
-          {{#if this.id}}data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}" data-action="useItem"{{/if}}>
+          {{#unless this.empty}}data-action="useShortcut"{{/unless}}
+          {{#if this.skill}}data-skill="{{this.skill}}"{{/if}}
+          {{#if this.id}}data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}"{{/if}}
+          {{#if this.macroId}}data-macro="{{this.macroId}}"{{/if}}
+          {{#if this.actionId}}data-action-id="{{this.actionId}}"{{/if}}>
     {{#if this.img}}<img src="{{this.img}}" alt="">{{/if}}
     {{#unless this.img}}{{#unless this.empty}}<span class="ect-word">{{this.name}}</span>{{/unless}}{{/unless}}
     {{#if this.score}}<span class="ect-badge">{{this.score}}</span>{{/if}}
@@ -201,9 +204,9 @@
 
 <div class="ect-macros" aria-label="{{localize 'ECT.Dock.Macros'}}">
   {{#each macros}}
-  <button type="button" class="ect-macro{{#unless this.id}} empty{{/unless}}" data-action="useMacro" data-key="{{this.key}}" data-macro="{{this.id}}"{{#if this.name}} data-tooltip="{{this.name}}" title="{{this.name}}"{{/if}}>
+  <button type="button" class="ect-macro{{#unless this.id}} empty{{/unless}}" data-action="useMacro" data-slot="{{this.slot}}" data-key="{{this.key}}" data-macro="{{this.id}}"{{#if this.id}} draggable="true"{{/if}}{{#if this.name}} data-tooltip="{{this.name}}" title="{{this.name}}"{{/if}}>
     {{#if this.img}}<img src="{{this.img}}" alt="">{{/if}}
-    <span class="ect-macro-key">{{this.key}}</span>
+    <span class="ect-macro-key" aria-hidden="true">{{this.key}}</span>
   </button>
   {{/each}}
 </div>

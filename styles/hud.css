@@ -44,8 +44,27 @@ body.ect-hud-active #players {
   margin-bottom: var(--ect-players-offset, 10rem);
 }
 
+body.ect-hud-active.ect-place-left #players {
+  left: 8px;
+  margin-left: 0;
+}
+
 #ui-bottom #ect-dock.ect-ui-hidden {
   display: none;
+}
+
+.ect-dock,
+.ect-dock.ect-bottom-left,
+.ect-dock.ect-left {
+  position: fixed;
+  left: 8px;
+  bottom: 8px;
+}
+
+.ect-dock.ect-bottom-center {
+  left: 50%;
+  right: auto;
+  margin-left: calc(var(--ect-dock-half, 20rem) * -1);
 }
 
 .ect-dock {
@@ -55,12 +74,12 @@ body.ect-hud-active #players {
   z-index: 70;
   display: grid;
   grid-template-columns: 1.75rem 9rem 16.75rem 5.125rem minmax(19.125rem, auto);
-  grid-template-rows: 1.75rem 5.75rem var(--ect-macro);
+  grid-template-rows: 2.1rem 5.75rem var(--ect-macro);
   column-gap: var(--ect-unit);
   row-gap: var(--ect-unit);
   align-items: stretch;
   width: min-content;
-  height: calc(1.75rem + 5.75rem + var(--ect-macro) + 0.5rem);
+  height: calc(2.1rem + 5.75rem + var(--ect-macro) + 0.5rem);
   pointer-events: none;
   overflow: visible;
   zoom: var(--ect-scale, 1);
@@ -125,10 +144,42 @@ body.ect-hud-active #players {
 }
 
 .ect-dock.ect-left {
+  left: 8px;
+  bottom: 8px;
   grid-template-columns: 15.5rem;
   grid-template-rows: auto;
   width: 15.5rem;
   height: auto;
+  max-height: calc(100vh - 16px);
+}
+
+.ect-dock.ect-left .ect-rail,
+.ect-dock.ect-left .ect-rail-group {
+  flex-direction: row;
+  justify-content: flex-start;
+}
+
+.ect-dock.ect-left .ect-rail button {
+  width: 1.625rem;
+}
+
+.ect-dock.ect-left .ect-shortcuts {
+  grid-template-columns: repeat(7, 1fr);
+  width: 100%;
+  margin-left: 0;
+}
+
+.ect-dock.ect-left .ect-slot {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.ect-dock.ect-left .ect-macros {
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(2, var(--ect-macro));
+  height: auto;
+  margin-left: 0;
 }
 
 .ect-dock.ect-left > .ect-rail { grid-column: 1; grid-row: 1; }
@@ -195,11 +246,20 @@ body.ect-hud-active #players {
   height: 1.625rem;
 }
 
-.ect-rail img,
-.ect-panels img {
+.ect-rail img {
   width: 0.85rem;
   height: 0.85rem;
   object-fit: contain;
+}
+
+.ect-panels img,
+.ect-panels i {
+  width: 1.2rem;
+  height: 1.2rem;
+  font-size: 1.2rem;
+  line-height: 1.2rem;
+  object-fit: contain;
+  opacity: 0.9;
 }
 
 .ect-portrait {
@@ -457,14 +517,35 @@ body.ect-hud-active #players {
   display: flex;
   gap: 0.125rem;
   align-items: stretch;
+  height: 2.1rem;
   margin-left: 0.5rem;
   padding: 0 var(--ect-unit);
 }
 
 .ect-panels button {
   position: relative;
-  width: 1.875rem;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
   height: 100%;
+  border: 1px solid transparent;
+}
+
+.ect-panels button:hover,
+.ect-panels button:focus-visible,
+.ect-panels button[aria-expanded="true"] {
+  color: var(--ect-live);
+  border-color: var(--ect-live);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--ect-live) 55%, transparent);
+}
+
+.ect-panels button:hover img,
+.ect-panels button:focus-visible img,
+.ect-panels button[aria-expanded="true"] img,
+.ect-panels button:hover i,
+.ect-panels button:focus-visible i,
+.ect-panels button[aria-expanded="true"] i {
+  opacity: 1;
 }
 
 .ect-party-tab.lit,
@@ -615,6 +696,12 @@ body.ect-hud-active #players {
   object-position: center;
 }
 
+.ect-macro::before,
+.ect-macro::after {
+  content: none;
+  display: none;
+}
+
 .ect-macro-key {
   position: absolute;
   right: 2px;
@@ -628,6 +715,12 @@ body.ect-hud-active #players {
   text-align: center;
   background: rgb(0 0 0 / 55%);
   border-radius: 2px;
+}
+
+.ect-drop-target {
+  outline: 2px solid var(--ect-live);
+  outline-offset: -2px;
+  background: var(--ect-lift);
 }
 
 .ect-panel[hidden] {
@@ -657,18 +750,22 @@ body.ect-hud-active #players {
   width: min(calc(29rem + 2 * 19rem), calc(100vw - 1rem));
 }
 
-.ect-panel::after {
+.ect-corner {
   position: absolute;
-  inset: 0;
   z-index: 4;
+  width: 28px;
+  height: 28px;
   pointer-events: none;
-  content: "";
   background: var(--ect-live);
-  mask-image: var(--ect-corners), var(--ect-corners), var(--ect-corners), var(--ect-corners);
+  mask-image: var(--ect-corners);
   mask-size: 28px 28px;
   mask-repeat: no-repeat;
-  mask-position: top left, top right, bottom left, bottom right;
 }
+
+.ect-corner.tl { top: 0; left: 0; }
+.ect-corner.tr { top: 0; right: 0; transform: scaleX(-1); }
+.ect-corner.bl { bottom: 0; left: 0; transform: scaleY(-1); }
+.ect-corner.br { right: 0; bottom: 0; transform: scale(-1); }
 
 .sb-tail {
   position: absolute;
