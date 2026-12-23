@@ -193,7 +193,8 @@
       "NeedFocus": "Not enough Focus.",
       "NeedHeroism": "Not enough Heroism.",
       "NotEquipped": "Not equipped.",
-      "NoUses": "Out of uses."
+      "NoUses": "Out of uses.",
+      "SavedSpells": "Saved Spells"
     },
     "Party": {
       "Pace": "Pace",

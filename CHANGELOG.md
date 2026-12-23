@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0
+
+- **Emberwright Saved Spells in the Action Drawer:** when Emberwright is active and the hero has saved spells, Command Dock: Ember adds a native **Saved Spells** group to the Actions drawer with runtime rune icons, compact cost chips (`3A 1F`, `2A 1F`), one-click casting via Emberwright's public API, and rich hover tooltips showing cost, range, effect, defense/target, description, and Moderate-defense odds. The group is omitted automatically when Emberwright is inactive or the hero has no saved spells.
+- **`emberwright.spell` drag-to-shortcut and Macro Bar support:** dragging a saved spell from the Action Drawer or the Hero sheet Spellbook onto a Command Dock shortcut slot or Macro Bar slot binds it with the rune's runtime icon and routes clicks directly to Emberwright's cast helper.
+
 ## 0.6.4
 
 - Add an illustrated user guide at `docs/USER-GUIDE.md` covering setup, the dock, drawers, Party Panel, Macro Bar, Encounter Tray, Dice Panel, token hover, and the Ember Builder Importer.

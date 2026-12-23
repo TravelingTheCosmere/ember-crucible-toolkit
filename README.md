@@ -45,7 +45,7 @@ Existing `ember-crucible-toolkit` settings and actor flags are copied once into 
 
 ## Command Dock: Ember
 
-Requires Command Dock. When enabled, the Ember theme becomes active. It also adds the Ember Builder Importer for JSON from [ember.greywolfgames.net](https://ember.greywolfgames.net).
+Requires Command Dock. When enabled, the Ember theme becomes active. It also adds the Ember Builder Importer for JSON from [ember.greywolfgames.net](https://ember.greywolfgames.net), and when [Emberwright](https://github.com/TravelingTheCosmere/emberwright) is active, displays a native **Saved Spells** group in the Actions drawer with Moderate-defense odds tooltips and `emberwright.spell` drag-to-shortcut support.
 
 ## Separate tools
 
