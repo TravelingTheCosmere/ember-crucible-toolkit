@@ -205,7 +205,9 @@
           {{#if this.skill}}data-skill="{{this.skill}}"{{/if}}
           {{#if this.id}}data-item-id="{{this.id}}" data-item-uuid="{{this.uuid}}"{{/if}}
           {{#if this.macroId}}data-macro="{{this.macroId}}"{{/if}}
-          {{#if this.actionId}}data-action-id="{{this.actionId}}"{{/if}}>
+          {{#if this.actionId}}data-action-id="{{this.actionId}}"{{/if}}
+          {{#if this.spellId}}data-spell-id="{{this.spellId}}"{{/if}}
+          {{#if this.name}}data-tooltip="{{this.name}}" title="{{this.name}}"{{/if}}>
     {{#if this.img}}<img src="{{this.img}}" alt="">{{/if}}
     {{#unless this.img}}{{#unless this.empty}}<span class="ect-word">{{this.name}}</span>{{/unless}}{{/unless}}
     {{#if this.score}}<span class="ect-badge">{{this.score}}</span>{{/if}}

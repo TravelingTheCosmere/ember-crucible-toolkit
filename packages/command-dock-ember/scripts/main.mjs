@@ -1,4 +1,5 @@
 import { CORE_ID, CRUCIBLE_ID, MODULE_ID, TEMPLATE_ROOT } from "./const.mjs";
+import { buildSavedSpellRows, castEmberwrightSpell, formatSavedSpellTooltip } from "./emberwright.mjs";
 import { openImporter } from "./importer/app.mjs";
 import { migrateImporterSetting } from "./migrate.mjs";
 import { isImporterEnabled, registerSettings, themeId } from "./settings.mjs";
@@ -32,7 +33,15 @@ Hooks.once("init", () => {
   registerSettings({ onThemeChange: () => applyTheme() });
   foundry.applications.handlebars.loadTemplates([`${TEMPLATE_ROOT}/importer/dialog.hbs`]);
   const module = game.modules.get(MODULE_ID);
-  if (module) module.api = { openImporter, applyTheme };
+  if (module) {
+    module.api = {
+      openImporter,
+      applyTheme,
+      buildSavedSpellRows,
+      castEmberwrightSpell,
+      formatSavedSpellTooltip
+    };
+  }
 });
 
 Hooks.once("ready", async () => {
@@ -46,7 +55,11 @@ Hooks.once("ready", async () => {
 });
 
 Hooks.on("commandDockPrepareContext", (context) => {
-  if (context) context.importerEnabled = isImporterEnabled() && Boolean(game.user?.isGM);
+  if (!context) return;
+  context.importerEnabled = isImporterEnabled() && Boolean(game.user?.isGM);
+  const savedSpells = buildSavedSpellRows(context.actor);
+  context.savedSpells = savedSpells;
+  context.hasSavedSpells = savedSpells.length > 0;
 });
 Hooks.on("renderActorDirectory", (app, element) => addDirectoryButton(app, element));
 Hooks.on("ectOpenImporter", () => openImporter());
