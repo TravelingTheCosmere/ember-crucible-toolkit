@@ -11,7 +11,32 @@ function asArray(items) {
   if (!items) return [];
   if (Array.isArray(items)) return items;
   if (Array.isArray(items.contents)) return items.contents;
+  if (items instanceof Map) return [...items.values()];
   if (typeof items[Symbol.iterator] === "function") return [...items];
+  if (typeof items === "object") return Object.values(items);
+  return [];
+}
+
+/**
+ * Normalize Crucible action tags from an Array, Set, string, or plain object.
+ * Object tags keep keys whose value is true, plus string values. Nested
+ * activation data is ignored here and read separately for cost chips.
+ */
+export function tagList(tags) {
+  if (!tags) return [];
+  if (typeof tags === "string") return tags ? [tags] : [];
+  if (Array.isArray(tags)) return tags.flatMap((tag) => tagList(tag));
+  if (tags instanceof Set || typeof tags[Symbol.iterator] === "function") {
+    return [...tags].flatMap((tag) => tagList(tag));
+  }
+  if (typeof tags === "object") {
+    const out = [];
+    for (const [key, value] of Object.entries(tags)) {
+      if (value === true) out.push(key);
+      else if (typeof value === "string" && value) out.push(value);
+    }
+    return out;
+  }
   return [];
 }
 
@@ -62,9 +87,7 @@ function skillScore(actor, id, entry) {
 function itemActions(item) {
   const actions = item?.system?.actions;
   if (!actions) return [];
-  if (Array.isArray(actions)) return actions;
-  if (typeof actions === "object") return Object.values(actions);
-  return [];
+  return asArray(actions).filter((action) => action && typeof action === "object");
 }
 
 function costLabel(action) {
@@ -80,8 +103,7 @@ function costLabel(action) {
 }
 
 function isReaction(action) {
-  const tags = action?.tags ?? action?.tag ?? [];
-  const list = Array.isArray(tags) ? tags : [tags];
+  const list = tagList(action?.tags ?? action?.tag);
   const cost = action?.cost ?? {};
   return list.includes("reaction") || num(cost.reaction) > 0 || action?.actionType === "reaction";
 }
@@ -102,7 +124,7 @@ function summarizeItem(item) {
       id: action.id ?? action._id ?? "",
       name: action.name ?? item.name,
       img: action.img ?? item.img ?? "",
-      tags: action.tags ?? [],
+      tags: tagList(action.tags ?? action.tag),
       cost: action.cost ?? {},
       reaction: isReaction(action),
       costLabel: costLabel(action)
@@ -113,14 +135,9 @@ function summarizeItem(item) {
 function conditionsOf(actor) {
   const statuses = actor?.statuses ?? actor?.system?.status;
   const effects = asArray(actor?.effects);
-  const fromStatuses = [];
-  if (statuses && typeof statuses[Symbol.iterator] === "function") {
-    for (const id of statuses) fromStatuses.push({ id: String(id), name: String(id) });
-  } else if (Array.isArray(statuses)) {
-    for (const id of statuses) fromStatuses.push({ id: String(id), name: String(id) });
-  }
+  const fromStatuses = asArray(statuses).map((id) => ({ id: String(id), name: String(id) }));
   const fromEffects = effects
-    .filter((effect) => !effect.disabled && (effect.statuses?.size || effect.statuses?.length || effect.flags?.crucible))
+    .filter((effect) => effect && !effect.disabled && (asArray(effect.statuses).length || effect.flags?.crucible))
     .map((effect) => ({
       id: effect.id ?? effect._id ?? effect.name,
       name: effect.name ?? "Effect",
@@ -170,7 +187,7 @@ export function adaptActor(actor) {
   });
 
   const items = asArray(actor.items).map(summarizeItem);
-  const attacks = items.filter((item) => item.type === "weapon" || item.actions.some((a) => (a.tags ?? []).includes("attack")));
+  const attacks = items.filter((item) => item.type === "weapon" || item.actions.some((action) => tagList(action.tags).includes("attack")));
   const talents = items.filter((item) => item.type === "talent");
   const spells = items.filter((item) => item.type === "spell");
   const gear = items.filter((item) => GEAR_TYPES.includes(item.type));

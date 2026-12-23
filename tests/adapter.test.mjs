@@ -61,6 +61,65 @@ test("adapter prefers prepared ability and resource maxima when present", () => 
   assert.equal(snapshot.defenses.physical, 8);
 });
 
+test("adapter normalizes action tags from sets, objects, strings, and missing values", () => {
+  const cases = [
+    new Set(["attack"]),
+    { activation: { ap: 2 }, attack: true },
+    "attack",
+    null,
+    undefined,
+    ["attack"]
+  ];
+  for (const tags of cases) {
+    const snapshot = adaptActor({
+      name: "Test Hero",
+      type: "hero",
+      system: {},
+      items: [{
+        _id: "gear-1",
+        name: "Focus Charm",
+        type: "loot",
+        system: { actions: [{ id: "strike", name: "Strike", tags }] }
+      }]
+    });
+    const tagged = tags === "attack" || tags == null ? tags === "attack" : true;
+    if (tags == null) assert.equal(snapshot.attacks.length, 0);
+    else assert.equal(snapshot.attacks.some((item) => item.name === "Focus Charm"), tagged);
+    assert.equal(Array.isArray(snapshot.items[0].actions[0].tags), true);
+  }
+
+  const reaction = adaptActor({
+    name: "Test Hero",
+    type: "hero",
+    items: [{ _id: "t1", name: "Quick Draw", type: "talent", system: { actions: { qd: { id: "qd", name: "Quick Draw", tags: new Set(["reaction"]) } } } }]
+  });
+  assert.equal(reaction.reactions[0].name, "Quick Draw");
+});
+
+test("adapter reads statuses, items, and effects from Foundry collections", () => {
+  const weapon = { id: "w1", name: "Shortbow", type: "weapon", system: { quantity: 1, actions: [{ id: "shot", name: "Shot", tags: ["attack"] }] } };
+  const effect = { id: "e1", name: "Guarded", img: "", disabled: false, statuses: new Set(["guarded"]) };
+  const items = {
+    contents: [weapon],
+    [Symbol.iterator]: function* iterator() { yield weapon; }
+  };
+  const effects = {
+    contents: [effect],
+    [Symbol.iterator]: function* iterator() { yield effect; }
+  };
+  const snapshot = adaptActor({
+    name: "Test Hero",
+    type: "hero",
+    system: {},
+    items,
+    effects,
+    statuses: new Set(["guarded"])
+  });
+  assert.equal(snapshot.attacks[0].name, "Shortbow");
+  assert.equal(snapshot.conditions.some((row) => row.id === "guarded"), true);
+  assert.equal(snapshot.conditions.some((row) => row.name === "Guarded"), true);
+});
+
 test("adapter reads Crucible physical defense and wound threshold totals", () => {
   const snapshot = adaptActor({
     name: "Test Hero",
