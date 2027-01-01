@@ -2,6 +2,10 @@
 
 Command Dock and Command Dock: Ember are published by [Greywolf Games](https://greywolfgames.net).
 
+## Unreleased
+
+- Move Command Dock: Ember source to [command-dock-ember](https://github.com/TravelingTheCosmere/command-dock-ember). This repository keeps publishing both Foundry manifest URLs.
+
 ## 0.7.2
 
 - Fix the Dice Panel above the chat box: on Foundry v14 the sidebar chat tab sets `pointer-events: none` on the sidebar content and only turns pointer events back on inside the chat form, so real mouse clicks passed straight through the Dice Panel buttons when the panel sat beside the form. The panel now mounts inside the chat form, and its buttons accept clicks for both Game Masters and players. Shift-click formula building still works, and Ctrl-click now whispers the roll to the GM using GM user ids.

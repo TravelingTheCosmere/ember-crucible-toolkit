@@ -4,7 +4,14 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { test } from "node:test";
 
-const scriptsRoot = new URL("../packages/", import.meta.url);
+const scriptRoots = [
+  new URL("../packages/command-dock/scripts/", import.meta.url),
+  new URL("../packages/command-dock-ember/scripts/", import.meta.url)
+];
+
+function moduleScripts() {
+  return scriptRoots.flatMap((root) => walk(root.pathname));
+}
 
 function walk(dir, files = []) {
   for (const entry of readdirSync(dir)) {
@@ -64,7 +71,7 @@ function installFoundryStubs() {
 }
 
 test("every named import resolves to an export in the target module", () => {
-  const files = walk(scriptsRoot.pathname);
+  const files = moduleScripts();
   for (const file of files) {
     const source = readFileSync(file, "utf8");
     for (const entry of importedNames(source)) {
@@ -79,8 +86,8 @@ test("every named import resolves to an export in the target module", () => {
 
 test("main.mjs and every scripts module load with Foundry stubs", async () => {
   installFoundryStubs();
-  const files = walk(scriptsRoot.pathname);
-  const main = files.find((file) => file.endsWith("/main.mjs"));
+  const files = moduleScripts();
+  const main = files.find((file) => file.endsWith("/command-dock/scripts/main.mjs"));
   assert.ok(main, "scripts/main.mjs is present");
   await import(pathToFileURL(main).href);
   for (const file of files) {

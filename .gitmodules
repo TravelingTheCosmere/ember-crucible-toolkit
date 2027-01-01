@@ -1,0 +1,3 @@
+[submodule "packages/command-dock-ember"]
+	path = packages/command-dock-ember
+	url = https://github.com/TravelingTheCosmere/command-dock-ember.git
