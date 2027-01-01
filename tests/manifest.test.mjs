@@ -21,8 +21,9 @@ test("both manifests have Foundry v14 identity and separate downloads", () => {
   assert.equal(ember.title, "Command Dock: Ember");
   assert.equal(ember.version, "0.7.2");
   assert.equal(ember.relationships.requires[0].id, "command-dock");
-  assert.equal(ember.manifest, "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/latest/download/command-dock-ember.json");
-  assert.equal(ember.download, "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.7.2/command-dock-ember.zip");
+  assert.equal(ember.url, "https://github.com/TravelingTheCosmere/command-dock-ember");
+  assert.equal(ember.manifest, "https://github.com/TravelingTheCosmere/command-dock-ember/releases/latest/download/command-dock-ember.json");
+  assert.equal(ember.download, "https://github.com/TravelingTheCosmere/command-dock-ember/releases/download/v0.7.2/command-dock-ember.zip");
 });
 
 test("both manifests credit Greywolf Games", () => {
@@ -54,9 +55,8 @@ test("player-facing files stay generic", () => {
 });
 
 test("both manifests link the changelog and the add-on declares its dependency manifest and Crucible", () => {
-  const changelog = "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/blob/main/CHANGELOG.md";
-  assert.equal(dock.changelog, changelog);
-  assert.equal(ember.changelog, changelog);
+  assert.equal(dock.changelog, "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/blob/main/CHANGELOG.md");
+  assert.equal(ember.changelog, "https://github.com/TravelingTheCosmere/command-dock-ember/blob/main/CHANGELOG.md");
   const required = ember.relationships.requires[0];
   assert.equal(required.manifest, "https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/latest/download/command-dock.json");
   assert.equal(required.compatibility.minimum, "0.7.0");
