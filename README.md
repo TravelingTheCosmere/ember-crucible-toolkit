@@ -6,6 +6,8 @@ Foundry VTT v14 (`14.371+`) HUD for the **Crucible `0.12.0`** system.
 
 `ember-crucible-toolkit` is superseded. Install **Command Dock** for the Crucible HUD. Enable **Command Dock: Ember** as well for the Ember theme and the Ember Builder Importer.
 
+Command Dock source lives in this repository. Command Dock: Ember source lives in [command-dock-ember](https://github.com/TravelingTheCosmere/command-dock-ember). Foundry install links stay on this repository's releases.
+
 ## Install
 
 1. In Foundry, open **Add-on Modules → Install Module**.
@@ -56,10 +58,13 @@ The standalone Ember Encounter Tray is superseded by the tray built into Command
 ## Development
 
 ```
+git submodule update --init
 npm run lint
 npm test
 npm run package
 ```
+
+Releases from this repository still publish both Foundry manifests and zips, including Command Dock: Ember.
 
 ## License
 
