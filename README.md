@@ -6,7 +6,7 @@ Foundry VTT v14 (`14.371+`) HUD for the **Crucible `0.12.0`** system.
 
 `ember-crucible-toolkit` is superseded. Install **Command Dock** for the Crucible HUD. Enable **Command Dock: Ember** as well for the Ember theme and the Ember Builder Importer.
 
-Command Dock source lives in this repository. Command Dock: Ember source lives in [command-dock-ember](https://github.com/TravelingTheCosmere/command-dock-ember). Foundry install links stay on this repository's releases.
+Command Dock source lives in this repository. Command Dock: Ember source lives in [command-dock-ember](https://github.com/TravelingTheCosmere/command-dock-ember). New Ember installs use that repository's manifest. This repository keeps publishing the previous Ember manifest and zip so existing Foundry installs stay downloadable.
 
 ## Install
 
@@ -17,10 +17,16 @@ Command Dock source lives in this repository. Command Dock: Ember source lives i
 https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/latest/download/command-dock.json
 ```
 
-3. For Ember worlds, also install:
+3. For Ember worlds, also install. The published Foundry link stays available:
 
 ```
 https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/latest/download/command-dock-ember.json
+```
+
+Command Dock: Ember also publishes from:
+
+```
+https://github.com/TravelingTheCosmere/command-dock-ember/releases/latest/download/command-dock-ember.json
 ```
 
 4. Enable **Command Dock** in a Crucible world. Enable **Command Dock: Ember** when you want the Ember theme and importer.
@@ -64,7 +70,7 @@ npm test
 npm run package
 ```
 
-Releases from this repository still publish both Foundry manifests and zips, including Command Dock: Ember.
+Releases from this repository still publish Command Dock and a compatibility Command Dock: Ember manifest and zip at the previous Foundry URLs.
 
 ## License
 

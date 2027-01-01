@@ -4,7 +4,7 @@ Command Dock and Command Dock: Ember are published by [Greywolf Games](https://g
 
 ## Unreleased
 
-- Move Command Dock: Ember source to [command-dock-ember](https://github.com/TravelingTheCosmere/command-dock-ember). This repository keeps publishing both Foundry manifest URLs.
+- Move Command Dock: Ember source to [command-dock-ember](https://github.com/TravelingTheCosmere/command-dock-ember). This repository keeps publishing the previous Ember manifest and zip URLs so existing installs stay downloadable.
 
 ## 0.7.2
 

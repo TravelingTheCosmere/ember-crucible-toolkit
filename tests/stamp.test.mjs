@@ -39,6 +39,11 @@ test("stamp writes a non-empty semver into both manifests and zips", () => {
       const standalone = JSON.parse(readFileSync(new URL(`../packages/${id}/module.json`, import.meta.url), "utf8"));
       assert.equal(standalone.version, "0.4.1");
       assert.match(standalone.version, SEMVER);
+      assert.equal(standalone.manifest, `https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/latest/download/${id}.json`);
+      assert.equal(standalone.download, `https://github.com/TravelingTheCosmere/ember-crucible-toolkit/releases/download/v0.4.1/${id}.zip`);
+      const published = JSON.parse(readFileSync(new URL(`../dist/${id}.json`, import.meta.url), "utf8"));
+      assert.equal(published.manifest, standalone.manifest);
+      assert.equal(published.download, standalone.download);
       const zipManifest = execFileSync(
         "python3",
         ["-c", "import zipfile,sys; print(zipfile.ZipFile(sys.argv[1]).read('module.json').decode())", new URL(`../dist/${id}.zip`, import.meta.url).pathname],
